@@ -46,7 +46,17 @@ export const CATALOG = [
     deliverable: "JSON: {summary, operationsLog, columns, output:{format:'csv',rows,data}, qa, sha256}",
   },
   // ---- 새 엔진이 필요한 후보 (주간 개선 작업에서 개발 → 테스트 후 status를 ready로 변경) ----
-  { service: "schema-infer", name: "JSON Schema Generator", status: "needs-engine", keywords: ["json schema", "infer schema", "schema generation", "data contract"], priceUsdc: 0.2 },
+  {
+    service: "schema-infer",
+    name: "JSON Schema Generator",
+    status: "ready", // 2026-11-30 주간 점검에서 엔진 구현·테스트 완료
+    priceUsdc: 0.2,
+    slaMinutes: 5,
+    keywords: ["json schema", "infer schema", "schema generation", "data contract"],
+    description: "Infers a JSON Schema (draft 2020-12) from CSV/TSV/JSON/JSONL data: field types (integer/number/boolean/date/email/uri/string), nullable and required fields, numeric ranges, max lengths, small enums and nested objects/arrays. Also returns a ready-to-use validation schema for our Data Validation offering. Deterministic, self-QA + sha256. Up to 1MB / 20,000 rows.",
+    requirements: { type: "object", properties: { data: DATA, format: { type: "string", enum: ["auto", "csv", "tsv", "json", "jsonl"] }, options: { type: "object" } }, required: ["data"] },
+    deliverable: "JSON: {notes, summary, jsonSchema (draft 2020-12), validationSchema, qa, sha256}",
+  },
   { service: "data-diff", name: "Dataset Diff", status: "needs-engine", keywords: ["diff", "compare datasets", "compare csv", "changes between files"], priceUsdc: 0.25 },
   { service: "pii-mask", name: "PII Masking", status: "needs-engine", keywords: ["pii", "mask", "redact", "anonymize", "gdpr"], priceUsdc: 0.3 },
   { service: "xlsx-convert", name: "Excel (XLSX) Converter", status: "needs-engine", keywords: ["xlsx", "excel", "spreadsheet"], priceUsdc: 0.25 },

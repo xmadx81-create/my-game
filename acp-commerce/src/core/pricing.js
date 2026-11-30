@@ -6,11 +6,13 @@ export const MATCHERS = {
   "data-clean": /(data\s*clean|clean(ing|up)?\s+(csv|data|table|dataset)|dedup|normaliz)/i,
   "data-transform": /(data\s*transform|format\s*conver|csv\s*(to|->)\s*json|json\s*(to|->)\s*csv|etl|reshap)/i,
   "data-validate": /(data\s*validat|data\s*quality|schema\s*validat|data\s*audit|validat(e|ion)\s+(csv|data|dataset))/i,
+  "schema-infer": /(json\s*schema|schema\s*(infer|generat)|infer\s*(a\s*)?schema|data\s*contract)/i,
 };
 
 /** acp browse 결과(agents[])에서 서비스와 유사한 고정가 상품만 추출 */
 export function findComparable(agents, service, { excludeWallets = [] } = {}) {
   const re = MATCHERS[service];
+  if (!re) return []; // 비교 규칙이 없는 상품은 경쟁가 비교 생략 (사이클 중단 방지)
   const exclude = new Set(excludeWallets.map((w) => String(w).toLowerCase()));
   const out = [];
   for (const a of agents || []) {

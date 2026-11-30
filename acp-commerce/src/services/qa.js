@@ -25,6 +25,12 @@ export function qaCheck(service, result, { maxDeliverableBytes }) {
     push("score_in_range", s.qualityScore >= 0 && s.qualityScore <= 100);
     push("valid_flag_consistent", s.valid === (s.errorCount === 0));
   }
+  if (service === "schema-infer") {
+    const sc = result.jsonSchema;
+    push("schema_shape", sc?.type === "array" && sc.items?.type === "object" && typeof sc.items.properties === "object");
+    push("required_subset", (sc?.items?.required || []).every((k) => k in sc.items.properties));
+    push("validation_schema_columns", Object.keys(result.validationSchema?.columns || {}).length === Object.keys(sc?.items?.properties || {}).length);
+  }
   const size = Buffer.byteLength(JSON.stringify(result));
   push("deliverable_size_limit", size <= maxDeliverableBytes, `${size}B / ${maxDeliverableBytes}B`);
   return { passed: checks.every((c) => c.passed), checks };

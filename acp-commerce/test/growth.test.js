@@ -202,3 +202,36 @@ test("운영 상태 덧씌우기: 코드 업데이트 후에도 가격 변경·�
   applyRuntimeOverlay(cfg, state); // 반복 적용해도 중복 없음
   assert.equal(cfg.offerings.length, 4);
 });
+
+test("신규 엔진 JSON Schema 생성기: 타입·필수·널허용·enum·중첩 추론, 검수 스키마 연계", async () => {
+  const { runSchemaInfer } = await import("../src/services/schema.js");
+  const { runValidate } = await import("../src/services/validate.js");
+  const csv = "id,email,plan,amount,joined,active\n1,a@x.com,pro,10.5,2024-01-02,true\n2,b@x.com,free,,2024-02-03,false\n3,c@x.com,pro,3,2024-03-04,true\n4,d@x.com,free,7,2024-04-05,true\n5,e@x.com,pro,1,2024-05-06,false\n6,f@x.com,free,2,2024-06-07,true\n";
+  const r = runSchemaInfer({ data: csv }, L);
+  const p = r.jsonSchema.items.properties;
+  assert.equal(p.id.type, "integer");
+  assert.deepEqual([p.email.type, p.email.format], ["string", "email"]);
+  assert.deepEqual(p.plan.enum, ["free", "pro"]);
+  assert.deepEqual(p.amount.type, ["number", "null"]);
+  assert.equal(p.joined.format, "date");
+  assert.ok(!r.jsonSchema.items.required.includes("amount"));
+  assert.equal(r.validationSchema.columns.id.unique, true);
+  // 생성된 검수 스키마로 같은 데이터를 검수하면 통과해야 함 (자기 일관성)
+  assert.equal(runValidate({ data: csv, schema: r.validationSchema }, L).summary.valid, true);
+  const nested = runSchemaInfer({ data: [{ user: { name: "A", tags: ["x"] } }, { user: { name: "B", tags: [] } }] }, L);
+  assert.equal(nested.jsonSchema.items.properties.user.properties.name.type, "string");
+  assert.equal(nested.jsonSchema.items.properties.user.properties.tags.type, "array");
+  // 납품 파이프라인(자동검수·해시) 통과 + 카탈로그 ready
+  const f = fulfil("j", "schema-infer", { data: csv }, L);
+  assert.equal(f.ok, true);
+  assert.ok(f.qa.checks.some((c) => c.name === "schema_shape" && c.passed));
+  assert.equal(CATALOG.find((c) => c.service === "schema-infer").status, "ready");
+  assert.throws(() => runSchemaInfer({ data: "a\n" }, L), /No rows/);
+});
+
+test("경쟁가 비교: 비교 규칙이 없는 상품도 사이클이 중단되지 않음", async () => {
+  const { findComparable } = await import("../src/core/pricing.js");
+  const agents = [{ name: "A", walletAddress: "0xA", offerings: [{ name: "JSON Schema generator", description: "infer schema", priceType: "fixed", priceValue: 0.3 }] }];
+  assert.deepEqual(findComparable(agents, "unknown-service"), []);
+  assert.equal(findComparable(agents, "schema-infer")[0].priceUsdc, 0.3);
+});

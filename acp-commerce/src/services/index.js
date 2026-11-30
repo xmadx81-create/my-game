@@ -2,6 +2,7 @@
 import { runClean } from "./clean.js";
 import { runTransform } from "./transform.js";
 import { runValidate } from "./validate.js";
+import { runSchemaInfer } from "./schema.js";
 import { qaCheck, buildDeliverable } from "./qa.js";
 import { ServiceError } from "./common.js";
 import { applyPreset } from "../growth/catalog.js";
@@ -12,6 +13,7 @@ export const SERVICES = {
   "data-clean": runClean,
   "data-transform": runTransform,
   "data-validate": runValidate,
+  "schema-infer": runSchemaInfer,
 };
 
 /** 프리셋 상품 레지스트리: service → {engine, preset} (기존 엔진 재사용 상품) */
