@@ -57,7 +57,17 @@ export const CATALOG = [
     requirements: { type: "object", properties: { data: DATA, format: { type: "string", enum: ["auto", "csv", "tsv", "json", "jsonl"] }, options: { type: "object" } }, required: ["data"] },
     deliverable: "JSON: {notes, summary, jsonSchema (draft 2020-12), validationSchema, qa, sha256}",
   },
-  { service: "data-diff", name: "Dataset Diff", status: "needs-engine", keywords: ["diff", "compare datasets", "compare csv", "changes between files"], priceUsdc: 0.25 },
+  {
+    service: "data-diff",
+    name: "Dataset Diff",
+    status: "ready", // 2026-12-07 주간 점검에서 엔진 구현·테스트 완료
+    priceUsdc: 0.25,
+    slaMinutes: 5,
+    keywords: ["diff", "compare datasets", "compare csv", "changes between files"],
+    description: "Compares two versions of a dataset (CSV/TSV/JSON/JSONL): rows added, removed and changed with cell-level before/after values, plus columns added/removed. Matches rows by a key you give (or auto-detects id/key/code), or by whole rows when there is no key. Options: trim, ignoreCase, numericTolerance. Deterministic, self-QA reconciliation + sha256. Up to 1MB / 20,000 rows per dataset.",
+    requirements: { type: "object", properties: { base: DATA, compare: DATA, key: { type: ["string", "array"] }, format: { type: "string", enum: ["auto", "csv", "tsv", "json", "jsonl"] }, options: { type: "object" } }, required: ["base", "compare"] },
+    deliverable: "JSON: {notes, summary:{added,removed,changed,unchanged,...}, columns, changedByColumn, added[], removed[], changed[{key,changes:{col:{from,to}}}], qa, sha256}",
+  },
   { service: "pii-mask", name: "PII Masking", status: "needs-engine", keywords: ["pii", "mask", "redact", "anonymize", "gdpr"], priceUsdc: 0.3 },
   { service: "xlsx-convert", name: "Excel (XLSX) Converter", status: "needs-engine", keywords: ["xlsx", "excel", "spreadsheet"], priceUsdc: 0.25 },
 ];

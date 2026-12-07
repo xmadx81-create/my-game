@@ -9,7 +9,7 @@ import { classify, collect, decide } from "../src/growth/feedback.js";
 import { CATALOG, toOffering, applyPreset } from "../src/growth/catalog.js";
 import { runGrowthCycle } from "../src/growth/cycle.js";
 import { treasuryReport } from "../src/growth/treasury.js";
-import { fulfil, registerOfferings } from "../src/services/index.js";
+import { fulfil, registerOfferings, resolveService } from "../src/services/index.js";
 import { Store } from "../src/core/store.js";
 import { Guard } from "../src/core/guard.js";
 import { loadConfig } from "../src/config.js";
@@ -234,4 +234,29 @@ test("경쟁가 비교: 비교 규칙이 없는 상품도 사이클이 중단되
   const agents = [{ name: "A", walletAddress: "0xA", offerings: [{ name: "JSON Schema generator", description: "infer schema", priceType: "fixed", priceValue: 0.3 }] }];
   assert.deepEqual(findComparable(agents, "unknown-service"), []);
   assert.equal(findComparable(agents, "schema-infer")[0].priceUsdc, 0.3);
+});
+
+test("신규 엔진 Dataset Diff: 키 자동감지·셀 변경·추가/삭제·열 변화·대사 검수", async () => {
+  const { runDiff } = await import("../src/services/diff.js");
+  const base = "id,name,price,stock\n1,Apple,1.00,10\n2,Banana,0.50,5\n3,Cherry,3.00,0\n";
+  const cmp = "id,name,price,color\n1,Apple,1.0,red\n2,Banana,0.55,yellow\n4,Durian,9.00,green\n";
+  const r = runDiff({ base, compare: cmp }, L);
+  assert.deepEqual(r.summary.key, ["id"]);
+  assert.deepEqual([r.summary.added, r.summary.removed, r.summary.changed, r.summary.unchanged], [1, 1, 1, 1]); // 1.00 vs 1.0 은 숫자로 같음
+  assert.deepEqual(r.changed[0].changes, { price: { from: "0.50", to: "0.55" } });
+  assert.deepEqual(r.columns, { added: ["color"], removed: ["stock"], shared: ["id", "name", "price"] });
+  assert.equal(runDiff({ base, compare: cmp, options: { numericTolerance: 0.1 } }, L).summary.changed, 0);
+  // 키 없음: 전체 행(중복 포함) 비교
+  const r2 = runDiff({ base: "a,b\nx,1\nx,1\ny,2\n", compare: "a,b\nx,1\nz,3\n" }, L);
+  assert.equal(r2.summary.mode, "row");
+  assert.deepEqual([r2.summary.added, r2.summary.removed, r2.summary.unchanged], [1, 2, 1]);
+  // 오류: 키 중복, 키 없음
+  assert.throws(() => runDiff({ base: "id,v\n1,a\n1,b\n", compare: "id,v\n1,a\n", key: "id" }, L), /Duplicate key/);
+  assert.throws(() => runDiff({ base, compare: cmp, key: "nope" }, L), /Key column/);
+  // 납품 파이프라인·라우팅·카탈로그
+  const f = fulfil("j", "data-diff", { base, compare: cmp }, L);
+  assert.equal(f.ok, true);
+  assert.ok(f.qa.checks.filter((c) => /reconcile/.test(c.name)).every((c) => c.passed));
+  assert.equal(resolveService({ base, compare: cmp }, null, []), "data-diff");
+  assert.equal(CATALOG.find((c) => c.service === "data-diff").status, "ready");
 });

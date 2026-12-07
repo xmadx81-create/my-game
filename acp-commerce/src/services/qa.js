@@ -31,6 +31,11 @@ export function qaCheck(service, result, { maxDeliverableBytes }) {
     push("required_subset", (sc?.items?.required || []).every((k) => k in sc.items.properties));
     push("validation_schema_columns", Object.keys(result.validationSchema?.columns || {}).length === Object.keys(sc?.items?.properties || {}).length);
   }
+  if (service === "data-diff") {
+    const d = result.summary;
+    push("compare_rows_reconcile", d.added + d.changed + d.unchanged === d.rowsCompare, `${d.added}+${d.changed}+${d.unchanged}/${d.rowsCompare}`);
+    push("base_rows_reconcile", d.removed + d.changed + d.unchanged === d.rowsBase, `${d.removed}+${d.changed}+${d.unchanged}/${d.rowsBase}`);
+  }
   const size = Buffer.byteLength(JSON.stringify(result));
   push("deliverable_size_limit", size <= maxDeliverableBytes, `${size}B / ${maxDeliverableBytes}B`);
   return { passed: checks.every((c) => c.passed), checks };

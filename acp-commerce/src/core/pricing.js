@@ -7,6 +7,7 @@ export const MATCHERS = {
   "data-transform": /(data\s*transform|format\s*conver|csv\s*(to|->)\s*json|json\s*(to|->)\s*csv|etl|reshap)/i,
   "data-validate": /(data\s*validat|data\s*quality|schema\s*validat|data\s*audit|validat(e|ion)\s+(csv|data|dataset))/i,
   "schema-infer": /(json\s*schema|schema\s*(infer|generat)|infer\s*(a\s*)?schema|data\s*contract)/i,
+  "data-diff": /(data(set)?\s*diff|compare\s*(two\s*)?(csv|datasets?|files|tables)|diff\s*(csv|json|tables?)|change\s*detection)/i,
 };
 
 /** acp browse 결과(agents[])에서 서비스와 유사한 고정가 상품만 추출 */

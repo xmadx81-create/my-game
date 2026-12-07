@@ -3,6 +3,7 @@ import { runClean } from "./clean.js";
 import { runTransform } from "./transform.js";
 import { runValidate } from "./validate.js";
 import { runSchemaInfer } from "./schema.js";
+import { runDiff } from "./diff.js";
 import { qaCheck, buildDeliverable } from "./qa.js";
 import { ServiceError } from "./common.js";
 import { applyPreset } from "../growth/catalog.js";
@@ -14,6 +15,7 @@ export const SERVICES = {
   "data-transform": runTransform,
   "data-validate": runValidate,
   "schema-infer": runSchemaInfer,
+  "data-diff": runDiff,
 };
 
 /** 프리셋 상품 레지스트리: service → {engine, preset} (기존 엔진 재사용 상품) */
@@ -39,6 +41,7 @@ export function resolveService(requirement, offeringName, offerings) {
     if (o) return o.service;
   }
   if (requirement && typeof requirement === "object") {
+    if (requirement.base !== undefined && requirement.compare !== undefined) return "data-diff";
     if (requirement.schema !== undefined || requirement.maxErrors !== undefined) return "data-validate";
     if (Array.isArray(requirement.operations) || (requirement.outputFormat && !requirement.options)) return "data-transform";
     if (requirement.data !== undefined) return "data-clean";
