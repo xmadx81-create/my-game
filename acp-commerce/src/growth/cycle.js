@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { RESEARCH_QUERIES, buildSnapshot, analyzeMarket, customerNeeds, scoreCandidates } from "./research.js";
 import { collect, decide } from "./feedback.js";
 import { guardPrice, bounds } from "./priceGuard.js";
-import { findComparable } from "../core/pricing.js";
+import { findComparable, MATCHERS } from "../core/pricing.js";
 import { CATALOG, toOffering } from "./catalog.js";
 import { treasuryReport } from "./treasury.js";
 import { registerOfferings } from "../services/index.js";
@@ -85,7 +85,9 @@ export async function runGrowthCycle({ store, cfg, ops, guard, now = new Date(),
 
   // 5) 신상품
   const launchedServices = cfg.offerings.map((o) => o.service);
-  const candidates = scoreCandidates(CATALOG, { market, needs, launchedServices });
+  // 후보별 실제 유사 상품 수 (전용 비교 규칙이 없으면 기반 엔진 규칙 사용)
+  const directCompetitors = market.empty ? null : Object.fromEntries(CATALOG.map((c) => [c.service, findComparable(allAgents, MATCHERS[c.service] ? c.service : c.engine || c.service, { excludeWallets: me ? [me] : [] }).length]));
+  const candidates = scoreCandidates(CATALOG, { market, needs, launchedServices, directCompetitors });
   const weekAgo = new Date(now - 7 * 86400e3).toISOString();
   const launchedThisWeek = (state.launched || []).filter((l) => l.at >= weekAgo).length;
   const pick = candidates.find((c) => c.status === "ready" && c.score >= (gp.minLaunchScore ?? 50));
@@ -137,7 +139,7 @@ export function toMarkdown(r) {
   for (const p of r.products) L.push(`| ${p.name} | ${p.decision} | ${p.priceAction} | ${p.priceResult} | ${p.bounds.floor}~${p.bounds.ceiling} | ${p.reasons.join("; ")} |`);
   L.push("", "## 3. 시장조사", "", `- 수집 상품 수: ${r.market.totalOfferings} (검색어 ${r.market.queries}개${r.market.errors.length ? `, 오류 ${r.market.errors.length}건` : ""})`);
   if (r.market.empty) L.push("- 마켓 검색 결과 0건 → 경쟁가 비교 불가, 가격 인하 근거 없음");
-  for (const [q, c] of Object.entries(r.market.categories).slice(0, 15)) L.push(`- ${q}: 공급 ${c.offerings} / 가격 중앙값 ${c.medianPriceUsdc ?? "-"} / 누적 실적 ${c.totalSuccessfulJobs}${c.deltaOfferings !== null ? ` / 전주 대비 ${c.deltaOfferings >= 0 ? "+" : ""}${c.deltaOfferings}` : ""}`);
+  for (const [q, c] of Object.entries(r.market.categories).slice(0, 15)) L.push(`- ${q}: 공급 ${c.offerings} / 가격 중앙값 ${c.medianPriceUsdc ?? "-"} / 누적 실적 ${c.totalSuccessfulJobs ?? "미제공"}${c.deltaOfferings !== null ? ` / 전주 대비 ${c.deltaOfferings >= 0 ? "+" : ""}${c.deltaOfferings}` : ""}`);
   L.push("", "## 4. 고객 니즈 (최근 28일)", "", r.needs.topKeywords.length ? r.needs.topKeywords.map(([w, n]) => `- ${w}: ${n}`).join("\n") : "- 수집된 요청·의견 없음", "");
   L.push("## 5. 신상품 후보", "", "| 후보 | 상태 | 점수 |", "|---|---|---|", ...r.candidates.map((c) => `| ${c.name} | ${c.status} | ${c.score} |`), "", `- 이번 주 출시: ${r.launch ? `${r.launch.service} → ${r.launch.result}` : "없음"}`, "");
   L.push("## 6. 개선 백로그 (코드 작업 필요)", "", r.backlog.length ? r.backlog.map((b) => `- [${b.type}] ${b.title}${b.service ? ` (${b.service})` : ""}`).join("\n") : "- 없음", "");

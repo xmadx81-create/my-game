@@ -260,3 +260,33 @@ test("신규 엔진 Dataset Diff: 키 자동감지·셀 변경·추가/삭제·�
   assert.equal(resolveService({ base, compare: cmp }, null, []), "data-diff");
   assert.equal(CATALOG.find((c) => c.service === "data-diff").status, "ready");
 });
+
+test("경쟁 상품 판별 오탐 방지: 무관 상품·시험용 상품 제외, 실제 유사 상품은 포함", async () => {
+  const { findComparable } = await import("../src/core/pricing.js");
+  const agents = [{ name: "X", walletAddress: "0xX", offerings: [
+    { name: "cryptonews", description: "normalized crypto news headlines", priceType: "fixed", priceValue: 0.01 },
+    { name: "Test 1", description: "csv data cleaning", priceType: "fixed", priceValue: 0.001 },
+    { name: "JSON Cleanup", description: "json cleanup and normalize json records", priceType: "fixed", priceValue: 0.02 },
+    { name: "CSV cleaner", description: "data cleaning for csv tables", priceType: "fixed", priceValue: 0.05 },
+  ] }];
+  assert.deepEqual(findComparable(agents, "data-clean").map((c) => c.offering), ["JSON Cleanup", "CSV cleaner"]);
+});
+
+test("시장 분석: 실적 정보가 없으면 0이 아닌 null로 표기", async () => {
+  const { analyzeMarket } = await import("../src/growth/research.js");
+  const m = analyzeMarket({ offerings: [{ queries: ["csv"], priceUsdc: 0.1, successfulJobCount: null }] });
+  assert.equal(m.categories.csv.totalSuccessfulJobs, null);
+});
+
+test("신상품 점수: 카테고리 공급이 많아도 직접 경쟁이 없는 후보는 출시 기준 통과", async () => {
+  const { scoreCandidates } = await import("../src/growth/research.js");
+  const market = { empty: false, categories: { csv: { offerings: 200, totalSuccessfulJobs: null }, json: { offerings: 139, totalSuccessfulJobs: null } } };
+  const needs = { topKeywords: [] };
+  const cands = CATALOG.filter((c) => ["data-diff", "schema-infer"].includes(c.service));
+  const noDirect = scoreCandidates(cands, { market, needs });
+  const withDirect = scoreCandidates(cands, { market, needs, directCompetitors: { "data-diff": 0, "schema-infer": 8 } });
+  assert.equal(withDirect[0].service, "data-diff");
+  assert.ok(withDirect[0].score >= 50); // 빈 시장 → 출시 대상
+  assert.ok(withDirect[1].score < 50); // 경쟁 8개 → 보류
+  assert.ok(noDirect.find((c) => c.service === "data-diff").score <= withDirect[0].score);
+});

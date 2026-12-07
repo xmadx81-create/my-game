@@ -3,7 +3,7 @@
 
 /** 서비스별 유사 상품 판별 규칙 (상품명+설명 기준) */
 export const MATCHERS = {
-  "data-clean": /(data\s*clean|clean(ing|up)?\s+(csv|data|table|dataset)|dedup|normaliz)/i,
+  "data-clean": /(data\s*clean|clean(ing|up)?\s+(csv|json|data|table|dataset|lines|rows)|json\s*(cleanup|normaliz)|dedup(e|lication)?\s+(rows|records|data|csv)|normaliz(e|ation)\s+(csv|json|data|table|rows|records))/i,
   "data-transform": /(data\s*transform|format\s*conver|csv\s*(to|->)\s*json|json\s*(to|->)\s*csv|etl|reshap)/i,
   "data-validate": /(data\s*validat|data\s*quality|schema\s*validat|data\s*audit|validat(e|ion)\s+(csv|data|dataset))/i,
   "schema-infer": /(json\s*schema|schema\s*(infer|generat)|infer\s*(a\s*)?schema|data\s*contract)/i,
@@ -14,6 +14,9 @@ export const MATCHERS = {
 export function findComparable(agents, service, { excludeWallets = [] } = {}) {
   const re = MATCHERS[service];
   if (!re) return []; // 비교 규칙이 없는 상품은 경쟁가 비교 생략 (사이클 중단 방지)
+  // 오탐 방지: 데이터 다루는 상품이라는 문맥 단어 필수, 시험용 상품(Test, Test 1 등) 제외
+  const CONTEXT = /(csv|tsv|json|jsonl|data|dataset|table|rows?|records?|spreadsheet|excel|schema)/i;
+  const TEST = /^\s*(test|demo|sample|dummy)\b/i;
   const exclude = new Set(excludeWallets.map((w) => String(w).toLowerCase()));
   const out = [];
   for (const a of agents || []) {
@@ -23,7 +26,8 @@ export function findComparable(agents, service, { excludeWallets = [] } = {}) {
       const price = Number(o.priceValue);
       if (o.priceType && o.priceType !== "fixed") continue;
       if (!Number.isFinite(price) || price <= 0) continue;
-      if (!re.test(`${o.name} ${o.description || ""}`)) continue;
+      const text = `${o.name} ${o.description || ""}`;
+      if (!re.test(text) || !CONTEXT.test(text) || TEST.test(o.name || "")) continue;
       out.push({ agent: a.name, wallet: a.walletAddress, offering: o.name, priceUsdc: price, successfulJobCount: a.successfulJobCount ?? null });
     }
   }

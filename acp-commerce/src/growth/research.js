@@ -31,10 +31,10 @@ export function buildSnapshot(resultsByQuery, { at = new Date().toISOString(), e
 export function analyzeMarket(snapshot, previous = null) {
   const cat = {};
   for (const o of snapshot.offerings) for (const q of o.queries) {
-    const c = (cat[q] ??= { offerings: 0, prices: [], jobs: 0 });
+    const c = (cat[q] ??= { offerings: 0, prices: [], jobs: null });
     c.offerings++;
     if (o.priceUsdc) c.prices.push(o.priceUsdc);
-    c.jobs += o.successfulJobCount || 0;
+    if (o.successfulJobCount != null) c.jobs = (c.jobs ?? 0) + o.successfulJobCount; // 실적 미제공이면 null 유지 (0으로 오표시 방지)
   }
   const prevCat = previous ? analyzeMarket(previous).categories : {};
   const categories = {};
@@ -60,20 +60,23 @@ const STOP = new Set(["the", "and", "for", "with", "this", "that", "please", "re
  * 신상품 후보 점수 (0~100)
  *  수요(우리 요청 신호·시장 실적) 40 + 경쟁 여지 20 + 엔진 재사용(즉시 출시 가능) 25 + AI 비용 0 15
  */
-export function scoreCandidates(catalog, { market, needs, launchedServices = [] }) {
+export function scoreCandidates(catalog, { market, needs, launchedServices = [], directCompetitors = null }) {
   const kw = Object.fromEntries(needs.topKeywords);
   return catalog
     .filter((c) => !launchedServices.includes(c.service))
     .map((c) => {
       const words = c.keywords.join(" ").toLowerCase().split(/\s+/);
       const demandSignal = words.reduce((a, w) => a + (kw[w] || 0), 0);
-      const marketHits = market.empty ? 0 : market.categories ? Object.entries(market.categories).filter(([q]) => c.keywords.some((k) => k.includes(q) || q.includes(k))).reduce((a, [, v]) => a + v.totalSuccessfulJobs, 0) : 0;
+      const marketHits = market.empty ? 0 : market.categories ? Object.entries(market.categories).filter(([q]) => c.keywords.some((k) => k.includes(q) || q.includes(k))).reduce((a, [, v]) => a + (v.totalSuccessfulJobs || 0), 0) : 0;
       const competitors = market.empty ? 0 : Object.entries(market.categories).filter(([q]) => c.keywords.some((k) => k.includes(q))).reduce((a, [, v]) => a + v.offerings, 0);
       const demand = Math.min(40, demandSignal * 8 + Math.log10(1 + marketHits) * 8);
-      const room = competitors === 0 ? 20 : Math.max(0, 20 - competitors * 2);
+      // 경쟁 여지: 실제 유사 상품 수(directCompetitors) 우선, 없으면 카테고리 공급량으로 추정
+      const direct = directCompetitors?.[c.service];
+      const n = direct ?? competitors;
+      const room = n === 0 ? 20 : Math.max(0, 20 - n * 2);
       const reuse = c.status === "ready" ? 25 : 5;
       const ai = 15;
-      return { service: c.service, name: c.name, status: c.status, score: Math.round(demand + room + reuse + ai), detail: { demandSignal, marketHits, competitors } };
+      return { service: c.service, name: c.name, status: c.status, score: Math.round(demand + room + reuse + ai), detail: { demandSignal, marketHits, competitors: n, competitorBasis: direct != null ? "direct" : "category" } };
     })
     .sort((a, b) => b.score - a.score);
 }
