@@ -5,6 +5,8 @@
 #   start | stop | restart | status | logs
 #   report   최신 주간 성장 보고서 출력
 #   email    에이전트 메일함 생성 (주간 보고서 메일 발송용, 최초 1회)
+#   mailto <주소>  주간 보고서 수신 주소 설정 + 메일함 생성 + 시험 발송 (한 번에)
+#   mail-test      최신 보고서(없으면 현황 요약)를 지금 바로 메일로 발송
 #   update   코드 업데이트·점검 즉시 실행
 #   backup   운영 상태 즉시 백업
 set -euo pipefail
@@ -46,7 +48,20 @@ case "${1:-help}" in
   report) cat "$ACP_DATA_DIR/growth/"growth-*.md 2>/dev/null | tail -n 120 || echo "보고서 없음 (첫 사이클은 기동 1분 후)" ;;
   email) acp email provision --json 2>/dev/null | tail -1; acp email whoami --json 2>/dev/null | tail -1
          echo "보고서 수신 주소는 $ENV_FILE 의 REPORT_EMAIL= 에 입력 후 sudo acpctl restart" ;;
+  mailto)
+    addr="${2:-}"; [[ "$addr" =~ ^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$ ]] || { echo "사용법: sudo acpctl mailto you@example.com"; exit 1; }
+    acp email whoami --json 2>/dev/null | tail -1 | grep -q '@' || acp email provision --json 2>&1 | grep -v "UNDICI\|trace-warnings" | tail -1
+    if grep -q '^REPORT_EMAIL=' "$ENV_FILE"; then sed -i "s|^REPORT_EMAIL=.*|REPORT_EMAIL=$addr|" "$ENV_FILE"; else echo "REPORT_EMAIL=$addr" >> "$ENV_FILE"; fi
+    echo "수신 주소 설정: $addr (provider 재기동)"; systemctl restart acp-provider
+    REPORT_EMAIL="$addr" "$0" mail-test ;;
+  mail-test)
+    [ -n "${REPORT_EMAIL:-}" ] || { echo "REPORT_EMAIL 미설정: sudo acpctl mailto you@example.com"; exit 1; }
+    f=$(ls -1 "$ACP_DATA_DIR/growth/"growth-*.md 2>/dev/null | tail -1 || true)
+    if [ -n "$f" ]; then body=$(head -c 60000 "$f"); subj="[ACP 주간 성장 보고] $(basename "$f" .md | sed 's/growth-//') (시험 발송)"
+    else body=$("$0" status 2>&1 | head -40); subj="[ACP 서버 현황] $(date +%F) (시험 발송)"; fi
+    acp email compose --to "$REPORT_EMAIL" --subject "$subj" --body "$body" --json 2>&1 | grep -v "UNDICI\|trace-warnings" | tail -1
+    echo "발송 요청 완료 → $REPORT_EMAIL (스팸함도 확인)" ;;
   update) systemctl start acp-update.service; journalctl -u acp-update -n 30 --no-pager ;;
   backup) cp "$ACP_DATA_DIR/state.json" "$ACP_DATA_DIR/backups/state-$(date +%F-%H%M).json" && ls -1 "$ACP_DATA_DIR/backups" | tail -3 ;;
-  *) sed -n '2,11p' "$0" ;;
+  *) sed -n '2,13p' "$0" ;;
 esac
