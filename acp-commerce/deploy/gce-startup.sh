@@ -7,7 +7,25 @@ BRANCH=ccr-704e5dcf-f8lanv
 INSTALL_URL="https://raw.githubusercontent.com/xmadx81-create/my-game/$BRANCH/acp-commerce/deploy/install.sh"
 log() { echo "ACPSETUP $(date -u +%H:%M:%S) $*" > /dev/ttyS0; echo "ACPSETUP $*" >> /var/log/acp-setup.log; }
 
-if [ -f /var/lib/acp/.setup-done ]; then log "already set up -> start provider"; systemctl start acp-provider; exit 0; fi
+# 운영 상태 이전 (메타데이터 acp-state-import): provider 중지 → 병합 → 재기동 (같은 내용은 1회만)
+IMP=$(curl -fs -H "Metadata-Flavor: Google" "http://metadata.google.internal/computeMetadata/v1/instance/attributes/acp-state-import" 2>/dev/null || true)
+if [ -n "$IMP" ] && [ -d /var/lib/acp ]; then
+  h=$(printf '%s' "$IMP" | sha256sum | cut -c1-16)
+  if [ ! -f "/var/lib/acp/.import-$h" ]; then
+    systemctl stop acp-provider 2>/dev/null
+    printf '%s' "$IMP" > /var/lib/acp/import.json && chown acp:acp /var/lib/acp/import.json
+    if runuser -u acp -- env ACP_DATA_DIR=/var/lib/acp NODE_NO_WARNINGS=1 /usr/local/bin/node /opt/acp/repo/acp-commerce/src/bin/admin.js import-state /var/lib/acp/import.json > /var/log/acp-import.log 2>&1; then
+      touch "/var/lib/acp/.import-$h"; log "STATE_IMPORT ok $h $(tail -1 /var/log/acp-import.log)"
+    else log "STATE_IMPORT FAILED $(tail -2 /var/log/acp-import.log | tr '\n' ' ')"; fi
+  fi
+fi
+
+if [ -f /var/lib/acp/.setup-done ]; then
+  systemctl restart acp-provider; sleep 30
+  log "already set up -> provider $(systemctl is-active acp-provider)"
+  runuser -u acp -- env ACP_DATA_DIR=/var/lib/acp NODE_NO_WARNINGS=1 /usr/local/bin/node /opt/acp/repo/acp-commerce/src/bin/admin.js metrics 2>/dev/null | /usr/local/bin/node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{const m=JSON.parse(d);console.log('OFFERINGS '+m.service.offerings.map(o=>o.service+':'+o.priceUsdc).join(' '))}catch(e){console.log('METRICS_ERR')}})" | sed 's/^/ACPSETUP /' > /dev/ttyS0
+  exit 0
+fi
 log "setup start"
 
 if [ ! -x /usr/local/bin/acpctl ] || [ ! -f /etc/acp-commerce.env ] || [ ! -d /opt/acp/repo/acp-commerce/node_modules ]; then
