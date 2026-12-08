@@ -10,6 +10,9 @@ export const KEYWORDS = {
   "email-list-clean": ["邮件列表清洗", "メールリスト整理", "이메일 목록 정리", "limpieza de lista de correos", "limpeza de lista de e-mails", "очистка списка email", "e-posta listesi temizleme", "làm sạch danh sách email", "nettoyage de liste e-mail", "E-Mail-Listen-Bereinigung", "pembersihan daftar email", "ईमेल सूची सफाई"],
   "data-diff": ["数据对比", "データ差分比較", "데이터 비교", "comparación de datos", "comparação de dados", "сравнение данных", "veri karşılaştırma", "so sánh dữ liệu", "comparaison de données", "Datenvergleich", "perbandingan data", "डेटा तुलना"],
   "pii-mask": ["个人信息脱敏", "個人情報マスキング", "개인정보 마스킹", "anonimización de datos personales", "anonimização LGPD", "маскирование персональных данных", "KVKK veri maskeleme", "ẩn dữ liệu cá nhân", "anonymisation RGPD", "DSGVO Pseudonymisierung", "penyamaran data pribadi", "व्यक्तिगत डेटा मास्किंग"],
+  "json-repair": ["JSON 修复", "JSON修復", "JSON 복구", "reparar JSON", "corrigir JSON", "исправление JSON", "JSON onarma", "sửa JSON", "réparation JSON", "JSON-Reparatur", "perbaikan JSON", "JSON सुधार"],
+  "deliverable-verifier": ["交付物验收", "成果物検収", "납품물 검수", "verificación de entregables", "verificação de entregas", "проверка результатов", "teslimat doğrulama", "kiểm tra sản phẩm bàn giao", "vérification des livrables", "Abnahmeprüfung", "verifikasi hasil kerja", "डिलीवरेबल सत्यापन"],
+  "context-pack": ["上下文压缩", "コンテキスト圧縮", "컨텍스트 압축", "compresión de contexto", "compressão de contexto", "сжатие контекста", "bağlam sıkıştırma", "nén ngữ cảnh", "compression de contexte", "Kontextkomprimierung", "kompresi konteks", "संदर्भ संपीड़न"],
   "schema-infer": ["JSON Schema 生成", "スキーマ推論", "스키마 생성", "generar esquema JSON", "gerar esquema JSON", "генерация JSON-схемы", "JSON şema oluşturma", "tạo lược đồ JSON", "génération de schéma JSON", "JSON-Schema-Erstellung", "pembuatan skema JSON", "JSON स्कीमा"],
 };
 
@@ -24,6 +27,9 @@ export const SHORT = {
   "email-list-clean": "Clean contact/lead lists: normalize emails, dedupe by email, tidy names/phones/dates, list invalid emails instead of guessing. Deterministic, self-QA, sha256. 1MB/20k rows.",
   "data-diff": "Compare two dataset versions: rows added/removed/changed with cell-level before/after, column changes. Key auto-detect, tolerance options. Deterministic, reconciliation QA, sha256. 1MB/20k rows each.",
   "pii-mask": "Mask PII before sharing: emails, intl phones, KR RRN, China ID, US SSN, Brazil CPF, IBAN, cards (checksum), IPs, name/address columns. Mask/hash/redact; originals never returned; residual-PII check. GDPR/LGPD/PIPL-friendly.",
+  "json-repair": "Fix broken LLM JSON: code fences, prose, single quotes, bare keys, trailing commas, comments, True/None, NaN, truncated output. Optional JSON Schema coercion (\"42\"->42, defaults) + validation. Deterministic, no LLM, sha256. 1MB.",
+  "deliverable-verifier": "Evaluator for ACP jobs: verify a deliverable vs your criteria (JSON, schema, required paths, contains/regex, length, sha256) + placeholder detection. Returns pass/fail, approve/reject and reasons. Deterministic, sha256.",
+  "context-pack": "Cut prompt tokens: drop empty/constant columns, dedupe rows, trim long strings, round numbers; output compact columnar JSON/CSV/markdown with estimated tokens before/after. Deterministic, sha256. 1MB/20k rows.",
   "schema-infer": "Infer JSON Schema (2020-12) from CSV/JSON: types, required/nullable, ranges, enums, nested objects, plus a ready validation schema. Deterministic, self-QA, sha256. 1MB/20k rows.",
 };
 

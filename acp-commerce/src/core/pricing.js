@@ -8,6 +8,9 @@ export const MATCHERS = {
   "data-validate": /(data\s*validat|data\s*quality|schema\s*validat|data\s*audit|validat(e|ion)\s+(csv|data|dataset))/i,
   "schema-infer": /(json\s*schema|schema\s*(infer|generat)|infer\s*(a\s*)?schema|data\s*contract)/i,
   "pii-mask": /(pii|personal\s*data|redact|anonymi[sz]|pseudonymi[sz]|data\s*mask|mask(ing)?\s+(pii|personal|sensitive))/i,
+  "json-repair": /(json\s*(repair|fix|recover|sanitiz)|(fix|repair)\s*(broken|malformed|invalid)\s*json|malformed\s*json|llm\s*output\s*(pars|fix|repair|clean))/i,
+  "deliverable-verifier": /(deliverable\s*(verif|check|evaluat|review)|evaluator\s*(agent|service)|verify\s*(the\s*)?(output|deliverable|result)|acceptance\s*(check|test|criteria))/i,
+  "context-pack": /(token\s*(sav|reduc|optimi|compress)|context\s*(pack|compress|optimi)|compress\s*(data|json|csv|table)|prompt\s*compress)/i,
   "data-diff": /(data(set)?\s*diff|compare\s*(two\s*)?(csv|datasets?|files|tables)|diff\s*(csv|json|tables?)|change\s*detection)/i,
 };
 

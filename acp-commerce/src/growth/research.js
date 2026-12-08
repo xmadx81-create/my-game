@@ -4,7 +4,7 @@ import { MATCHERS } from "../core/pricing.js";
 export const RESEARCH_QUERIES = [
   "data", "csv", "json", "excel", "data cleaning", "data validation", "data quality", "format conversion", "schema",
   "scraping", "extract", "parse", "pdf", "translation", "summarize", "research", "analysis", "report",
-  "pii", "compliance", "audit", "swap", "trading", "signal", "content", "image",
+  "pii", "compliance", "audit", "evaluator", "verify", "json repair", "llm", "token", "swap", "trading", "signal", "content", "image",
 ];
 
 const median = (a) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); const m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };

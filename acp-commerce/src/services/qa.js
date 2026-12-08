@@ -41,6 +41,28 @@ export function qaCheck(service, result, { maxDeliverableBytes }) {
     push("required_subset", (sc?.items?.required || []).every((k) => k in sc.items.properties));
     push("validation_schema_columns", Object.keys(result.validationSchema?.columns || {}).length === Object.keys(sc?.items?.properties || {}).length);
   }
+  if (service === "json-repair") {
+    let ok = true;
+    try { ok = JSON.stringify(JSON.parse(result.json)) === JSON.stringify(result.data); } catch { ok = false; }
+    push("output_is_valid_json", ok);
+    push("schema_flag_consistent", result.summary.schemaValid === null || result.summary.schemaValid === (result.schemaErrors.length === 0));
+  }
+  if (service === "deliverable-verifier") {
+    const req = result.checks.filter((c) => c.severity === "required");
+    push("verdict_consistent", result.verdict === (req.every((c) => c.passed) ? "pass" : "fail"));
+    push("recommendation_consistent", result.recommendation === (result.verdict === "pass" ? "approve" : "reject"));
+  }
+  if (service === "context-pack") {
+    const o = result.output;
+    try {
+      let rows;
+      if (o.format === "columnar") { const j = JSON.parse(o.data); rows = j.rows.length; push("columnar_shape", j.rows.every((r) => r.length === j.columns.length)); }
+      else if (o.format === "markdown") rows = o.data.trim().split("\n").length - 2;
+      else rows = loadTable(o.data, o.format, { maxInputBytes: Infinity, maxRows: Infinity }).records.length;
+      push("row_count_match", rows === o.rows && o.rows === result.summary.rowsOut, `${rows}/${o.rows}`);
+    } catch (e) { push("output_reparse", false, e.message); }
+    push("rows_not_increased", result.summary.rowsOut <= result.summary.rowsIn);
+  }
   if (service === "data-diff") {
     const d = result.summary;
     push("compare_rows_reconcile", d.added + d.changed + d.unchanged === d.rowsCompare, `${d.added}+${d.changed}+${d.unchanged}/${d.rowsCompare}`);
