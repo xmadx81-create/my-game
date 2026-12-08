@@ -79,7 +79,7 @@ export function collect(state, { now = new Date(), windowDays = 7, tagWindowDays
  * - 성장(grow): 주 20건 이상 + 성공률 95% 이상 + 가격 불만 없음 → 가격 1단계 인상
  * - 인하: 14일간 주문 0건이면서 경쟁 상품이 더 쌈, 또는 가격 불만 3회 이상(품질 문제 없음) → 1단계 인하 (가드 적용)
  */
-export function decide(service, m, { competitorLowest = null, currentPrice, upgradeShipped = false, now = new Date() } = {}) {
+export function decide(service, m, { competitorLowest = null, competitorMedian = null, currentPrice, upgradeShipped = false, now = new Date() } = {}) {
   const reasons = [];
   const backlog = [];
   const issues = m.rejected + m.failed;
@@ -104,6 +104,11 @@ export function decide(service, m, { competitorLowest = null, currentPrice, upgr
   if (m.completed >= 20 && successRate >= 0.95 && m.feedback.price === 0) {
     reasons.push(`strong demand: ${m.completed} completed, success ${(successRate * 100).toFixed(0)}%`);
     return { decision: "grow", priceAction: "increase", reasons, backlog };
+  }
+  // 경쟁가 맞춤: 우리 가격이 유사 상품 중앙값보다 비싸면 같은 가격으로 (관리자 지시 2026-12-08)
+  if (competitorMedian !== null && currentPrice > competitorMedian) {
+    reasons.push(`priced above competitor median (${competitorMedian} USDC) → match`);
+    return { decision: "hold", priceAction: "match", target: competitorMedian, reasons, backlog };
   }
   const idleDays = m.lastOrderAt ? (now - new Date(m.lastOrderAt)) / 86400e3 : Infinity;
   if (m.feedback.price >= 3) {

@@ -141,30 +141,31 @@ test("성장 사이클: 승인 없으면 출시·가격변경 보류, 승인 시
   assert.ok(r1.products.every((p) => p.priceResult === "unchanged")); // 주문·경쟁 데이터 없음 → 가격 유지
 });
 
-test("성장 사이클: 경쟁 저가 + 장기 무주문 → 가드 범위 내 인하, 하한 아래로는 절대 안 내려감", async () => {
+test("성장 사이클: 경쟁가가 더 싸면 중앙값까지 맞추되 절대 하한(0.05) 아래로는 절대 안 내려감", async () => {
   const { store, cfg, guard } = setup();
   guard.approve("price-change", "test");
-  const agents = [{ name: "Cheap", walletAddress: "0xC", offerings: [{ name: "Data cleaning pro", description: "csv data cleaning", priceType: "fixed", priceValue: 0.01 }] }];
+  const agents = [{ name: "Cheap", walletAddress: "0xC", offerings: [
+    { name: "Data cleaning pro", description: "csv data cleaning", priceType: "fixed", priceValue: 0.01 },
+    { name: "CSV cleaner", description: "data cleaning for csv tables", priceType: "fixed", priceValue: 0.2 },
+    { name: "Table cleanup", description: "cleanup data table rows", priceType: "fixed", priceValue: 0.4 },
+  ] }];
   const ops = fakeOps({ agents });
-  let now = Date.parse("2026-04-01");
-  for (let w = 0; w < 12; w++) {
-    await runGrowthCycle({ store, cfg, ops, guard, now: new Date(now) });
-    now += 7 * day;
-  }
+  await runGrowthCycle({ store, cfg, ops, guard, now: new Date("2026-04-01") });
   const clean = cfg.offerings.find((o) => o.service === "data-clean");
-  // 1단계(-10%) 인하 후, 주문 지표에 변화가 없으면 "가격이 원인이 아님"으로 보고 추가 인하 중단 (경쟁가 0.01 추종 안 함)
-  assert.equal(clean.priceUsdc, 0.27);
-  assert.equal(store.state.priceHistory.filter((h) => h.service === "data-clean").length, 1);
-  assert.ok(store.state.priceHistory.every((h) => h.to >= 0.21));
-  // 가격 불만이 계속 늘어나면(새 근거) 다음 인하가 가능하지만, 기준가 -30%(0.21) 하한 아래로는 절대 내려가지 않음
-  for (let w = 0; w < 10; w++) {
-    // 새 근거: 가격 불만이 매주 늘어남 (품질 문제 없음)
-    for (let k = 0; k < 3 + w; k++) store.state.feedback.push({ at: new Date(now - day).toISOString(), service: "data-clean", source: "message", text: "too expensive" });
+  assert.equal(clean.priceUsdc, 0.2); // 중앙값 0.2로 맞춤 (최저 0.01은 따라가지 않음)
+  // 경쟁가가 계속 내려가도 절대 하한 0.05 아래로는 안 내려감
+  let now = Date.parse("2026-04-08");
+  for (const v of [0.1, 0.03, 0.01, 0.001]) {
+    agents[0].offerings.forEach((o) => (o.priceValue = v));
     await runGrowthCycle({ store, cfg, ops, guard, now: new Date(now) });
     now += 7 * day;
   }
-  assert.equal(clean.priceUsdc, 0.21);
-  assert.ok(store.state.priceHistory.every((h) => h.to >= 0.21));
+  assert.equal(clean.priceUsdc, 0.05);
+  assert.ok(store.state.priceHistory.every((h) => h.to >= 0.05));
+  // 이미 경쟁가 이하이면 변경 없음 (덤핑 금지)
+  const before = store.state.priceHistory.length;
+  await runGrowthCycle({ store, cfg, ops, guard, now: new Date(now + 7 * day) });
+  assert.equal(store.state.priceHistory.length, before);
 });
 
 test("성장 사이클: 거절 반복 → 보완 백로그, 가격 동결 / 모의 실행은 아무것도 바꾸지 않음", async () => {
@@ -289,4 +290,11 @@ test("신상품 점수: 카테고리 공급이 많아도 직접 경쟁이 없는
   assert.ok(withDirect[0].score >= 50); // 빈 시장 → 출시 대상
   assert.ok(withDirect[1].score < 50); // 경쟁 8개 → 보류
   assert.ok(noDirect.find((c) => c.service === "data-diff").score <= withDirect[0].score);
+});
+
+test("가격 가드 match 모드: 인하만, 경쟁 중앙값까지, 절대 하한 유지", () => {
+  const p = { service: "x", priceUsdc: 0.27, basePriceUsdc: 0.3 };
+  assert.equal(guardPrice({ product: p, requested: 0.2, policy, mode: "match" }).priceUsdc, 0.2);
+  assert.equal(guardPrice({ product: p, requested: 0.01, policy, mode: "match" }).priceUsdc, 0.05);
+  assert.equal(guardPrice({ product: p, requested: 0.5, policy, mode: "match" }).changed, false); // 인상은 match 대상 아님
 });

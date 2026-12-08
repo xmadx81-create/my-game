@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { RESEARCH_QUERIES, buildSnapshot, analyzeMarket, customerNeeds, scoreCandidates } from "./research.js";
 import { collect, decide } from "./feedback.js";
 import { guardPrice, bounds } from "./priceGuard.js";
-import { findComparable, MATCHERS } from "../core/pricing.js";
+import { findComparable, MATCHERS, medianPrice } from "../core/pricing.js";
 import { CATALOG, toOffering } from "./catalog.js";
 import { treasuryReport } from "./treasury.js";
 import { registerOfferings } from "../services/index.js";
@@ -50,17 +50,19 @@ export async function runGrowthCycle({ store, cfg, ops, guard, now = new Date(),
     const m = metrics[p.service] || { orders: 0, completed: 0, rejected: 0, failed: 0, declined: 0, feedback: { quality_bug: 0, price: 0, speed: 0, praise: 0, feature_request: 0 }, tags: {}, samples: [], lastOrderAt: null };
     const comparable = findComparable(allAgents, p.engine || p.service, { excludeWallets: me ? [me] : [] });
     const competitorLowest = comparable[0]?.priceUsdc ?? null;
+    const competitorMedian = medianPrice(comparable);
     const recordedVer = state.versions[p.service];
     const upgradeShipped = !!recordedVer && cmpVer(p.version, recordedVer) > 0 && p.changeType === "upgrade";
     state.versions[p.service] = p.version || "1.0.0";
-    const d = decide(p.service, m, { competitorLowest, currentPrice: p.priceUsdc, upgradeShipped, now });
+    const d = decide(p.service, m, { competitorLowest, competitorMedian, currentPrice: p.priceUsdc, upgradeShipped, now });
 
     let requested = p.priceUsdc;
     if (d.priceAction === "increase") requested = p.priceUsdc * 1.1;
     if (d.priceAction === "decrease") requested = Math.min(p.priceUsdc * 0.9, competitorLowest ? competitorLowest * 0.9 : Infinity);
+    if (d.priceAction === "match") requested = d.target;
     const prevM = lastCycle?.products?.find((x) => x.service === p.service)?.metrics;
     const evidenceChanged = !prevM || JSON.stringify(prevM) !== JSON.stringify({ orders: m.orders, completed: m.completed, rejected: m.rejected, price: m.feedback.price });
-    const g = d.priceAction === "hold" ? { priceUsdc: p.priceUsdc, changed: false } : guardPrice({ product: p, requested: r2(requested), history: state.priceHistory || [], policy, now, evidenceChanged });
+    const g = d.priceAction === "hold" ? { priceUsdc: p.priceUsdc, changed: false } : guardPrice({ product: p, requested: r2(requested), history: state.priceHistory || [], policy, now, evidenceChanged, mode: d.priceAction === "match" ? "match" : "step" });
 
     let priceResult = "unchanged";
     if (g.changed) {
@@ -80,7 +82,7 @@ export async function runGrowthCycle({ store, cfg, ops, guard, now = new Date(),
     } else if (g.blocked) priceResult = `blocked by guard: ${g.blocked}`;
 
     for (const b of d.backlog) if (!state.backlog.some((x) => x.title === b.title && x.service === b.service && !x.doneAt)) state.backlog.push({ ...b, createdAt: now.toISOString() });
-    products.push({ service: p.service, name: p.name, priceUsdc: p.priceUsdc, bounds: bounds(p, policy), decision: d.decision, priceAction: d.priceAction, priceResult, reasons: d.reasons, competitorLowest, metrics: { orders: m.orders, completed: m.completed, rejected: m.rejected, price: m.feedback.price } });
+    products.push({ service: p.service, name: p.name, priceUsdc: p.priceUsdc, bounds: bounds(p, policy), decision: d.decision, priceAction: d.priceAction, priceResult, reasons: d.reasons, competitorLowest, competitorMedian, competitors: comparable.length, metrics: { orders: m.orders, completed: m.completed, rejected: m.rejected, price: m.feedback.price } });
   }
 
   // 5) 신상품

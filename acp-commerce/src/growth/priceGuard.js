@@ -37,8 +37,23 @@ export function bounds(product, policy, g = { ...DEFAULT_GUARD, ...(policy.price
  * @param history [{service, at, from, to, reason}] 가격 변경 이력
  * @returns {priceUsdc, changed, applied: [규칙], blocked?: 사유}
  */
-export function guardPrice({ product, requested, history = [], policy, now = new Date(), evidenceChanged = true, g = { ...DEFAULT_GUARD, ...(policy.priceGuard || {}) } }) {
+/** 절대 하한: 정책 하한·원가 하한 중 큰 값 (경쟁가 맞춤 모드에서도 이 아래로는 절대 안 내려감) */
+export function absoluteFloor(policy, g = { ...DEFAULT_GUARD, ...(policy.priceGuard || {}) }) {
+  return Math.max(g.floorUsdc, costFloor({ protocolFeeRate: policy.protocolFeeRate, aiCostPerJobUsd: policy.costs?.aiCostPerJobUsd ?? 0 }, g));
+}
+
+export function guardPrice({ product, requested, history = [], policy, now = new Date(), evidenceChanged = true, mode = "step", g = { ...DEFAULT_GUARD, ...(policy.priceGuard || {}) } }) {
   const cur = product.priceUsdc;
+  if (mode === "match") {
+    // 경쟁가 맞춤 (관리자 지시 2026-12-08): 우리 가격이 경쟁 중앙값보다 비싸면 같은 가격까지 즉시 인하.
+    // 인하만 허용, 경쟁가보다 낮게 내리지 않음(맞춤이지 덤핑이 아님), 절대 하한(정책·원가) 유지 → 무한 인하 불가
+    const floor = r2(absoluteFloor(policy, g));
+    if (!(requested < cur)) return { priceUsdc: cur, changed: false, applied: ["match: already at or below competitor"], floor };
+    let p = r2(requested);
+    const applied = ["match competitor median"];
+    if (p < floor) (p = floor), applied.push(`absolute floor ${floor}`);
+    return { priceUsdc: p, changed: p !== cur, applied, floor, ceiling: bounds(product, policy, g).ceiling };
+  }
   const { floor, ceiling } = bounds(product, policy, g);
   const mine = history.filter((h) => h.service === product.service).sort((a, b) => a.at.localeCompare(b.at));
   const last = mine[mine.length - 1];

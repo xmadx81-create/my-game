@@ -47,3 +47,11 @@ export function proposePrice({ currentUsdc, comparable, undercutRate = 0.1, floo
   }
   return { priceUsdc: target, changed: target !== currentUsdc, reason: `${Math.round(undercutRate * 100)}% below lowest comparable offering (${lowest} USDC)`, lowestCompetitorUsdc: lowest };
 }
+
+/** 유사 상품 가격 중앙값 (최저가는 시험용·저품질 상품에 왜곡되기 쉬워 중앙값을 기준으로 사용) */
+export function medianPrice(comparable) {
+  const p = comparable.map((c) => c.priceUsdc).filter((x) => Number.isFinite(x)).sort((a, b) => a - b);
+  if (!p.length) return null;
+  const m = Math.floor(p.length / 2);
+  return p.length % 2 ? p[m] : Math.round(((p[m - 1] + p[m]) / 2) * 100) / 100;
+}
