@@ -1,0 +1,60 @@
+#!/bin/bash
+# GCE 시작 스크립트 (메타데이터 startup-script): SSH 없이 서버 설치·로그인·서명키·판매 시작을 마무리
+# 진행 상황과 관리자 클릭용 링크는 시리얼 콘솔에 "ACPSETUP" 접두어로 출력
+#   확인: gcloud compute instances get-serial-port-output acp-provider --zone us-central1-a | grep ACPSETUP
+# 설치 완료 후 재부팅 시에는 provider만 기동 (멱등)
+BRANCH=ccr-704e5dcf-f8lanv
+INSTALL_URL="https://raw.githubusercontent.com/xmadx81-create/my-game/$BRANCH/acp-commerce/deploy/install.sh"
+log() { echo "ACPSETUP $(date -u +%H:%M:%S) $*" > /dev/ttyS0; echo "ACPSETUP $*" >> /var/log/acp-setup.log; }
+
+if [ -f /var/lib/acp/.setup-done ]; then log "already set up -> start provider"; systemctl start acp-provider; exit 0; fi
+log "setup start"
+
+if [ ! -x /usr/local/bin/acpctl ] || [ ! -f /etc/acp-commerce.env ] || [ ! -d /opt/acp/repo/acp-commerce/node_modules ]; then
+  log "install begin (5-10 min)"
+  if curl -fsSL "$INSTALL_URL" | bash > /var/log/acp-install.log 2>&1; then log "install ok"; else log "install FAILED"; tail -20 /var/log/acp-install.log | sed 's/^/ACPSETUP install: /' > /dev/ttyS0; exit 1; fi
+else
+  log "install present -> update code"
+  /opt/acp/repo/acp-commerce/deploy/acp-update.sh > /var/log/acp-update.log 2>&1 || true
+fi
+
+set -a; . /etc/acp-commerce.env; set +a
+APP=/opt/acp/repo/acp-commerce
+ACPJ() { runuser -u acp -- env ACP_DATA_DIR="$ACP_DATA_DIR" TS_KEYRING_BACKEND=file HOME=/home/acp NODE_NO_WARNINGS=1 PATH=/usr/local/bin:/usr/bin:/bin "$APP/node_modules/.bin/acp" "$@" --json 2>/dev/null | tail -1; }
+field() { node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{const o=JSON.parse(d);console.log(o['$1']??'')}catch{console.log('')}})"; }
+
+# 1) Virtuals 로그인 (관리자 링크 클릭 대기, 최대 55분)
+if ! ACPJ agent list | grep -q "$AGENT_ID"; then
+  out=$(ACPJ configure start)
+  url=$(echo "$out" | field url); rid=$(echo "$out" | field requestId)
+  [ -n "$url" ] || { log "LOGIN start FAILED: $out"; exit 1; }
+  log "LOGIN_URL $url"
+  res=$(ACPJ configure complete --request-id "$rid" --wait --timeout 3300)
+  log "LOGIN_RESULT $res"
+  echo "$res" | grep -q authenticated || { log "LOGIN not completed -> reboot VM to retry"; exit 1; }
+else
+  log "already logged in"
+fi
+ACPJ agent use --agent-id "$AGENT_ID" > /dev/null
+
+# 2) 이 서버용 서명키 (정책 restricted = Virtuals Only, 관리자 링크 클릭 대기)
+if [ ! -f /var/lib/acp/.signer-done ]; then
+  out=$(ACPJ agent add-signer --agent-id "$AGENT_ID" --policy restricted --no-wait)
+  url=$(echo "$out" | field signerUrl); rid=$(echo "$out" | field requestId); pk=$(echo "$out" | field publicKey)
+  [ -n "$url" ] || { log "SIGNER request FAILED: $out"; exit 1; }
+  log "SIGNER_URL $url"
+  log "SIGNER_PUBKEY_PREFIX ${pk:0:30}"
+  res=$(ACPJ agent signer-status --agent-id "$AGENT_ID" --request-id "$rid" --public-key "$pk" --wait --timeout 3300)
+  log "SIGNER_RESULT $res"
+  echo "$res" | grep -qiE "approved|active|agentName" || { log "SIGNER not completed -> reboot VM to retry"; exit 1; }
+  touch /var/lib/acp/.signer-done
+fi
+
+# 3) 판매 시작
+systemctl enable acp-provider >/dev/null 2>&1
+systemctl restart acp-provider
+sleep 30
+log "PROVIDER $(systemctl is-active acp-provider)"
+journalctl -u acp-provider -n 5 --no-pager | grep -v UNDICI | sed 's/^/ACPSETUP log: /' > /dev/ttyS0
+touch /var/lib/acp/.setup-done
+log "DONE"
