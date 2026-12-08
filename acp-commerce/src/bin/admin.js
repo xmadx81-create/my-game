@@ -6,6 +6,8 @@
 //   node src/bin/admin.js offerings                         등록 명령 미리보기(dry-run)
 //   node src/bin/admin.js offerings --apply [--only data-validate]  실제 등록 ('register-offerings' 승인 필요)
 //   node src/bin/admin.js metrics                           관제 지표 JSON 출력
+//   node src/bin/admin.js reinvest [list|approve <id> --by <이름>|record <id> <usdc>]  재투자 계획·승인·집행 기록
+//   node src/bin/admin.js launch <service>                  카탈로그 ready 상품 즉시 출시 (관리자 지시, 'auto-launch' 승인 필요)
 //   node src/bin/admin.js export-state <file>               서버 이전용 운영 상태 내보내기 (승인·가격이력·출시상품·백로그)
 //   node src/bin/admin.js import-state <file>               운영 상태 가져오기 (기존 값과 병합)
 //   node src/bin/admin.js pricing [--apply]                 경쟁 가격 조사·제안 (적용은 'price-change' 승인 필요)
@@ -118,6 +120,45 @@ try {
       if (apply) {
         store.addSignal({ kind: "pricing_run", detail: JSON.stringify(rows.map((r) => [r.service, r.current, r.proposed])) });
       } else console.log("※ 적용: 'price-change' 승인 후 --apply");
+      break;
+    }
+    case "reinvest": {
+      const { reinvestPlan, REINVEST_MENU } = await import("../growth/reinvest.js");
+      const sub = arg || "list";
+      const id = process.argv[4];
+      if (sub === "approve") {
+        if (!REINVEST_MENU.some((m) => m.id === id)) throw new Error(`알 수 없는 투자안: ${id}`);
+        if (!flag("--by")) throw new Error("--by <관리자명> 필요");
+        (store.state.reinvestApprovals ??= []).push({ id, approvedBy: flag("--by"), approvedAt: new Date().toISOString() });
+        store.save();
+        console.log(`승인 기록: ${id} (집행 후 'reinvest record ${id} <금액>'으로 기록)`);
+      } else if (sub === "record") {
+        const usdc = Number(process.argv[5]);
+        const ap = (store.state.reinvestApprovals || []).find((a) => a.id === id && !a.executedAt);
+        if (!ap) throw new Error(`승인되지 않은 투자안은 집행 기록 불가: ${id}`);
+        if (!Number.isFinite(usdc) || usdc < 0) throw new Error("금액(USDC)을 숫자로 입력");
+        ap.executedAt = new Date().toISOString();
+        store.addLedger({ type: "reinvest", id, usdc });
+        console.log(`집행 기록: ${id} ${usdc} USDC`);
+      } else {
+        const p = reinvestPlan({ state: store.state, policy: cfg.policy });
+        console.log(JSON.stringify({ ...p, menu: undefined }, null, 2));
+        console.table(p.menu.map((m) => ({ id: m.id, 투자안: m.title, 비용: m.costUsdc, ROI: m.roi, 집행가능: m.affordable, 승인: m.approved, 집행완료: m.executed })));
+      }
+      break;
+    }
+    case "launch": {
+      guard.require("auto-launch");
+      const { toOffering } = await import("../growth/catalog.js");
+      const c = CATALOG.find((x) => x.service === arg && x.status === "ready");
+      if (!c) throw new Error(`카탈로그 ready 상품이 아닙니다: ${arg}`);
+      if (cfg.offerings.some((o) => o.service === arg)) throw new Error(`이미 판매 중: ${arg}`);
+      const bin = process.env.ACP_BIN || (existsSync(join(ROOT, "node_modules/.bin/acp")) ? join(ROOT, "node_modules/.bin/acp") : "acp");
+      const o = toOffering(c);
+      const out = JSON.parse(execFileSync(bin, offeringArgs(o), { encoding: "utf8", env: cliEnv(), stdio: ["ignore", "pipe", "pipe"] }).trim().split("\n").pop());
+      (store.state.launched ??= []).push({ service: o.service, name: o.name, id: out.id ?? null, priceUsdc: o.priceUsdc, at: new Date().toISOString(), score: null, by: "admin" });
+      store.save();
+      console.log(`출시 완료: ${o.name} ${o.priceUsdc} USDC (${out.id})`);
       break;
     }
     case "export-state": {

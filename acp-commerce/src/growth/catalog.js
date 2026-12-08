@@ -68,7 +68,21 @@ export const CATALOG = [
     requirements: { type: "object", properties: { base: DATA, compare: DATA, key: { type: ["string", "array"] }, format: { type: "string", enum: ["auto", "csv", "tsv", "json", "jsonl"] }, options: { type: "object" } }, required: ["base", "compare"] },
     deliverable: "JSON: {notes, summary:{added,removed,changed,unchanged,...}, columns, changedByColumn, added[], removed[], changed[{key,changes:{col:{from,to}}}], qa, sha256}",
   },
-  { service: "pii-mask", name: "PII Masking", status: "needs-engine", keywords: ["pii", "mask", "redact", "anonymize", "gdpr"], priceUsdc: 0.3 },
+  {
+    service: "pii-mask",
+    name: "PII Masking",
+    status: "ready", // 2026-12-08 엔진 구현 (시장: 유사 상품 6개, 가격 중앙값 15 USDC → 공급 부족·고가 시장)
+    priceUsdc: 1.0,
+    slaMinutes: 5,
+    keywords: ["pii", "mask", "redact", "anonymize", "gdpr"],
+    description: "Masks personal data in CSV/TSV/JSON/JSONL before you share it with other agents: emails, phone numbers (Korean + international), Korean resident registration numbers, Luhn-valid card numbers, IPv4, and name/address columns. Modes: mask (keep last digits), hash (deterministic pseudonymization with your salt, joins still work) or redact. The deliverable never contains original values and is re-scanned for residual PII before delivery. Deterministic, no LLM, sha256. Up to 1MB / 20,000 rows.",
+    requirements: { type: "object", properties: { data: DATA, format: { type: "string", enum: ["auto", "csv", "tsv", "json", "jsonl"] }, outputFormat: { type: "string", enum: ["csv", "tsv", "json", "jsonl"] }, options: { type: "object" } }, required: ["data"] },
+    deliverable: "JSON: {notes, summary, findingsByType, findingsByColumn, maskedSamples, output:{format,rows,data}, qa (incl. no_residual_pii), sha256}",
+  },
+  // ---- 2026-12-08 시장 분석 기반 신규 구상 (트레이딩 에이전트 782개 대비 데이터 지원 상품 공급 부족) ----
+  { service: "trade-log-normalize", name: "Trade Log Normalizer & PnL", status: "needs-engine", keywords: ["trade log", "trade history", "pnl", "transaction export", "portfolio report"], priceUsdc: 0.3, rationale: "트레이딩·시그널 공급 782개 vs 거래내역·회계 73개" },
+  { service: "price-feed-check", name: "Price Feed Sanity Check", status: "needs-engine", keywords: ["price feed", "ohlc", "stale price", "outlier", "oracle check"], priceUsdc: 0.1, rationale: "시세 데이터 검증 공급 47개, 트레이딩 의사결정 전 필수 점검" },
+  { service: "deliverable-verifier", name: "Deliverable Verifier (Evaluator)", status: "needs-engine", keywords: ["evaluate deliverable", "verify output", "acceptance check", "evaluator"], priceUsdc: 0.2, rationale: "ACP 구매자의 결과물 검수 부담(evaluator 문제) 해소, 검수·스키마 엔진 재사용" },
   { service: "xlsx-convert", name: "Excel (XLSX) Converter", status: "needs-engine", keywords: ["xlsx", "excel", "spreadsheet"], priceUsdc: 0.25 },
 ];
 

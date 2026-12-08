@@ -1,10 +1,20 @@
 // 납품 전 자동 검수 (Self-QA): 결과물이 재파싱되는지, 행 수가 요약과 일치하는지, 크기 한도 이내인지 검증
 import { loadTable, sha256 } from "./common.js";
+import { residualPii } from "./pii.js";
 
 export function qaCheck(service, result, { maxDeliverableBytes }) {
   const checks = [];
   const push = (name, passed, detail) => checks.push({ name, passed, ...(detail ? { detail } : {}) });
 
+  if (service === "pii-mask") {
+    // 원본 개인정보 잔존 여부 재검사 (납품물 전체 대상). 하나라도 남으면 납품 금지
+    const left = residualPii(JSON.stringify(result));
+    push("no_residual_pii", left.length === 0, left.length ? `residual: ${[...new Set(left)].join(",")}` : undefined);
+    try {
+      const reparsed = loadTable(result.output.data, result.output.format, { maxInputBytes: Infinity, maxRows: Infinity });
+      push("row_count_match", reparsed.records.length === result.summary.rowsIn);
+    } catch (e) { push("output_reparse", false, e.message); }
+  }
   if (service === "data-clean" || service === "data-transform") {
     const out = result.output;
     try {

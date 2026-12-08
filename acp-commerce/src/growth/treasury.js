@@ -1,3 +1,4 @@
+import { reinvestPlan } from "./reinvest.js";
 // 자산관리: 잔액·수익·비용 현황, 예비금 정책, 수익 증대 "제안"만 생성 (자동 지출·투자 없음)
 // 개발 원칙: 관리자 승인 없는 지출·출금 금지 / 자체 토큰 발행·투기성 거래 금지 → 해당 제안은 생성하지 않는다
 
@@ -31,6 +32,7 @@ export function treasuryReport({ state, policy, now = new Date() }) {
     revenue: { monthNetUsdc: net(rev.filter((l) => l.at.startsWith(month))), totalNetUsdc: net(rev) },
     proposals,
     forbidden: FORBIDDEN_STRATEGIES,
+    reinvest: reinvestPlan({ state, policy }),
     note: "모든 지출·출금은 관리자 승인 후 수동 실행. 자동 투자·트레이딩 경로 없음.",
   };
 }

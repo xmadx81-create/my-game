@@ -298,3 +298,40 @@ test("가격 가드 match 모드: 인하만, 경쟁 중앙값까지, 절대 하�
   assert.equal(guardPrice({ product: p, requested: 0.01, policy, mode: "match" }).priceUsdc, 0.05);
   assert.equal(guardPrice({ product: p, requested: 0.5, policy, mode: "match" }).changed, false); // 인상은 match 대상 아님
 });
+
+test("재투자 구조: 순매출 자동 배분(50/30/20), 풀 한도 내 ROI 순 추천, 집행분 차감, 투기성 항목 없음", async () => {
+  const { reinvestPlan, REINVEST_MENU } = await import("../src/growth/reinvest.js");
+  const state = { ledger: [{ type: "revenue", netUsdc: 8 }, { type: "revenue", netUsdc: 2 }, { type: "reinvest", id: "erc8004", usdc: 0.5 }], reinvestApprovals: [] };
+  const r = reinvestPlan({ state, policy });
+  assert.equal(r.netRevenueTotalUsdc, 10);
+  assert.deepEqual([r.profitReserveUsdc, r.reinvestPoolUsdc, r.opsBufferUsdc], [5, 3, 2]);
+  assert.equal(r.poolAvailableUsdc, 2.5);
+  assert.ok(r.recommended.every((m) => m.costUsdc <= 2.5 && !m.executed));
+  assert.equal(r.recommended[0].roi >= r.recommended.at(-1).roi, true);
+  assert.ok(!REINVEST_MENU.some((m) => /token|trade|swap|defi|토큰|트레이딩/i.test(m.title)));
+  assert.equal(reinvestPlan({ state: { ledger: [] }, policy }).poolAvailableUsdc, 0);
+});
+
+test("신규 엔진 PII 마스킹: 탐지·3가지 모드·원본 미포함·ID 열 보존·잔존 검사", async () => {
+  const { runPiiMask, residualPii } = await import("../src/services/pii.js");
+  const csv = "order_id,name,email,phone,rrn,card,memo\n100023456789,김철수,chulsoo.kim@example.com,010-1234-5678,900101-1234567,4111 1111 1111 1111,call +82 10 9876 5432 or a@b.io\n";
+  const m = runPiiMask({ data: csv }, L);
+  assert.match(m.output.data, /^order_id,/);
+  assert.match(m.output.data, /100023456789,김\*\*,c\*+\.\*+@example\.com,010-\*\*\*\*-5678,900101-1\*{6},\*{4} \*{4} \*{4} 1111,/);
+  assert.deepEqual(m.findingsByType, { name: 1, email: 2, phone: 2, kr_rrn: 1, card: 1 });
+  for (const mode of ["mask", "hash", "redact"]) {
+    const r = runPiiMask({ data: csv, options: { mode, salt: "x" } }, L);
+    const all = JSON.stringify(r);
+    for (const original of ["chulsoo.kim@example.com", "1234-5678", "900101-1234567", "4111 1111 1111 1111", "김철수", "a@b.io"]) assert.ok(!all.includes(original), `${mode}: ${original} leaked`);
+    assert.deepEqual(residualPii(all), []);
+  }
+  // 해시 모드는 결정적(같은 값 → 같은 토큰)
+  const h1 = runPiiMask({ data: "email\nx@y.com\nx@y.com\n", options: { mode: "hash", salt: "s" } }, L).output.data.split("\n");
+  assert.equal(h1[1], h1[2]);
+  // 원본이 남으면 납품 거부 (자동 검수)
+  assert.deepEqual(residualPii("contact x@y.com 4111111111111111"), ["email", "card"]);
+  const f = fulfil("j", "pii-mask", { data: csv }, L);
+  assert.equal(f.ok, true);
+  assert.ok(f.qa.checks.some((c) => c.name === "no_residual_pii" && c.passed));
+  assert.throws(() => runPiiMask({ data: csv, options: { mode: "encrypt" } }, L), /mode/);
+});
