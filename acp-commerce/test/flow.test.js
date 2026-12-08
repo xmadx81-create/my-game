@@ -151,3 +151,14 @@ test("승인 유실 방지: 실행 중인 프로세스가 저장해도 관리자
   admin.revoke("auto-launch");
   assert.equal(g.isApproved("auto-launch"), false); // 철회도 즉시 반영
 });
+
+test("acp 명령 안전장치: 허용 목록만 통과, 서명·자금이동 유발 명령 차단 (2026-12-08 사고 재발 방지)", async () => {
+  const { assertSafeAcpArgs } = await import("../src/core/acpSafety.js");
+  for (const ok of [["job", "list", "--json"], ["browse", "data cleaning", "--top-k", "25"], ["provider", "submit", "--job-id", "1", "--deliverable", "x", "--chain-id", "8453"], ["wallet", "balance", "--chain-id", "8453"], ["offering", "update", "--offering-id", "a", "--price-value", "0.11"]]) assert.equal(assertSafeAcpArgs(ok), true);
+  for (const bad of [["job", "list", "--all"], ["browse", "swap", "--legacy"], ["trade", "--token", "BTC"], ["wallet", "send-transaction", "--to", "0x"], ["client", "fund", "--job-id", "1"], ["agent", "tokenize"], ["wallet", "topup"], ["agent", "add-signer"], ["job", "watch", "--job-id", "1"]]) assert.throws(() => assertSafeAcpArgs(bad), /차단된 acp 명령/, bad.join(" "));
+  // 어댑터도 차단 명령을 실행하지 않음
+  const dir = tmp();
+  process.env.IS_TESTNET = "true";
+  const adapter = new CliAdapter({ guard: new Guard(new Store(dir), cfg.policy), dataDir: dir, log: () => {} });
+  await assert.rejects(adapter.run(["job", "list", "--all"]), /차단된 acp 명령/);
+});

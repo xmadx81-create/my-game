@@ -5,6 +5,7 @@
 import { execFile, spawn } from "node:child_process";
 import { existsSync, mkdirSync } from "node:fs";
 import { join, dirname } from "node:path";
+import { assertSafeAcpArgs } from "../core/acpSafety.js";
 import { fileURLToPath } from "node:url";
 
 // 공식 SDK(acp-node-v2 core/constants) 기준 USDC 컨트랙트 주소
@@ -48,6 +49,7 @@ export class CliAdapter {
   }
 
   run(args, { timeoutMs = 120_000 } = {}) {
+    try { assertSafeAcpArgs(args); } catch (e) { return Promise.reject(e); } // 허용 목록 밖 명령 차단
     return new Promise((resolve, reject) => {
       execFile(this.bin, [...args, "--json"], { timeout: timeoutMs, maxBuffer: 20 * 1024 * 1024, env: cliEnv() }, (err, stdout, stderr) => {
         if (err) {
@@ -67,6 +69,7 @@ export class CliAdapter {
   }
 
   async start(onEvent) {
+    assertSafeAcpArgs(["events", "listen", "--output", this.eventsFile, "--json"]);
     this.listener = spawn(this.bin, ["events", "listen", "--output", this.eventsFile, "--json"], { stdio: ["ignore", "ignore", "pipe"], env: cliEnv() });
     this.listener.stderr.on("data", (d) => this.log(`[acp listen] ${String(d).trim()}`));
     this.listener.on("exit", (code) => { this.log(`[acp listen] exited code=${code}`); this.listenerExited = true; });

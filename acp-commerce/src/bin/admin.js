@@ -19,6 +19,7 @@ import { Store } from "../core/store.js";
 import { Guard } from "../core/guard.js";
 import { computeMetrics } from "../core/metrics.js";
 import { cliEnv } from "../adapters/cli.js";
+import { assertSafeAcpArgs } from "../core/acpSafety.js";
 import { findComparable, proposePrice, medianPrice, MATCHERS } from "../core/pricing.js";
 import { guardPrice } from "../growth/priceGuard.js";
 import { CATALOG } from "../growth/catalog.js";
@@ -60,7 +61,7 @@ try {
       const only = flag("--only");
       const targets = only ? cfg.offerings.filter((o) => o.service === only) : cfg.offerings;
       if (only && !targets.length) throw new Error(`--only: 알 수 없는 서비스 ${only} (data-clean | data-transform | data-validate)`);
-      const acpJson = (args) => JSON.parse(execFileSync(bin, [...args, "--json"], { encoding: "utf8", env: cliEnv(), stdio: ["ignore", "pipe", "pipe"] }).trim().split("\n").pop());
+      const acpJson = (args) => (assertSafeAcpArgs(args), JSON.parse(execFileSync(bin, [...args, "--json"], { encoding: "utf8", env: cliEnv(), stdio: ["ignore", "pipe", "pipe"] }).trim().split("\n").pop()));
       let live = [];
       if (apply) { const r = acpJson(["offering", "list"]); live = Array.isArray(r) ? r : r.data || []; }
       for (const o of targets) {
@@ -87,7 +88,7 @@ try {
     case "pricing": {
       const apply = process.argv.includes("--apply");
       const bin = process.env.ACP_BIN || (existsSync(join(ROOT, "node_modules/.bin/acp")) ? join(ROOT, "node_modules/.bin/acp") : "acp");
-      const acp = (args) => JSON.parse(execFileSync(bin, [...args, "--json"], { encoding: "utf8", env: cliEnv(), stdio: ["ignore", "pipe", "pipe"] }).trim().split("\n").pop());
+      const acp = (args) => (assertSafeAcpArgs(args), JSON.parse(execFileSync(bin, [...args, "--json"], { encoding: "utf8", env: cliEnv(), stdio: ["ignore", "pipe", "pipe"] }).trim().split("\n").pop()));
       const me = (() => { try { return acp(["wallet", "address"]).address; } catch { return null; } })();
       const pc = cfg.policy.pricing;
       const rows = [];
@@ -155,7 +156,7 @@ try {
       if (cfg.offerings.some((o) => o.service === arg)) throw new Error(`이미 판매 중: ${arg}`);
       const bin = process.env.ACP_BIN || (existsSync(join(ROOT, "node_modules/.bin/acp")) ? join(ROOT, "node_modules/.bin/acp") : "acp");
       const o = toOffering(c);
-      const out = JSON.parse(execFileSync(bin, offeringArgs(o), { encoding: "utf8", env: cliEnv(), stdio: ["ignore", "pipe", "pipe"] }).trim().split("\n").pop());
+      const out = JSON.parse(execFileSync(bin, (assertSafeAcpArgs(offeringArgs(o)), offeringArgs(o)), { encoding: "utf8", env: cliEnv(), stdio: ["ignore", "pipe", "pipe"] }).trim().split("\n").pop());
       (store.state.launched ??= []).push({ service: o.service, name: o.name, id: out.id ?? null, priceUsdc: o.priceUsdc, at: new Date().toISOString(), score: null, by: "admin" });
       store.save();
       console.log(`출시 완료: ${o.name} ${o.priceUsdc} USDC (${out.id})`);
