@@ -72,10 +72,12 @@ export const CATALOG = [
     service: "pii-mask",
     name: "PII Masking",
     status: "ready", // 2026-12-08 엔진 구현 (시장: 유사 상품 6개, 가격 중앙값 15 USDC → 공급 부족·고가 시장)
+    version: "1.1.0", // 2026-12-08 글로벌 업그레이드: IBAN·브라질 CPF·중국 신분증·미국 SSN (체크섬 검증)
+    changeType: "upgrade",
     priceUsdc: 1.0,
     slaMinutes: 5,
     keywords: ["pii", "mask", "redact", "anonymize", "gdpr"],
-    description: "Masks personal data in CSV/TSV/JSON/JSONL before you share it with other agents: emails, phone numbers (Korean + international), Korean resident registration numbers, Luhn-valid card numbers, IPv4, and name/address columns. Modes: mask (keep last digits), hash (deterministic pseudonymization with your salt, joins still work) or redact. The deliverable never contains original values and is re-scanned for residual PII before delivery. Deterministic, no LLM, sha256. Up to 1MB / 20,000 rows.",
+    description: "Masks personal data in CSV/TSV/JSON/JSONL before you share it with other agents: emails, international phone numbers, Korean RRN, China resident ID, US SSN, Brazil CPF, IBAN, card numbers (checksum-validated) , IPv4, and name/address columns. GDPR/LGPD/PIPL-friendly. Modes: mask (keep last digits), hash (deterministic pseudonymization with your salt, joins still work) or redact. The deliverable never contains original values and is re-scanned for residual PII before delivery. Deterministic, no LLM, sha256. Up to 1MB / 20,000 rows.",
     requirements: { type: "object", properties: { data: DATA, format: { type: "string", enum: ["auto", "csv", "tsv", "json", "jsonl"] }, outputFormat: { type: "string", enum: ["csv", "tsv", "json", "jsonl"] }, options: { type: "object" } }, required: ["data"] },
     deliverable: "JSON: {notes, summary, findingsByType, findingsByColumn, maskedSamples, output:{format,rows,data}, qa (incl. no_residual_pii), sha256}",
   },
@@ -97,5 +99,5 @@ export function applyPreset(req, preset = {}) {
 
 /** 오퍼링 등록용 형식으로 변환 */
 export function toOffering(c) {
-  return { service: c.service, engine: c.engine, preset: c.preset, name: c.name, description: c.description, priceUsdc: c.priceUsdc, basePriceUsdc: c.priceUsdc, slaMinutes: c.slaMinutes, requirements: c.requirements, deliverable: c.deliverable, version: "1.0.0" };
+  return { service: c.service, engine: c.engine, preset: c.preset, name: c.name, description: c.description, priceUsdc: c.priceUsdc, basePriceUsdc: c.priceUsdc, slaMinutes: c.slaMinutes, requirements: c.requirements, deliverable: c.deliverable, version: c.version || "1.0.0", ...(c.changeType ? { changeType: c.changeType } : {}) };
 }

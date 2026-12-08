@@ -6,6 +6,10 @@ import { createHash } from "node:crypto";
 import { loadTable, serialize, isBlank, ServiceError, FORMATS } from "./common.js";
 
 const RE = {
+  iban: /\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){2,7}(?: ?[A-Z0-9]{1,4})?\b/g,
+  br_cpf: /\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/g,
+  cn_id: /\b\d{17}[\dXx]\b/g,
+  us_ssn: /\b(?!000|666|9\d\d)\d{3}-(?!00)\d{2}-(?!0000)\d{4}\b/g,
   email: /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g,
   kr_rrn: /\b\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])-?[1-4]\d{6}\b/g,
   card: /\b(?:\d[ -]?){13,19}\b/g,
@@ -16,7 +20,32 @@ const NAME_COL = /(^|_)(name|full_?name|first_?name|last_?name|surname)$|이름|
 const ADDR_COL = /(^|_)(address|addr|street)$|주소/i;
 const PHONE_COL = /(phone|tel|mobile|cell|fax|전화|연락처|휴대폰)/i;
 const ID_COL = /(^|_)(id|no|num|number|code|amount|price|qty|count|total|sku|order)$|번호$/i;
-const ALL_TYPES = ["email", "kr_rrn", "card", "phone", "ipv4", "name", "address"];
+const ALL_TYPES = ["email", "kr_rrn", "cn_id", "us_ssn", "br_cpf", "iban", "card", "phone", "ipv4", "name", "address"];
+
+/** IBAN mod-97 검증 (ISO 13616) */
+function ibanValid(raw) {
+  const s = raw.replace(/ /g, "");
+  if (s.length < 15 || s.length > 34) return false;
+  const r = (s.slice(4) + s.slice(0, 4)).replace(/[A-Z]/g, (c) => String(c.charCodeAt(0) - 55));
+  let m = 0;
+  for (const ch of r) m = (m * 10 + +ch) % 97;
+  return m === 1;
+}
+/** 브라질 CPF 검증 (체크 디지트 2개) */
+function cpfValid(raw) {
+  const d = raw.replace(/\D/g, "");
+  if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
+  const calc = (n) => { let s = 0; for (let i = 0; i < n; i++) s += +d[i] * (n + 1 - i); const r = (s * 10) % 11; return r === 10 ? 0 : r; };
+  return calc(9) === +d[9] && calc(10) === +d[10];
+}
+/** 중국 주민신분증 18자리 검증 (ISO 7064 MOD 11-2) */
+function cnIdValid(raw) {
+  const w = [7, 9, 10, 5, 8, 4, 2, 1, 6, 3, 7, 9, 10, 5, 8, 4, 2];
+  const c = "10X98765432";
+  let s = 0;
+  for (let i = 0; i < 17; i++) s += +raw[i] * w[i];
+  return c[s % 11] === raw[17].toUpperCase();
+}
 
 function luhn(digits) {
   let sum = 0, alt = false;
@@ -55,7 +84,8 @@ export function runPiiMask(req, limits) {
     else if (o.mode === "hash") out = "h_" + createHash("sha256").update(o.salt + "|" + type + "|" + value).digest("hex").slice(0, 16);
     else if (type === "email") { const [l, d] = value.split("@"); out = (l.length <= 1 ? o.maskChar : maskKeep(l, 1, 0, o.maskChar)) + "@" + d; }
     else if (type === "kr_rrn") out = value.replace(/^(\d{6}-?\d)\d{6}$/, (_, a) => a + o.maskChar.repeat(6));
-    else if (type === "card" || type === "phone") out = maskKeep(value, type === "phone" ? 3 : 0, 4, o.maskChar);
+    else if (type === "card" || type === "phone" || type === "iban" || type === "us_ssn" || type === "br_cpf") out = maskKeep(value, type === "phone" || type === "iban" ? (type === "iban" ? 2 : 3) : 0, type === "br_cpf" ? 2 : 4, o.maskChar);
+    else if (type === "cn_id") out = value.slice(0, 6) + o.maskChar.repeat(8) + value.slice(14, 14) + o.maskChar.repeat(3) + value.slice(17);
     else if (type === "ipv4") out = value.split(".").map((p, i) => (i < 2 ? p : o.maskChar)).join(".");
     else if (type === "name") out = maskKeep(value, 1, 0, o.maskChar);
     else if (type === "address") { const parts = value.trim().split(/\s+/); out = parts[0] + (parts.length > 1 ? " " + o.maskChar.repeat(3) : ""); }
@@ -87,9 +117,13 @@ export function runPiiMask(req, limits) {
       const idLike = ID_COL.test(col) && !PHONE_COL.test(col);
       take("email", RE.email);
       take("kr_rrn", RE.kr_rrn);
-      take("card", RE.card, (t) => { const d = t.replace(/\D/g, ""); return d.length >= 13 && d.length <= 19 && luhn(d); });
+      take("cn_id", RE.cn_id, cnIdValid);
+      take("us_ssn", RE.us_ssn);
+      take("br_cpf", RE.br_cpf, cpfValid);
+      take("iban", RE.iban, ibanValid);
+      take("card", RE.card, (t) => { const d = t.replace(/\D/g, ""); return d.length >= 13 && d.length <= 19 && !/^(\d)\1+$/.test(d) && luhn(d); });
       take("ipv4", RE.ipv4);
-      if (!idLike) take("phone", RE.phone, (t) => { const d = t.replace(/\D/g, ""); return d.length >= 9 && d.length <= 15; });
+      if (!idLike) take("phone", RE.phone, (t) => { const d = t.replace(/\D/g, ""); return d.length >= 9 && d.length <= 15 && !/^(\d)\1+$/.test(d); });
       spans.sort((a, b) => a.s - b.s);
       let outStr = "", pos = 0;
       for (const sp of spans) { outStr += v.slice(pos, sp.s) + replace(sp.type, sp.text, col, row); pos = sp.e; }
@@ -104,7 +138,7 @@ export function runPiiMask(req, limits) {
     notes: [
       `Masked ${total} PII value(s) in ${rowsAffected.size} of ${table.records.length} rows (mode: ${o.mode}).`,
       o.mode === "hash" ? "Hash mode is deterministic pseudonymization: the same value maps to the same token (use a private 'salt'), so joins still work." : "Original values are never included in this deliverable.",
-      "Detection is rule-based (email, phone, Korean RRN, Luhn-valid card, IPv4, name/address columns). Review 'findingsByColumn' for coverage.",
+      "Detection is rule-based with checksum validation: email, phone (international), Korean RRN, China resident ID, US SSN, Brazil CPF, IBAN, Luhn-valid card, IPv4, name/address columns. Review 'findingsByColumn' for coverage.",
     ],
     summary: { rowsIn: table.records.length, rowsOut: records.length, rowsAffected: rowsAffected.size, piiFound: total, mode: o.mode },
     findingsByType: byType,
@@ -120,6 +154,10 @@ export function residualPii(text) {
   const left = [];
   for (const _ of text.matchAll(RE.email)) left.push("email"); // 마스킹된 이메일은 로컬부에 '*'가 있어 패턴에 걸리지 않음
   for (const m of text.matchAll(RE.kr_rrn)) if (!m[0].includes("*")) left.push("kr_rrn");
-  for (const m of text.matchAll(RE.card)) { const d = m[0].replace(/\D/g, ""); if (d.length >= 13 && d.length <= 19 && luhn(d)) left.push("card"); }
+  for (const m of text.matchAll(RE.iban)) if (ibanValid(m[0])) left.push("iban");
+  for (const m of text.matchAll(RE.cn_id)) if (cnIdValid(m[0])) left.push("cn_id");
+  for (const m of text.matchAll(RE.br_cpf)) if (cpfValid(m[0])) left.push("br_cpf");
+  for (const _ of text.matchAll(RE.us_ssn)) left.push("us_ssn");
+  for (const m of text.matchAll(RE.card)) { const d = m[0].replace(/\D/g, ""); if (d.length >= 13 && d.length <= 19 && !/^(\d)\1+$/.test(d) && luhn(d)) left.push("card"); }
   return left;
 }

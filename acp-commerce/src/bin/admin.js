@@ -23,6 +23,7 @@ import { assertSafeAcpArgs } from "../core/acpSafety.js";
 import { findComparable, proposePrice, medianPrice, MATCHERS } from "../core/pricing.js";
 import { guardPrice } from "../growth/priceGuard.js";
 import { CATALOG } from "../growth/catalog.js";
+import { globalDescription, AGENT_DESCRIPTION } from "../growth/global.js";
 import { readFileSync, writeFileSync } from "node:fs";
 
 const cfg = loadConfig();
@@ -33,7 +34,7 @@ const [cmd, arg] = process.argv.slice(2);
 const flag = (n) => { const i = process.argv.indexOf(n); return i > -1 ? process.argv[i + 1] : undefined; };
 
 function offeringArgs(o) {
-  return ["offering", "create", "--name", o.name, "--description", o.description, "--price-type", "fixed", "--price-value", o.priceUsdc.toFixed(2), "--sla-minutes", String(o.slaMinutes), "--requirements", JSON.stringify(o.requirements), "--deliverable", o.deliverable, "--no-required-funds", "--no-hidden", "--json"];
+  return ["offering", "create", "--name", o.name, "--description", globalDescription(o), "--price-type", "fixed", "--price-value", o.priceUsdc.toFixed(2), "--sla-minutes", String(o.slaMinutes), "--requirements", JSON.stringify(o.requirements), "--deliverable", o.deliverable, "--no-required-funds", "--no-hidden", "--json"];
 }
 
 try {
@@ -73,7 +74,7 @@ try {
         }
         if (existing) {
           // 동기화: 설명·납품물·요구사항·SLA 갱신. 가격이 다르면 'price-change' 승인 필요
-          const args = ["offering", "update", "--offering-id", existing.id, "--description", o.description, "--deliverable", o.deliverable, "--requirements", JSON.stringify(o.requirements), "--sla-minutes", String(o.slaMinutes)];
+          const args = ["offering", "update", "--offering-id", existing.id, "--description", globalDescription(o), "--deliverable", o.deliverable, "--requirements", JSON.stringify(o.requirements), "--sla-minutes", String(o.slaMinutes)];
           if (Number(existing.priceValue) !== o.priceUsdc) { guard.require("price-change"); args.push("--price-value", o.priceUsdc.toFixed(2)); }
           acpJson(args);
           console.log(`[updated] ${o.name} (${existing.id})`);
@@ -160,6 +161,14 @@ try {
       (store.state.launched ??= []).push({ service: o.service, name: o.name, id: out.id ?? null, priceUsdc: o.priceUsdc, at: new Date().toISOString(), score: null, by: "admin" });
       store.save();
       console.log(`출시 완료: ${o.name} ${o.priceUsdc} USDC (${out.id})`);
+      break;
+    }
+    case "agent-describe": {
+      // 에이전트 소개를 글로벌 다국어 버전으로 갱신 (자금 이동 없음)
+      const bin = process.env.ACP_BIN || (existsSync(join(ROOT, "node_modules/.bin/acp")) ? join(ROOT, "node_modules/.bin/acp") : "acp");
+      const a = ["agent", "update", "--description", AGENT_DESCRIPTION, "--json"];
+      assertSafeAcpArgs(a);
+      console.log(execFileSync(bin, a, { encoding: "utf8", env: cliEnv(), stdio: ["ignore", "pipe", "pipe"] }).trim().split("\n").pop().slice(0, 200));
       break;
     }
     case "export-state": {

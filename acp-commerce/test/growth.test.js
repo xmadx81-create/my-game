@@ -335,3 +335,27 @@ test("신규 엔진 PII 마스킹: 탐지·3가지 모드·원본 미포함·ID 
   assert.ok(f.qa.checks.some((c) => c.name === "no_residual_pii" && c.passed));
   assert.throws(() => runPiiMask({ data: csv, options: { mode: "encrypt" } }, L), /mode/);
 });
+
+test("PII 글로벌 업그레이드: IBAN·CPF·중국 신분증·SSN 체크섬 탐지, 잘못된 번호·0 반복 숫자는 무시", async () => {
+  const { runPiiMask, residualPii } = await import("../src/services/pii.js");
+  const csv = "id,iban,cpf,cn,ssn\n1,DE89 3704 0044 0532 0130 00,529.982.247-25,11010519491231002X,123-45-6789\n2,0000000000000000,111.111.111-11,110105194912310021x,000-12-3456\n";
+  const r = runPiiMask({ data: csv }, L);
+  assert.deepEqual(r.findingsByType, { iban: 1, br_cpf: 1, cn_id: 1, us_ssn: 1 });
+  const all = JSON.stringify(r);
+  for (const v of ["DE89 3704 0044 0532 0130 00", "529.982.247-25", "11010519491231002X", "123-45-6789"]) assert.ok(!all.includes(v), v);
+  assert.match(r.output.data, /2,0000000000000000,111\.111\.111-11,/); // 유효하지 않은 값은 그대로
+  assert.deepEqual(residualPii(all), []);
+  assert.equal(CATALOG.find((c) => c.service === "pii-mask").version, "1.1.0");
+});
+
+test("글로벌 설명: 500자 제한 준수, 다국어 키워드 부착, 중복 없음, 프리셋은 엔진 키워드", async () => {
+  const { globalDescription, MAX_DESCRIPTION, SHORT } = await import("../src/growth/global.js");
+  for (const svc of Object.keys(SHORT)) {
+    const d = globalDescription({ service: svc, description: "long ".repeat(200) });
+    assert.ok(d.length <= MAX_DESCRIPTION, `${svc}: ${d.length}`);
+    assert.match(d, /Multilingual: /);
+    assert.equal(globalDescription({ service: svc, description: d }), d);
+  }
+  assert.match(globalDescription({ service: "csv-to-json", engine: "data-transform", description: "x" }), /数据格式转换/);
+  assert.ok(globalDescription({ service: "unknown", description: "y".repeat(900) }).length <= MAX_DESCRIPTION);
+});

@@ -17,6 +17,7 @@ const ALLOW = {
   "offering create": ["--name", "--description", "--price-type", "--price-value", "--sla-minutes", "--requirements", "--deliverable", "--no-required-funds", "--no-hidden"],
   "offering update": ["--offering-id", "--price-value", "--description", "--deliverable", "--requirements", "--sla-minutes"],
   "agent whoami": [],
+  "agent update": ["--description"],
   "agent signer-policy": [],
   "email compose": ["--to", "--subject", "--body"],
 };
