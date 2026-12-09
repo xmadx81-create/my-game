@@ -5,6 +5,7 @@
   kform batch    양식.hwpx 데이터.xlsx|csv|json [-p "{상호}_{작성일자}_견적서"] [-o 결과.zip]
   kform convert  원본.hwp [...] [-d 출력폴더]          (원본은 보존, 같은 이름 .hwpx 생성)
   kform verify   원본.hwpx 결과.hwpx
+  kform detect   파일 [...]                           (형식 판별 + 구형 글꼴 인코딩 흔적 탐지)
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ from pathlib import Path
 from .analyze import analyze, apply_mapping, describe
 from .batch import group_documents, read_rows, run_batch
 from .convert import hwp_to_hwpx
+from .detect import detect_format, scan_legacy_fonts
 from .fill import fill
 from .package import HwpxPackage, KFormError, sniff_format
 from .verify import verify
@@ -78,6 +80,9 @@ def main(argv: list[str] | None = None) -> int:
     v.add_argument("original")
     v.add_argument("result")
 
+    d = sub.add_parser("detect", help="파일 형식 판별 + 구형 글꼴 인코딩 흔적 탐지(변환하지 않음)")
+    d.add_argument("files", nargs="+")
+
     args = ap.parse_args(argv)
     try:
         if args.cmd == "analyze":
@@ -124,6 +129,17 @@ def main(argv: list[str] | None = None) -> int:
                     fails += 1
                     print(f"[실패] {src.name}: {e.message} / {e.hint}")
             return 0 if not fails else 2
+        elif args.cmd == "detect":
+            results = []
+            for p in args.files:
+                data = Path(p).read_bytes()
+                r = {"file": Path(p).name, **detect_format(data, Path(p).name)}
+                if r["format"] in ("docx", "hwpx"):
+                    scan = scan_legacy_fonts(data, Path(p).name)
+                    r["legacy_fonts"] = scan["legacy"]
+                    r["legacy_ratio"] = scan["legacy_ratio"]
+                results.append(r)
+            print(json.dumps(results, ensure_ascii=False, indent=2))
         elif args.cmd == "verify":
             r = verify(Path(args.original).read_bytes(), Path(args.result).read_bytes())
             print(json.dumps(r, ensure_ascii=False, indent=2))

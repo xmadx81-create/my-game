@@ -38,7 +38,20 @@ kform convert *.hwp -d 변환결과/
 
 # 5) 보존 검증
 kform verify 원본.hwpx 결과.hwpx
+
+# 6) 형식 판별 + 구형 글꼴 인코딩 흔적 탐지(Global Form Lock 공통 엔진, 변환하지 않음)
+kform detect 문서1.docx 양식.hwpx 미상파일.bin
 ```
+
+### 국가별 표기(공통 엔진)
+
+```python
+from kform.locales import format_date, format_money
+format_date("2026-12-09", "JP")      # '令和8年12月9日'
+format_money(12345678, "NP")         # 'रु. १,२३,४५,६७८'
+```
+
+지원 범위와 미지원 항목은 `kform/locales.py`의 `SUPPORT_MATRIX`, 사업 방향은 `docs/global/00_작업지시서_변경판.md` 참고.
 
 ## API 서버
 
