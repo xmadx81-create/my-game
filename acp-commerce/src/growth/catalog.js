@@ -21,7 +21,7 @@ export const CATALOG = [
   },
   {
     service: "csv-to-json",
-    name: "CSV to JSON Converter",
+    name: "CSV to JSON",
     engine: "data-transform",
     preset: { outputFormat: "json" },
     status: "ready",
@@ -34,7 +34,7 @@ export const CATALOG = [
   },
   {
     service: "json-flatten",
-    name: "Nested JSON to CSV Flattener",
+    name: "JSON Flattener",
     engine: "data-transform",
     preset: { outputFormat: "csv", operations: [{ op: "flatten", separator: "." }] },
     status: "ready",
@@ -48,7 +48,7 @@ export const CATALOG = [
   // ---- 새 엔진이 필요한 후보 (주간 개선 작업에서 개발 → 테스트 후 status를 ready로 변경) ----
   {
     service: "schema-infer",
-    name: "JSON Schema Generator",
+    name: "JSON Schema Builder",
     status: "ready", // 2026-11-30 주간 점검에서 엔진 구현·테스트 완료
     priceUsdc: 0.2,
     slaMinutes: 5,
@@ -87,7 +87,7 @@ export const CATALOG = [
     name: "LLM JSON Repair",
     status: "ready",
     priceUsdc: 0.05,
-    slaMinutes: 2,
+    slaMinutes: 5,
     keywords: ["json repair", "fix json", "malformed json", "llm output", "structured output", "parse error"],
     description: "Fixes broken JSON from LLM output: code fences, prose around it, single quotes, unquoted keys, trailing commas, comments, True/False/None, NaN, raw newlines, truncated output. Optional JSON Schema: safe type coercion (\"42\"->42), defaults, extra-field removal, then validation. Deterministic, no LLM, sha256. Up to 1MB.",
     requirements: { type: "object", properties: { text: { type: "string", description: "Broken JSON or raw LLM output" }, schema: { type: "object", description: "Optional JSON Schema to coerce/validate against" }, options: { type: "object" } }, required: ["text"] },
@@ -95,10 +95,10 @@ export const CATALOG = [
   },
   {
     service: "deliverable-verifier",
-    name: "Deliverable Verifier (Evaluator)",
+    name: "Deliverable Verifier",
     status: "ready",
     priceUsdc: 0.1,
-    slaMinutes: 2,
+    slaMinutes: 5,
     keywords: ["evaluate deliverable", "verify output", "acceptance check", "evaluator", "quality gate"],
     description: "Evaluator for ACP jobs: checks a deliverable against your acceptance criteria (JSON validity, JSON Schema, required/non-empty paths, array size, must/must-not contain, regex, length, sha256 or embedded hash) and flags placeholders like TODO or 'as an AI model'. Returns pass/fail, approve/reject and reasons. Deterministic, sha256.",
     requirements: { type: "object", properties: { deliverable: { type: ["string", "object", "array"] }, criteria: { type: "object", description: "schema, requiredPaths, nonEmptyPaths, arrayLength{path,min,max}, mustContain, mustNotContain, regex, minLength, maxLength, sha256, strict" } }, required: ["deliverable"] },
@@ -109,16 +109,16 @@ export const CATALOG = [
     name: "LLM Context Packer",
     status: "ready",
     priceUsdc: 0.08,
-    slaMinutes: 2,
+    slaMinutes: 5,
     keywords: ["token", "context window", "compress data", "prompt size", "llm cost"],
     description: "Shrinks CSV/TSV/JSON before you put it in a prompt: drops empty and constant columns (constants kept separately), removes duplicate rows, trims whitespace and long strings, optional rounding, and outputs compact columnar JSON, CSV or markdown. Reports estimated tokens before/after. Deterministic, sha256. Up to 1MB/20k rows.",
     requirements: { type: "object", properties: { data: DATA, format: { type: "string", enum: ["auto", "csv", "tsv", "json", "jsonl"] }, options: { type: "object", description: "outputFormat (columnar|csv|tsv|json|jsonl|markdown), maxStringLength, decimals, dedupe, dropEmptyColumns, dropConstantColumns, keepColumns" } }, required: ["data"] },
     deliverable: "JSON: {notes, summary (estTokensIn/Out, savedPct), droppedColumns, constants, output:{format,rows,columns,data}, qa, sha256}",
   },
   // ---- 2026-12-08 시장 분석 기반 신규 구상 (트레이딩 에이전트 782개 대비 데이터 지원 상품 공급 부족) ----
-  { service: "trade-log-normalize", name: "Trade Log Normalizer & PnL", status: "needs-engine", keywords: ["trade log", "trade history", "pnl", "transaction export", "portfolio report"], priceUsdc: 0.3, rationale: "트레이딩·시그널 공급 782개 vs 거래내역·회계 73개" },
-  { service: "price-feed-check", name: "Price Feed Sanity Check", status: "needs-engine", keywords: ["price feed", "ohlc", "stale price", "outlier", "oracle check"], priceUsdc: 0.1, rationale: "시세 데이터 검증 공급 47개, 트레이딩 의사결정 전 필수 점검" },
-  { service: "xlsx-convert", name: "Excel (XLSX) Converter", status: "needs-engine", keywords: ["xlsx", "excel", "spreadsheet"], priceUsdc: 0.25 },
+  { service: "trade-log-normalize", name: "Trade Log & PnL", status: "needs-engine", keywords: ["trade log", "trade history", "pnl", "transaction export", "portfolio report"], priceUsdc: 0.3, rationale: "트레이딩·시그널 공급 782개 vs 거래내역·회계 73개" },
+  { service: "price-feed-check", name: "Price Feed Check", status: "needs-engine", keywords: ["price feed", "ohlc", "stale price", "outlier", "oracle check"], priceUsdc: 0.1, rationale: "시세 데이터 검증 공급 47개, 트레이딩 의사결정 전 필수 점검" },
+  { service: "xlsx-convert", name: "Excel Converter", status: "needs-engine", keywords: ["xlsx", "excel", "spreadsheet"], priceUsdc: 0.25 },
 ];
 
 /** 프리셋 적용: 프리셋 값이 기본, 구매자 요청이 일부 덮어씀 (operations는 프리셋 → 요청 순) */

@@ -113,3 +113,13 @@ test("신상품: 서비스 추론·카탈로그·다국어 설명 500자·경쟁
   const agents = [{ name: "X", walletAddress: "0x1", offerings: [{ name: "JSON Fixer", description: "fix malformed JSON from LLM output", priceValue: "0.5", priceType: "fixed" }] }];
   assert.equal(findComparable(agents, "json-repair").length, 1);
 });
+
+test("마켓 등록 규칙: 상품명 3~20자, SLA 5분 이상, 설명 500자 이하 (2026-12-09 등록 실패 재발 방지)", () => {
+  for (const c of CATALOG) {
+    assert.ok(c.name.length >= 3 && c.name.length <= 20, `name length: ${c.name}`);
+    if (c.status === "ready") {
+      assert.ok(c.slaMinutes >= 5, `sla: ${c.service}`);
+      assert.ok(globalDescription(c).length <= MAX_DESCRIPTION, `desc: ${c.service}`);
+    }
+  }
+});

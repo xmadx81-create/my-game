@@ -83,7 +83,7 @@
     },
     {
       "service": "deliverable-verifier",
-      "name": "Deliverable Verifier (Evaluator)",
+      "name": "Deliverable Verifier",
       "priceUsdc": 0.1,
       "status": "launching",
       "summary": "Evaluator for ACP jobs: verify a deliverable vs your criteria (JSON, schema, required paths, contains/regex, length, sha256) + placeholder detection. Returns pass/fail, approve/reject and reasons. Deterministic, sha256.",
