@@ -99,6 +99,11 @@ def main(out):
         (cap["outputs"]["image"], f"Cap: perspective, shape SSIM {cap['verification']['shape_ssim']:.2f}", "PRO", GREEN),
     ]).save(os.path.join(out, "logo.png"))
 
+    # 랜딩페이지 비교 슬라이더용 개별 이미지
+    Image.open(S("scene_ai.png")).convert("RGB").save(os.path.join(out, "ai.png"))
+    Image.open(lock["outputs"]["image"]).convert("RGB").save(os.path.join(out, "locked.png"))
+    Image.open(chk_bad["outputs"]["report_image"]).convert("RGB").save(os.path.join(out, "report.png"))
+
     # 히어로 이미지 (랜딩페이지 상단)
     hero = Image.new("RGB", (1600, 640), BG)
     d = ImageDraw.Draw(hero)

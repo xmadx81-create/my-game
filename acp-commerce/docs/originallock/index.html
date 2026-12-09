@@ -1,0 +1,254 @@
+<title>OriginalLock</title>
+<meta name="claude:search" content="Bilingual (English and Korean) product landing page for OriginalLock, a service that keeps logos, characters and chosen image regions pixel-exact after generative AI edits. A drag slider compares an AI-edited image with the restored result, followed by product cards with prices, proof images, a demo video and an integration example for AI agents. Looks like a printer's proof sheet with crop marks and colour bars.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a product landing page, precise and calm
+   IDEA a printer's proof sheet: crop marks, colour bars, "approved" stamp — originals checked before print
+   PICTURE drag-to-compare slider: AI edit (logo redrawn) vs OriginalLock result, with the proof numbers pinned on it
+   COLOUR white paper, ink near-black, verified green, alert red, registration cyan for marks
+   TYPE Archivo 800 display + Inter text (Noto Sans KR for Korean)
+   LAYOUT laptop: title across the top, slider full width beneath with proof strip; phone: title, slider, CTA stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1214);--ink:light-dark(#111418,#eef1f3);--muted:light-dark(#5b636d,#9aa4ad);--rule:light-dark(#dfe3e7,#2a3138);--panel:light-dark(#f4f6f7,#171c20);--ok:light-dark(#0f8a4b,#3cc97f);--bad:light-dark(#c8341f,#ff6b55);--reg:light-dark(#0091c7,#4cc3ee)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Noto Sans KR",system-ui,sans-serif;margin:0;overflow-x:clip}
+html[data-lang=en] [lang=ko],html[data-lang=ko] [lang=en]{display:none!important}
+html[data-lang=ko] body{font-family:"Noto Sans KR",Inter,system-ui,sans-serif}
+.band{padding-block:clamp(32px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:Archivo,"Noto Sans KR",sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,5.2vw,64px);font-weight:800;max-width:17ch}
+h2{font-size:clamp(26px,3.2vw,40px);font-weight:800;margin-bottom:14px}
+h3{font-size:20px;font-weight:700}
+p{margin:0 0 12px}
+a{color:inherit}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule);padding:10px max(5vw,16px)}
+nav .wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{font:800 19px Archivo,sans-serif;display:flex;align-items:center;gap:8px;text-decoration:none}
+.links{display:flex;gap:18px;flex-wrap:wrap;margin-left:auto;font-size:15px}
+.links a{text-decoration:none;color:var(--muted)}.links a:hover{color:var(--ink)}
+.lang{display:flex;border:1px solid var(--rule);border-radius:999px;overflow:hidden}
+.lang button{font:600 14px Inter,"Noto Sans KR",sans-serif;padding:8px 12px;border:0;background:none;color:var(--muted);cursor:pointer;min-height:40px}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.hero-top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:end;margin-bottom:28px}
+.lede{font-size:18px;color:var(--muted);max-width:52ch}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:8px;font-weight:600;text-decoration:none;border:1.5px solid var(--ink)}
+.btn.primary{background:var(--ink);color:var(--bg)}
+.btn:hover{transform:translateY(-1px)}
+.sheet{position:relative;padding:22px;border:1px solid var(--rule);background:var(--panel)}
+.sheet::before,.sheet::after{content:"";position:absolute;width:22px;height:22px;border:1.5px solid var(--reg)}
+.sheet::before{top:-8px;left:-8px;border-right:0;border-bottom:0}.sheet::after{bottom:-8px;right:-8px;border-left:0;border-top:0}
+.bars{display:flex;gap:0;height:10px;margin-bottom:14px;max-width:260px}
+.bars i{flex:1}.bars i:nth-child(1){background:#00a3d9}.bars i:nth-child(2){background:#e0287d}.bars i:nth-child(3){background:#f6d200}.bars i:nth-child(4){background:#111}.bars i:nth-child(5){background:var(--ok)}
+.cmp{position:relative;aspect-ratio:3/2;overflow:hidden;border-radius:4px;user-select:none;touch-action:pan-y;cursor:ew-resize;background:#ddd}
+.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.cmp .after{clip-path:inset(0 0 0 var(--x,50%))}
+.cmp .handle{position:absolute;top:0;bottom:0;left:var(--x,50%);width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.cmp .handle::after{content:"⇆";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;font-size:20px;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.tag{position:absolute;top:12px;padding:5px 10px;border-radius:6px;font:700 14px Inter,"Noto Sans KR",sans-serif;color:#fff}
+.tag.l{left:12px;background:var(--bad)}.tag.r{right:12px;background:var(--ok)}
+.proof{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);margin-top:16px}
+.proof div{background:var(--bg);padding:12px 14px}
+.proof b{display:block;font:800 26px Archivo,sans-serif;white-space:nowrap}
+.proof span{font-size:14px;color:var(--muted)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+input[type=range]{width:100%;margin-top:10px;accent-color:var(--ink);min-height:32px}
+.qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:20px}
+.q{border-top:3px solid var(--ink);padding-top:12px}
+.q h3{font-size:19px;margin-bottom:6px}
+.q p{color:var(--muted);font-size:15px}
+.alt{background:var(--panel)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(17em,1fr));gap:16px}
+.card{background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.card .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.price{font:800 22px Archivo,sans-serif;white-space:nowrap}
+.mode{font-size:13px;font-weight:600;padding:3px 8px;border-radius:999px;align-self:flex-start;border:1px solid currentColor}
+.m1{color:var(--ok)}.m2{color:var(--reg)}.m3{color:var(--muted)}
+.card p{font-size:15px;color:var(--muted);margin:0}
+.card .io{font-size:14px;border-top:1px solid var(--rule);padding-top:8px;margin-top:auto}
+.gal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.gal figure{margin:0}.gal img,.gal video{width:100%;display:block;border:1px solid var(--rule);border-radius:6px;background:#fff}
+.gal figcaption{font-size:14px;color:var(--muted);margin-top:6px}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;counter-reset:m}
+.modes>div{border-left:4px solid var(--c);padding-left:14px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:start}
+pre{overflow-x:auto;background:#0f1214;color:#d8e2ea;padding:16px;border-radius:8px;font:13.5px/1.55 ui-monospace,Menlo,monospace;margin:0}
+.kw{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.kw span{font-size:14px;border:1px solid var(--rule);padding:4px 10px;border-radius:999px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--muted)}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.priv{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:16px}
+.priv div{border:1px solid var(--rule);border-radius:10px;padding:16px}
+.priv b{display:block;font-size:17px;margin-bottom:4px}
+.close{background:var(--ink);color:var(--bg)}
+.close .btn{border-color:var(--bg)}.close .btn.primary{background:var(--bg);color:var(--ink)}
+.close p{color:color-mix(in srgb,var(--bg) 75%,var(--ink))}
+footer{font-size:14px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+@media(max-width:900px){.hero-top,.split{grid-template-columns:minmax(0,1fr)}.modes{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.gal{grid-template-columns:minmax(0,1fr)}.links{display:none}table{font-size:13px}th,td{padding:6px 4px}.proof b{font-size:22px}}
+@media(prefers-reduced-motion:reduce){.btn:hover{transform:none}}
+</style>
+
+<nav><div class="wrap">
+  <a class="brand" href="#top"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="3" y="9" width="16" height="12" rx="2" fill="currentColor"/><path d="M7 9V6a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="11" cy="15" r="2" fill="var(--bg)"/></svg>OriginalLock</a>
+  <div class="links"><a href="#products"><span lang="en">Products</span><span lang="ko">상품</span></a><a href="#proof"><span lang="en">Proof</span><span lang="ko">실증</span></a><a href="#agents"><span lang="en">For agents</span><span lang="ko">에이전트 연동</span></a><a href="#pricing"><span lang="en">Pricing</span><span lang="ko">가격</span></a></div>
+  <div class="lang" role="group" aria-label="Language"><button id="l-en" aria-pressed="true">EN</button><button id="l-ko" aria-pressed="false">한국어</button></div>
+</div></nav>
+
+<header class="band" id="top"><div class="wrap">
+  <div class="hero-top">
+    <div>
+      <h1><span lang="en">Let AI create. Keep your originals intact.</span><span lang="ko">창작은 AI에게, 바뀌면 안 되는 것은 우리가 지킵니다.</span></h1>
+    </div>
+    <div>
+      <p class="lede"><span lang="en">Image models redraw logos, faces and products they were told to leave alone. OriginalLock puts the original pixels back, places your real logo file, and proves nothing else moved. No generative AI involved.</span><span lang="ko">이미지 AI는 그대로 두라고 한 로고·얼굴·상품까지 다시 그립니다. OriginalLock은 원본 픽셀을 되돌리고, 공식 로고 파일을 그대로 합성하고, 다른 곳이 바뀌지 않았음을 증명합니다. 생성형 AI를 쓰지 않습니다.</span></p>
+      <div class="cta"><a class="btn primary" href="#agents"><span lang="en">Integrate via ACP</span><span lang="ko">ACP로 연동하기</span></a><a class="btn" href="#proof"><span lang="en">See the proof</span><span lang="ko">실증 보기</span></a></div>
+    </div>
+  </div>
+  <div class="sheet">
+    <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="cmp" id="cmp" style="--x:50%">
+      <img src="assets/ai.png" alt="AI-edited image with distorted logos">
+      <img class="after" src="assets/locked.png" alt="Same image after OriginalLock with the original logos restored">
+      <div class="handle"></div>
+      <span class="tag l"><span lang="en">AI edit: logo redrawn</span><span lang="ko">AI 편집: 로고 왜곡</span></span>
+      <span class="tag r"><span lang="en">OriginalLock</span><span lang="ko">OriginalLock 적용</span></span>
+    </div>
+    <label for="slide" style="font-size:14px;color:var(--muted)"><span lang="en">Drag the image or this slider to compare</span><span lang="ko">이미지나 슬라이더를 끌어 비교해 보세요</span></label>
+    <input id="slide" type="range" min="0" max="100" value="50">
+    <div class="proof">
+      <div><b class="ok">100%</b><span lang="en">protected pixels identical</span><span lang="ko">보호영역 픽셀 일치</span></div>
+      <div><b>SHA-256</b><span lang="en">region hash matches the original</span><span lang="ko">원본과 영역 해시 동일</span></div>
+      <div><b>2</b><span lang="en">logos found automatically</span><span lang="ko">로고 자동 탐지 위치</span></div>
+      <div><b>~1 s</b><span lang="en">per 1200×800 image</span><span lang="ko">1200×800 이미지 1장</span></div>
+    </div>
+  </div>
+</div></header>
+
+<section class="band alt"><div class="wrap">
+  <h2><span lang="en">The four questions every AI image team asks</span><span lang="ko">AI 이미지 작업자가 늘 묻는 네 가지</span></h2>
+  <div class="qs">
+    <div class="q"><h3><span lang="en">Why can't AI draw my logo right?</span><span lang="ko">왜 AI는 로고를 제대로 못 그릴까?</span></h3><p><span lang="en">In one vendor's test of 3,400 product edits, logo or text distortion was the most common failure (20.1%).</span><span lang="ko">한 업체의 상품 편집 3,400건 테스트에서 로고·글자 왜곡이 가장 흔한 실패(20.1%)였습니다.</span></p></div>
+    <div class="q"><h3><span lang="en">Why did the whole image change?</span><span lang="ko">한 곳만 고쳤는데 왜 다 바뀔까?</span></h3><p><span lang="en">Developers report that edit masks act as hints: the model regenerates everything, including what was outside the mask.</span><span lang="ko">개발자들은 편집 마스크가 힌트처럼 동작해 마스크 밖까지 다시 생성된다고 보고합니다.</span></p></div>
+    <div class="q"><h3><span lang="en">Why does my character's face drift?</span><span lang="ko">왜 같은 캐릭터인데 얼굴이 달라질까?</span></h3><p><span lang="en">Reference features keep identity "recognisable", not identical. You need a check against the master art.</span><span lang="ko">참조 기능은 "알아볼 수 있는" 수준이지 동일하지 않습니다. 기준 원화와의 검수가 필요합니다.</span></p></div>
+    <div class="q"><h3><span lang="en">Why fix every image by hand?</span><span lang="ko">왜 결국 사람이 다시 고칠까?</span></h3><p><span lang="en">Because nothing in the pipeline restores and verifies. OriginalLock is that step, callable by people and agents.</span><span lang="ko">파이프라인에 복원·검증 단계가 없기 때문입니다. OriginalLock이 그 단계이며, 사람과 에이전트 모두 호출할 수 있습니다.</span></p></div>
+  </div>
+</div></section>
+
+<section class="band" id="products"><div class="wrap">
+  <h2><span lang="en">Six services, one promise: nothing you protect is redrawn</span><span lang="ko">6가지 서비스, 하나의 약속: 지정한 것은 다시 그리지 않습니다</span></h2>
+  <div class="cards" id="cards"></div>
+  <p style="font-size:14px;color:var(--muted);margin-top:14px"><span lang="en">Character Lock (consistency checks against a character sheet) follows in phase 2. Prices are launch prices in USDC on Virtuals ACP; launch is pending.</span><span lang="ko">Character Lock(캐릭터 도감 기준 일관성 검수)은 2단계에 출시합니다. 가격은 Virtuals ACP 출시 가격(USDC)이며 출시를 준비 중입니다.</span></p>
+</div></section>
+
+<section class="band alt" id="proof"><div class="wrap">
+  <h2><span lang="en">Proof, not promises</span><span lang="ko">약속이 아니라 증명</span></h2>
+  <p style="color:var(--muted);max-width:70ch"><span lang="en">All samples use a fictional brand, NOVA BREW, drawn for this demo. Every number below comes from the engine's own verification output.</span><span lang="ko">모든 샘플은 이 시연을 위해 만든 가상 브랜드 NOVA BREW입니다. 아래 수치는 모두 엔진의 자체 검증 결과입니다.</span></p>
+  <div class="gal">
+    <figure><img src="assets/check.png" alt="Original Check report: FAIL on AI edit, PASS after lock"><figcaption><span lang="en">Original Check: the AI edit fails (logo distorted); after Original Lock it passes.</span><span lang="ko">Original Check: AI 편집본은 FAIL(로고 왜곡), Original Lock 적용 후 PASS.</span></figcaption></figure>
+    <figure><img src="assets/recolor.png" alt="Selective Edit: yellow uniform recolored to red"><figcaption><span lang="en">Selective Edit: uniform yellow to red, logo protected, every other pixel identical.</span><span lang="ko">Selective Edit: 유니폼만 노랑→빨강, 로고 보호, 나머지 픽셀 100% 동일.</span></figcaption></figure>
+    <figure><img src="assets/logo.png" alt="Smart Logo on mug and cap"><figcaption><span lang="en">Smart Logo Pro: the real file on a mug (curve and light) and a cap (perspective).</span><span lang="ko">Smart Logo Pro: 머그(곡면·조명)와 모자(원근)에 실제 로고 파일 합성.</span></figcaption></figure>
+    <figure><video src="assets/demo.mp4" controls muted playsinline preload="metadata"></video><figcaption><span lang="en">15-second demo.</span><span lang="ko">15초 시연 영상.</span></figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2><span lang="en">Three modes, never mixed up</span><span lang="ko">세 가지 모드를 섞지 않습니다</span></h2>
+  <div class="modes">
+    <div style="--c:var(--ok)"><h3><span lang="en">1. Absolute preservation</span><span lang="ko">① 절대 보존</span></h3><p><span lang="en">Protected pixels are copied from your original. Verified 100% identical after saving, or the job is not delivered.</span><span lang="ko">보호영역은 원본 픽셀을 복사합니다. 저장 후 100% 일치를 확인하지 못하면 납품하지 않습니다.</span></p></div>
+    <div style="--c:var(--reg)"><h3><span lang="en">2. Natural composite</span><span lang="ko">② 자연 합성</span></h3><p><span lang="en">Your logo file is scaled, warped and lit to sit on fabric or a curve. Not pixel-identical by design; we report shape and colour fidelity.</span><span lang="ko">로고 파일을 크기·원근·조명에 맞게 변환합니다. 설계상 픽셀 동일은 아니며, 형태·색상 충실도를 수치로 보고합니다.</span></p></div>
+    <div style="--c:var(--muted)"><h3><span lang="en">3. Appearance keeping</span><span lang="ko">③ 외형 유지</span></h3><p><span lang="en">New poses come from your image model. We check them against the master art and flag drift.</span><span lang="ko">새 포즈는 이미지 모델이 만들고, 우리는 기준 원화와 비교해 변형을 찾아냅니다.</span></p></div>
+  </div>
+</div></section>
+
+<section class="band alt" id="agents"><div class="wrap split">
+  <div>
+    <h2><span lang="en">For AI agents: call us after you generate</span><span lang="ko">AI 에이전트용: 생성 직후 호출하세요</span></h2>
+    <p><span lang="en">Call OriginalLock when an image must keep a logo, face, product or region exactly, when your model failed twice to render a logo, or before you deliver to a brand-sensitive buyer. Inputs are URLs; results are lossless images with hashes and a verdict your buyer can check.</span><span lang="ko">로고·얼굴·상품·지정 영역을 정확히 유지해야 할 때, 모델이 로고를 두 번 이상 잘못 그렸을 때, 브랜드에 민감한 고객에게 납품하기 전에 호출하세요. 입력은 URL, 결과는 해시와 판정이 붙은 무손실 이미지입니다.</span></p>
+    <div class="kw"><span>Logo Preservation</span><span>Exact Pixel Preservation</span><span>Image Region Lock</span><span>Brand Asset Protection</span><span>Precise Image Editing</span><span>Character Consistency</span><span>Image Quality Verification</span><span>Logo Compositing</span><span>Masked Image Editing</span></div>
+  </div>
+  <pre><code>acp client create-job \
+  --offering-name "Original Lock" \
+  --requirements '{
+    "original_url": "https://…/scene.png",
+    "edited_url":   "https://…/scene_ai.png",
+    "protect": { "template_url": "https://…/logo.png",
+                 "instances": 2, "dilate": 3 },
+    "feather": 4, "align": "auto"
+  }'
+
+→ { "summary": { "verdict": "PASS", "pixelMatchRatio": 1 },
+    "result": { "verification": {
+      "protect_sha256_original": "068e1b…",
+      "protect_sha256_result":   "068e1b…" } },
+    "images": [ { "name": "image", "url": "…", "sha256": "…" } ] }</code></pre>
+</div></section>
+
+<section class="band" id="pricing"><div class="wrap">
+  <h2><span lang="en">Launch pricing</span><span lang="ko">출시 가격</span></h2>
+  <div class="scroll"><table>
+    <thead><tr><th><span lang="en">Service</span><span lang="ko">서비스</span></th><th><span lang="en">You send</span><span lang="ko">보내는 것</span></th><th><span lang="en">You get</span><span lang="ko">받는 것</span></th><th>USDC</th></tr></thead>
+    <tbody id="ptable"></tbody>
+  </table></div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <h2><span lang="en">Your images stay yours</span><span lang="ko">이미지는 고객의 것입니다</span></h2>
+  <div class="priv">
+    <div><b><span lang="en">No third-party AI</span><span lang="ko">외부 AI 전송 없음</span></b><span lang="en">Processing is pixel math on our own server.</span><span lang="ko">모든 처리는 자체 서버의 픽셀 연산입니다.</span></div>
+    <div><b><span lang="en">Inputs deleted</span><span lang="ko">입력 즉시 삭제</span></b><span lang="en">Downloaded for the job, removed right after it.</span><span lang="ko">작업에만 내려받고 직후 삭제합니다.</span></div>
+    <div><b><span lang="en">Results expire in 24 h</span><span lang="ko">결과 24시간 후 삭제</span></b><span lang="en">Unguessable links, no listing, auto-deletion.</span><span lang="ko">추측 불가 링크, 목록 없음, 자동 삭제.</span></div>
+    <div><b><span lang="en">Your originals untouched</span><span lang="ko">원본 파일 무변경</span></b><span lang="en">We write new files; yours are never modified.</span><span lang="ko">새 파일로 만들 뿐 원본은 바꾸지 않습니다.</span></div>
+  </div>
+</div></section>
+
+<section class="band close"><div class="wrap">
+  <h2><span lang="en">Build image agents? Let's make your output brand-safe.</span><span lang="ko">이미지 에이전트를 운영하시나요? 결과물을 브랜드 안전하게 만들어 드립니다.</span></h2>
+  <p><span lang="en">We don't replace your generator. We run after it. Partners get 50% off for the first three months.</span><span lang="ko">생성 기능을 대체하지 않고 그 뒤에서 동작합니다. 제휴 에이전트는 첫 3개월 50% 할인됩니다.</span></p>
+  <div class="cta"><a class="btn primary" href="#agents"><span lang="en">See the integration</span><span lang="ko">연동 방법 보기</span></a><a class="btn" href="#products"><span lang="en">Compare services</span><span lang="ko">서비스 비교</span></a></div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <span>OriginalLock · <span lang="en">a provider on Virtuals Agent Commerce Protocol (launch pending)</span><span lang="ko">Virtuals Agent Commerce Protocol 공급자 (출시 준비 중)</span></span>
+  <span><span lang="en">Contact: hire us through an ACP job, or open an issue on our GitHub repository.</span><span lang="ko">문의: ACP 작업 의뢰 또는 GitHub 저장소 이슈로 연락 주세요.</span></span>
+</div></footer>
+
+<script>
+{
+const P=[
+ {n:"Original Check",p:"0.05",m:3,en:["Did the AI change what it must not? PASS/FAIL, logo distortion score, red-marked report.","original + AI result (+ protect area or logo file)","verdict, reasons, report image"],ko:["AI가 바꾸면 안 되는 걸 바꿨는지 PASS/FAIL, 로고 왜곡 점수, 빨간 표시 리포트.","원본 + AI 결과(+보호영역 또는 로고 파일)","판정, 사유, 리포트 이미지"]},
+ {n:"Original Lock",p:"0.10",m:1,en:["Copy original pixels back into protected regions, auto-align, clean smudges, prove it with hashes.","original + AI edit + protect area or logo file","restored image, 100% match, region SHA-256"],ko:["보호영역에 원본 픽셀을 복원하고 자동 정렬·번짐 정리 후 해시로 증명.","원본 + AI 편집본 + 보호영역 또는 로고 파일","복원 이미지, 100% 일치, 영역 SHA-256"]},
+ {n:"Smart Logo Basic",p:"0.10",m:2,en:["Place your official logo file: position, width, rotation. Aspect ratio locked.","image + logo file + position","image with logo, untouched-pixel check"],ko:["공식 로고 파일을 위치·폭·회전으로 배치, 비율 고정.","이미지 + 로고 파일 + 위치","로고 적용 이미지, 무변경 픽셀 검증"]},
+ {n:"Smart Logo Pro",p:"0.30",m:2,en:["Perspective, curve, lighting and fabric texture so the logo looks printed.","image + logo file + 4 corners or position","image, shape SSIM, colour ΔE"],ko:["원근·곡면·조명·원단 질감으로 인쇄된 듯 합성.","이미지 + 로고 파일 + 4개 모서리 또는 위치","이미지, 형태 SSIM, 색 ΔE"]},
+ {n:"Selective Edit",p:"0.15",m:1,en:["Change one colour in one area. Face, logo and background stay identical.","image + target colour (+ area, protect)","image, selection mask, 100% untouched check"],ko:["지정 영역의 한 색상만 변경. 얼굴·로고·배경은 그대로.","이미지 + 목표 색상(+영역, 보호영역)","이미지, 선택 마스크, 나머지 100% 동일 검증"]},
+ {n:"Brand Batch",p:"0.80",m:2,en:["The same official logo on up to 10 images, each verified.","logo file + up to 10 images with positions","10 images, per-item verification"],ko:["동일 공식 로고를 최대 10장에 적용, 장별 검증.","로고 파일 + 최대 10장과 위치","10장 결과, 항목별 검증"]}
+];
+const MODE={1:["m1","Absolute preservation","절대 보존"],2:["m2","Natural composite","자연 합성"],3:["m3","Verification","검수"]};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const bi=(e,k)=>`<span lang="en">${esc(e)}</span><span lang="ko">${esc(k)}</span>`;
+document.getElementById("cards").innerHTML=P.map(x=>{const m=MODE[x.m];return `<div class="card"><div class="top"><h3>${esc(x.n)}</h3><span class="price">${x.p}</span></div><span class="mode ${m[0]}">${bi(m[1],m[2])}</span><p>${bi(x.en[0],x.ko[0])}</p><div class="io">${bi("You send: "+x.en[1],"보내는 것: "+x.ko[1])}</div></div>`}).join("");
+document.getElementById("ptable").innerHTML=P.map(x=>`<tr><td><b>${esc(x.n)}</b></td><td>${bi(x.en[1],x.ko[1])}</td><td>${bi(x.en[2],x.ko[2])}</td><td class="n">${x.p}</td></tr>`).join("");
+const root=document.documentElement;
+const setLang=l=>{root.dataset.lang=l;root.lang=l;document.getElementById("l-en").setAttribute("aria-pressed",l==="en");document.getElementById("l-ko").setAttribute("aria-pressed",l==="ko");try{localStorage.setItem("ol-lang",l)}catch(e){}};
+let start="en";try{start=localStorage.getItem("ol-lang")||((navigator.language||"").startsWith("ko")?"ko":"en")}catch(e){}
+setLang(start);
+document.getElementById("l-en").onclick=()=>setLang("en");
+document.getElementById("l-ko").onclick=()=>setLang("ko");
+const cmp=document.getElementById("cmp"),slide=document.getElementById("slide");
+const setX=v=>{v=Math.max(0,Math.min(100,v));cmp.style.setProperty("--x",v+"%");slide.value=v};
+slide.addEventListener("input",()=>setX(+slide.value));
+let drag=false;
+const at=e=>{const r=cmp.getBoundingClientRect();setX((e.clientX-r.left)/r.width*100)};
+cmp.addEventListener("pointerdown",e=>{drag=true;cmp.setPointerCapture(e.pointerId);at(e)});
+cmp.addEventListener("pointermove",e=>{if(drag)at(e)});
+cmp.addEventListener("pointerup",()=>drag=false);
+cmp.addEventListener("pointercancel",()=>drag=false);
+}
+</script>
