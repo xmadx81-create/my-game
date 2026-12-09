@@ -1,0 +1,7 @@
+[
+ {"kind": "기존", "name": "korean-office-functions v0.1.0 (한글금액·공문날짜·부가세·사업자번호)", "status": "공개(무료)", "channel": "GitHub MG13XMADX", "price": "무료(MIT)", "orders": 0, "revenue": 0, "next": "블로그 1편 게시, 구글시트 실사용 시험", "note": "인지도용. 파이썬·Apps Script 동등성 시험 40,099건 일치"},
+ {"kind": "기존", "name": "견적서 자동화 구글시트 키트", "status": "출품 준비", "channel": "크몽(미등록)", "price": "가설: 3만~5만원", "orders": 0, "revenue": 0, "next": "사용자 구글시트 실행 확인 → 크몽 등록(사용자 직접)", "note": "등록·결제는 사용자 승인 사항"},
+ {"kind": "기존", "name": "K-Form Auto (HWPX 양식 자동채움·일괄생성·보존검수)", "status": "개발(1차 자체 실증)", "channel": "미정", "price": "가설", "orders": 0, "revenue": 0, "next": "실제 업무 문서 실증, 한글 프로그램 열림 확인", "note": "실사용 문서 제공 대기"},
+ {"kind": "기존", "name": "튀르키예 UYAP UDF 채움 PoC", "status": "기술 실증(합성 샘플)", "channel": "미정", "price": "미정", "orders": 0, "revenue": 0, "next": "실제 UYAP 편집기 파일로 검증", "note": "튀르키예 재조사 결과 반영 예정"},
+ {"kind": "기존", "name": "ACP 에이전트 Tidy Data Desk (9종)", "status": "판매 중(검색 미노출)", "channel": "Virtuals ACP", "price": "0.05~1.00 USDC", "orders": 0, "revenue": 0, "next": "검색 미노출 문의(사용자 계정), Listing Audit 출시", "note": "노션 ACP 보고서 20장 기준"}
+]
