@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>크몽 포트폴리오 샘플</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 20px; background: #d9dde1; font-family: 'Pretendard', sans-serif; color: #1d2733; }
+  .card { width: 652px; height: 488px; position: relative; overflow: hidden; background: #fff; margin: 0 0 24px; }
+  .note { position: absolute; right: 14px; bottom: 8px; font-size: 9.5px; color: #8a96a3; }
+
+  /* 공통 색 */
+  .g { color: #157a4a; }
+  .badge { display: inline-block; font-size: 11.5px; font-weight: 600; color: #157a4a; background: #e4f4ea; border-radius: 99px; padding: 4px 10px; }
+  .chip { display: inline-block; font-size: 11px; font-weight: 600; color: #1d2733; background: #fff; border: 1px solid #cfd8e0; border-radius: 6px; padding: 4px 8px; margin: 0 4px 4px 0; }
+
+  /* 시트 모형 */
+  .sheet { background: #fff; border: 1px solid #cdd5dc; border-radius: 8px; box-shadow: 0 8px 24px rgba(20,40,60,.14); overflow: hidden; font-size: 10.5px; }
+  .sheet .title { height: 24px; display: flex; align-items: center; gap: 8px; padding: 0 10px; font-size: 11px; font-weight: 600; background: #fff; border-bottom: 1px solid #eef1f3; }
+  .sheet .title .dot { width: 12px; height: 14px; border-radius: 2px; background: #1f9d5c; }
+  .sheet .menu { height: 22px; display: flex; align-items: center; gap: 12px; padding: 0 10px; font-size: 10.5px; color: #4a5866; background: #f6f8f9; border-bottom: 1px solid #e3e8ec; }
+  .sheet .menu .on { color: #fff; background: #157a4a; border-radius: 4px; padding: 2px 7px; font-weight: 600; }
+  table.grid { border-collapse: collapse; width: 100%; table-layout: fixed; }
+  table.grid th, table.grid td { border: 1px solid #e4e8ec; height: 19px; padding: 0 5px; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+  table.grid th { background: #f6f8f9; color: #8a96a3; font-weight: 500; font-size: 9.5px; text-align: center; }
+  table.grid td.rn { background: #f6f8f9; color: #8a96a3; text-align: center; font-size: 9.5px; width: 22px; }
+  table.grid tr.hd td { background: #eaf5ef; font-weight: 700; color: #1d2733; }
+  table.grid td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  table.grid td.bad { background: #fdecec; color: #b42318; }
+  table.grid td.warn { background: #fff6e0; }
+  table.grid tr.sum td { font-weight: 700; background: #f3f7f5; }
+
+  /* 드롭다운 메뉴 */
+  .dropdown { position: absolute; background: #fff; border: 1px solid #cdd5dc; border-radius: 8px; box-shadow: 0 10px 24px rgba(20,40,60,.18); padding: 6px 0; font-size: 12px; min-width: 170px; }
+  .dropdown div { padding: 7px 14px; display: flex; gap: 8px; align-items: center; }
+  .dropdown div.hl { background: #e4f4ea; font-weight: 600; }
+  .dropdown .ic { width: 16px; text-align: center; }
+
+  h1, h2, h3, p { margin: 0; }
+
+  /* 01 대표 이미지 — 업무 자동화 */
+  #c1 { background: linear-gradient(135deg, #f3faf6 0%, #ffffff 55%); }
+  #c1 .left { position: absolute; left: 36px; top: 48px; width: 270px; }
+  #c1 h1 { font-size: 36px; line-height: 1.22; font-weight: 800; margin-top: 14px; letter-spacing: -0.5px; }
+  #c1 ul { list-style: none; padding: 0; margin: 20px 0 0; font-size: 14.5px; font-weight: 500; line-height: 2; }
+  #c1 ul li::before { content: "✔"; color: #157a4a; font-weight: 800; margin-right: 8px; }
+  #c1 .sheet { position: absolute; left: 318px; top: 70px; width: 312px; }
+  #c1 .dropdown { left: 392px; top: 118px; }
+  #c1 .foot { position: absolute; left: 36px; bottom: 34px; }
+
+  /* 02 대표 이미지 — 견적서 */
+  #c2 { background: linear-gradient(135deg, #f2f6fb 0%, #ffffff 60%); }
+  #c2 .left { position: absolute; left: 36px; top: 48px; width: 262px; }
+  #c2 h1 { font-size: 32px; line-height: 1.25; font-weight: 800; margin-top: 14px; letter-spacing: -0.5px; }
+  #c2 p.sub { font-size: 14px; color: #4a5866; margin-top: 14px; line-height: 1.6; }
+  #c2 .chips { margin-top: 20px; }
+  .doc { position: absolute; background: #fff; border: 1px solid #cdd5dc; border-radius: 6px; box-shadow: 0 10px 28px rgba(20,40,60,.16); padding: 16px 16px 14px; font-size: 10px; }
+  .doc h3 { text-align: center; font-size: 17px; letter-spacing: 8px; font-weight: 800; margin-bottom: 10px; }
+  .doc .meta { display: flex; justify-content: space-between; font-size: 9.5px; color: #4a5866; margin-bottom: 8px; }
+  .doc .amount { border: 2px solid #157a4a; border-radius: 4px; padding: 6px 8px; font-size: 11.5px; font-weight: 800; display: flex; justify-content: space-between; margin-bottom: 8px; }
+  .doc table { border-collapse: collapse; width: 100%; }
+  .doc th, .doc td { border: 1px solid #d5dce2; padding: 3px 5px; font-size: 9.5px; white-space: nowrap; }
+  .doc th { background: #eef3f0; font-weight: 700; }
+  .doc td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .doc tr.t td { font-weight: 700; background: #f6f8f9; }
+  #c2 .doc { left: 318px; top: 40px; width: 304px; }
+  .pdfbtn { position: absolute; background: #157a4a; color: #fff; font-weight: 700; font-size: 12px; border-radius: 6px; padding: 8px 14px; box-shadow: 0 6px 14px rgba(21,122,74,.35); }
+  #c2 .pdfbtn { left: 496px; top: 412px; }
+
+  /* 상세 이미지 공통 헤더 */
+  .head { position: absolute; left: 28px; top: 22px; right: 28px; }
+  .head .badge { margin-bottom: 8px; }
+  .head h2 { font-size: 21px; font-weight: 800; letter-spacing: -0.3px; }
+
+  /* 03 전후 비교 */
+  #c3 .panel { position: absolute; top: 96px; width: 290px; }
+  #c3 table.grid td { height: 23px; font-size: 9.8px; padding: 0 4px; }
+  #c3 .panel .lbl { font-size: 12px; font-weight: 800; margin-bottom: 6px; }
+  #c3 .before { left: 22px; width: 280px; } #c3 .before .lbl { color: #b42318; }
+  #c3 .after { left: 342px; width: 288px; } #c3 .after .lbl { color: #157a4a; }
+  #c3 .arrow { position: absolute; left: 303px; top: 206px; width: 38px; text-align: center; font-size: 10.5px; font-weight: 700; color: #157a4a; }
+  #c3 .arrow .a { font-size: 30px; line-height: 1; }
+  #c3 .stats { position: absolute; left: 28px; right: 28px; bottom: 30px; display: flex; gap: 10px; }
+  #c3 .stat { flex: 1; background: #f3f7f5; border-radius: 8px; padding: 10px 12px; }
+  #c3 .stat b { display: block; font-size: 18px; font-weight: 800; color: #157a4a; }
+  #c3 .stat span { font-size: 11px; color: #4a5866; }
+
+  /* 04 자동 집계 + 메일 */
+  #c4 .sheet { position: absolute; left: 28px; top: 100px; width: 300px; }
+  .mail { position: absolute; left: 346px; top: 100px; width: 278px; background: #fff; border: 1px solid #cdd5dc; border-radius: 8px; box-shadow: 0 8px 24px rgba(20,40,60,.14); font-size: 11px; overflow: hidden; }
+  .mail .mh { background: #f6f8f9; border-bottom: 1px solid #e3e8ec; padding: 8px 12px; line-height: 1.6; color: #4a5866; }
+  .mail .mh b { color: #1d2733; }
+  .mail .mb { padding: 10px 12px; line-height: 1.7; }
+  .mail .mb table { border-collapse: collapse; width: 100%; margin: 6px 0; }
+  .mail .mb td { border-bottom: 1px solid #eef1f3; padding: 3px 2px; font-size: 10.5px; }
+  .mail .mb td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .mail .mb tr.t td { font-weight: 800; border-bottom: none; }
+  .timeline { position: absolute; left: 28px; right: 28px; bottom: 44px; display: flex; align-items: center; gap: 8px; font-size: 11.5px; font-weight: 600; }
+  .timeline .step { background: #f3f7f5; border-radius: 99px; padding: 7px 12px; }
+  .timeline .step.key { background: #157a4a; color: #fff; }
+  .timeline .ar { color: #8a96a3; }
+
+  /* 05 견적서 기능 상세 */
+  #c5 .doc { left: 28px; top: 92px; width: 330px; }
+  #c5 .callouts { position: absolute; left: 376px; top: 92px; width: 250px; }
+  .co { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 11px; }
+  .co .n { flex: 0 0 22px; height: 22px; border-radius: 50%; background: #157a4a; color: #fff; font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+  .co b { display: block; font-size: 13px; }
+  .co span { font-size: 11px; color: #4a5866; }
+  .pin { position: absolute; width: 18px; height: 18px; border-radius: 50%; background: #157a4a; color: #fff; font-weight: 800; font-size: 10.5px; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 3px #fff; }
+  #c5 .pdfbtn { left: 226px; top: 372px; font-size: 11px; padding: 6px 11px; }
+
+  /* 06 진행 절차 + 패키지 */
+  #c6 .steps { position: absolute; left: 28px; right: 28px; top: 92px; display: flex; gap: 8px; }
+  #c6 .st { flex: 1; background: #f3f7f5; border-radius: 10px; padding: 12px 10px; text-align: center; }
+  #c6 .st .n { font-size: 11px; font-weight: 800; color: #157a4a; }
+  #c6 .st b { display: block; font-size: 14px; margin: 4px 0; }
+  #c6 .st span { font-size: 10.5px; color: #4a5866; line-height: 1.45; display: block; }
+  #c6 .pk { position: absolute; left: 28px; right: 28px; top: 214px; display: flex; gap: 10px; }
+  #c6 .p { flex: 1; border: 1px solid #d5dce2; border-radius: 10px; padding: 12px; font-size: 11px; line-height: 1.65; }
+  #c6 .p.best { border: 2px solid #157a4a; }
+  #c6 .p .nm { font-size: 11px; font-weight: 800; color: #157a4a; letter-spacing: 1px; }
+  #c6 .p .pr { font-size: 19px; font-weight: 800; margin: 2px 0 6px; }
+  #c6 .assure { position: absolute; left: 28px; right: 28px; top: 398px; display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: #157a4a; background: #f3f7f5; border-radius: 8px; padding: 12px 16px; }
+  #c6 .p ul { margin: 0; padding-left: 14px; color: #33414e; }
+</style>
+</head>
+<body>
+
+<!-- 01 대표 이미지: 구글시트 업무 자동화 -->
+<div class="card" id="c1">
+  <div class="left">
+    <span class="badge">구글시트 · 앱스스크립트</span>
+    <h1>반복업무,<br><span class="g">버튼 한 번</span>으로<br>끝냅니다</h1>
+    <ul>
+      <li>데이터 정리·집계 자동화</li>
+      <li>정해진 시간 자동 실행</li>
+      <li>메일·문서 자동 생성</li>
+    </ul>
+  </div>
+  <div class="sheet">
+    <div class="title"><span class="dot"></span>2026 주문관리</div>
+    <div class="menu"><span>파일</span><span>수정</span><span>보기</span><span>삽입</span><span class="on">자동화 ▾</span></div>
+    <table class="grid">
+      <tr><th style="width:22px"></th><th>A</th><th>B</th><th>C</th><th>D</th></tr>
+      <tr class="hd"><td class="rn">1</td><td>주문일</td><td>거래처</td><td>품목</td><td>금액</td></tr>
+      <tr><td class="rn">2</td><td>12/01</td><td>가람상사</td><td>A4 용지</td><td class="num">250,000</td></tr>
+      <tr><td class="rn">3</td><td>12/02</td><td>나래유통</td><td>토너</td><td class="num">204,000</td></tr>
+      <tr><td class="rn">4</td><td>12/03</td><td>다솜기획</td><td>의자</td><td class="num">290,000</td></tr>
+      <tr><td class="rn">5</td><td>12/04</td><td>가람상사</td><td>보드</td><td class="num">89,000</td></tr>
+      <tr><td class="rn">6</td><td>12/05</td><td>라온테크</td><td>A4 용지</td><td class="num">125,000</td></tr>
+      <tr><td class="rn">7</td><td>12/06</td><td>나래유통</td><td>토너</td><td class="num">136,000</td></tr>
+      <tr><td class="rn">8</td><td>12/08</td><td>마루식품</td><td>의자</td><td class="num">145,000</td></tr>
+      <tr><td class="rn">9</td><td>12/09</td><td>다솜기획</td><td>A4 용지</td><td class="num">75,000</td></tr>
+      <tr><td class="rn">10</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="rn">11</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="rn">12</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="rn">13</td><td></td><td></td><td></td><td></td></tr>
+    </table>
+  </div>
+  <div class="dropdown">
+    <div class="hl"><span class="ic">📋</span>데이터 정리</div>
+    <div><span class="ic">📊</span>월별·거래처별 집계</div>
+    <div><span class="ic">✉️</span>요약 메일 발송</div>
+    <div><span class="ic">📄</span>문서 자동 생성</div>
+  </div>
+  <div class="foot">
+    <span class="chip">함수·수식</span><span class="chip">앱스스크립트</span><span class="chip">자동 실행</span><span class="chip">맞춤 제작</span>
+  </div>
+  <div class="note">※ 예시 데이터로 구성한 샘플 화면</div>
+</div>
+
+<!-- 02 대표 이미지: 견적서·거래명세서 자동 발행 -->
+<div class="card" id="c2">
+  <div class="left">
+    <span class="badge">구글시트 · 사업자용</span>
+    <h1>견적서·<br>거래명세서<br><span class="g">자동 발행</span> 시트</h1>
+    <p class="sub">품목만 고르면 금액·부가세·<br>한글 금액까지 자동으로 채워집니다.</p>
+    <div class="chips"><span class="chip">부가세 자동 계산</span><span class="chip">한글 금액 표기</span><span class="chip">견적번호 자동</span><span class="chip">PDF 저장</span></div>
+  </div>
+  <div class="doc">
+    <h3>견 적 서</h3>
+    <div class="meta"><span>견적번호 Q-2026-1209-01</span><span>2026. 12. 9.</span></div>
+    <div class="meta"><span><b style="color:#1d2733">가람상사</b> 귀하</span><span>공급자: 샘플컴퍼니</span></div>
+    <div class="amount"><span>일금 구십일만육천삼백원정</span><span>(₩916,300)</span></div>
+    <table>
+      <tr><th>품목</th><th>수량</th><th>단가</th><th>금액</th></tr>
+      <tr><td>A4 복사용지 80g</td><td class="num">10</td><td class="num">25,000</td><td class="num">250,000</td></tr>
+      <tr><td>토너 카트리지(검정)</td><td class="num">3</td><td class="num">68,000</td><td class="num">204,000</td></tr>
+      <tr><td>사무용 의자</td><td class="num">2</td><td class="num">145,000</td><td class="num">290,000</td></tr>
+      <tr><td>화이트보드 1200×900</td><td class="num">1</td><td class="num">89,000</td><td class="num">89,000</td></tr>
+      <tr class="t"><td colspan="3">공급가액</td><td class="num">833,000</td></tr>
+      <tr class="t"><td colspan="3">세액(10%)</td><td class="num">83,300</td></tr>
+      <tr class="t"><td colspan="3">합계금액</td><td class="num">916,300</td></tr>
+    </table>
+  </div>
+  <div class="pdfbtn">📄 PDF로 저장</div>
+  <div class="note">※ 예시 데이터로 구성한 샘플 화면</div>
+</div>
+
+<!-- 03 전후 비교: 데이터 정리 자동화 -->
+<div class="card" id="c3">
+  <div class="head"><span class="badge">작업 예시 ①</span><h2>흩어진 주문 데이터, 버튼 한 번으로 정리</h2></div>
+  <div class="panel before">
+    <div class="lbl">BEFORE · 손으로 정리하던 원본</div>
+    <div class="sheet">
+      <table class="grid"><colgroup><col style="width:26%"><col style="width:22%"><col style="width:32%"><col style="width:20%"></colgroup>
+        <tr class="hd"><td>주문일</td><td>거래처</td><td>연락처</td><td>금액</td></tr>
+        <tr><td class="warn">2026.12.1</td><td>가람상사</td><td class="warn">01012345678</td><td class="num">250000</td></tr>
+        <tr><td class="warn">12/02</td><td class="warn">나래유통 </td><td>010-2345-6789</td><td class="num warn">₩204,000</td></tr>
+        <tr><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="warn">2026-12-03</td><td>다솜기획</td><td class="warn">010 3456 7890</td><td class="num">290,000</td></tr>
+        <tr><td class="bad">2026.12.1</td><td class="bad">가람상사</td><td class="bad">01012345678</td><td class="num bad">250000</td></tr>
+        <tr><td class="warn">12월4일</td><td class="warn">(주)라온테크</td><td>010-4567-8901</td><td class="num warn">125,000원</td></tr>
+        <tr><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="warn">2026.12.08</td><td>마루식품</td><td class="warn">0105678 9012</td><td class="num">145000</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="arrow"><div class="a">➜</div>버튼<br>1번</div>
+  <div class="panel after">
+    <div class="lbl">AFTER · 자동 정리 결과</div>
+    <div class="sheet">
+      <table class="grid"><colgroup><col style="width:26%"><col style="width:22%"><col style="width:32%"><col style="width:20%"></colgroup>
+        <tr class="hd"><td>주문일</td><td>거래처</td><td>연락처</td><td>금액</td></tr>
+        <tr><td>2026-12-01</td><td>가람상사</td><td>010-1234-5678</td><td class="num">250,000</td></tr>
+        <tr><td>2026-12-02</td><td>나래유통</td><td>010-2345-6789</td><td class="num">204,000</td></tr>
+        <tr><td>2026-12-03</td><td>다솜기획</td><td>010-3456-7890</td><td class="num">290,000</td></tr>
+        <tr><td>2026-12-04</td><td>라온테크</td><td>010-4567-8901</td><td class="num">125,000</td></tr>
+        <tr><td>2026-12-08</td><td>마루식품</td><td>010-5678-9012</td><td class="num">145,000</td></tr>
+        <tr class="sum"><td colspan="3">합계 (5건)</td><td class="num">1,014,000</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>날짜·번호·금액</b><span>형식 통일</span></div>
+    <div class="stat"><b>중복·빈 행</b><span>자동 제거</span></div>
+    <div class="stat"><b>거래처명</b><span>공백·(주) 표기 정리</span></div>
+    <div class="stat"><b>합계·건수</b><span>자동 집계</span></div>
+  </div>
+  <div class="note">※ 예시 데이터로 구성한 샘플 화면</div>
+</div>
+
+<!-- 04 자동 집계 + 메일 발송 -->
+<div class="card" id="c4">
+  <div class="head"><span class="badge">작업 예시 ②</span><h2>매일 정해진 시간, 자동 집계 후 메일 발송</h2></div>
+  <div class="sheet">
+    <div class="title"><span class="dot"></span>일일 매출 집계</div>
+    <table class="grid">
+      <tr class="hd"><td style="width:42%">판매 채널</td><td style="width:20%">건수</td><td>매출</td></tr>
+      <tr><td>스마트스토어</td><td class="num">32</td><td class="num">1,284,000</td></tr>
+      <tr><td>자사몰</td><td class="num">14</td><td class="num">642,500</td></tr>
+      <tr><td>전화 주문</td><td class="num">6</td><td class="num">318,000</td></tr>
+      <tr class="sum"><td>합계</td><td class="num">52</td><td class="num">2,244,500</td></tr>
+      <tr><td></td><td></td><td></td></tr>
+      <tr><td style="color:#8a96a3">마지막 실행</td><td colspan="2" style="color:#157a4a;font-weight:600">2026-12-09 18:00 자동</td></tr>
+    </table>
+  </div>
+  <div class="mail">
+    <div class="mh"><b>[자동] 12월 9일 매출 요약</b><br>받는 사람: 대표님, 영업팀<br>보낸 시각: 18:00</div>
+    <div class="mb">
+      오늘 매출 요약입니다.
+      <table>
+        <tr><td>스마트스토어 (32건)</td><td class="num">1,284,000원</td></tr>
+        <tr><td>자사몰 (14건)</td><td class="num">642,500원</td></tr>
+        <tr><td>전화 주문 (6건)</td><td class="num">318,000원</td></tr>
+        <tr class="t"><td>합계 (52건)</td><td class="num">2,244,500원</td></tr>
+      </table>
+      <span style="color:#157a4a;font-weight:600">▶ 상세 시트 바로가기</span>
+    </div>
+  </div>
+  <div class="timeline">
+    <span class="step">주문 데이터 입력</span><span class="ar">➜</span>
+    <span class="step key">매일 18:00 자동 실행</span><span class="ar">➜</span>
+    <span class="step">채널별 집계</span><span class="ar">➜</span>
+    <span class="step">요약 메일 발송</span>
+  </div>
+  <div class="note">※ 예시 데이터로 구성한 샘플 화면</div>
+</div>
+
+<!-- 05 견적서 기능 상세 -->
+<div class="card" id="c5">
+  <div class="head"><span class="badge">견적서 자동 발행 시트</span><h2>입력은 품목·수량만, 나머지는 자동</h2></div>
+  <div class="doc">
+    <h3>견 적 서</h3>
+    <div class="meta"><span>견적번호 Q-2026-1209-01</span><span>2026. 12. 9.</span></div>
+    <div class="amount"><span>일금 구십일만육천삼백원정</span><span>(₩916,300)</span></div>
+    <table>
+      <tr><th>품목 ▾</th><th>수량</th><th>단가</th><th>금액</th></tr>
+      <tr><td>A4 복사용지 80g ▾</td><td class="num">10</td><td class="num">25,000</td><td class="num">250,000</td></tr>
+      <tr><td>토너 카트리지(검정) ▾</td><td class="num">3</td><td class="num">68,000</td><td class="num">204,000</td></tr>
+      <tr><td>사무용 의자 ▾</td><td class="num">2</td><td class="num">145,000</td><td class="num">290,000</td></tr>
+      <tr><td>화이트보드 1200×900 ▾</td><td class="num">1</td><td class="num">89,000</td><td class="num">89,000</td></tr>
+      <tr class="t"><td colspan="3">공급가액</td><td class="num">833,000</td></tr>
+      <tr class="t"><td colspan="3">세액(10%, 원 미만 절사)</td><td class="num">83,300</td></tr>
+      <tr class="t"><td colspan="3">합계금액</td><td class="num">916,300</td></tr>
+    </table>
+  </div>
+  <div class="pin" style="left:6px; top:134px">5</div>
+  <div class="pin" style="left:6px; top:164px">4</div>
+  <div class="pin" style="left:6px; top:213px">1</div>
+  <div class="pin" style="left:349px; top:213px">2</div>
+  <div class="pin" style="left:349px; top:285px">3</div>
+  <div class="pdfbtn">📄 PDF 저장</div>
+  <div class="pin" style="left:206px; top:378px">6</div>
+  <div class="callouts">
+    <div class="co"><div class="n">1</div><div><b>품목 선택</b><span>목록에서 고르면 단가 자동 입력</span></div></div>
+    <div class="co"><div class="n">2</div><div><b>금액 자동 계산</b><span>수량 × 단가</span></div></div>
+    <div class="co"><div class="n">3</div><div><b>공급가액·세액·합계</b><span>부가세 절사·반올림 선택 가능</span></div></div>
+    <div class="co"><div class="n">4</div><div><b>한글 금액 표기</b><span>일금 ○○원정 자동 변환</span></div></div>
+    <div class="co"><div class="n">5</div><div><b>견적번호 자동 부여</b><span>날짜 + 순번, 발행 이력 기록</span></div></div>
+    <div class="co"><div class="n">6</div><div><b>PDF 저장 버튼</b><span>드라이브 폴더에 바로 저장</span></div></div>
+  </div>
+  <div class="note">※ 예시 데이터로 구성한 샘플 화면</div>
+</div>
+
+<!-- 06 진행 절차 + 패키지 -->
+<div class="card" id="c6">
+  <div class="head"><span class="badge">진행 방법</span><h2>상담부터 사용법 안내까지, 이렇게 진행합니다</h2></div>
+  <div class="steps">
+    <div class="st"><div class="n">STEP 1</div><b>상담</b><span>현재 업무 방식과<br>원하는 결과 확인</span></div>
+    <div class="st"><div class="n">STEP 2</div><b>견적·일정</b><span>작업 범위 확정 후<br>결제</span></div>
+    <div class="st"><div class="n">STEP 3</div><b>작업·중간 확인</b><span>진행 화면 공유,<br>수정 반영</span></div>
+    <div class="st"><div class="n">STEP 4</div><b>전달·안내</b><span>시트 적용,<br>사용 설명서 제공</span></div>
+  </div>
+  <div class="pk">
+    <div class="p"><div class="nm">STANDARD</div><div class="pr">50,000원</div><ul><li>함수·수식 자동화 1건</li><li>작업 2일 · 수정 2회</li></ul></div>
+    <div class="p best"><div class="nm">DELUXE</div><div class="pr">150,000원</div><ul><li>앱스스크립트 기능 1개</li><li>버튼·자동 실행·메일</li><li>작업 4일 · 수정 3회</li><li>사용 설명서</li></ul></div>
+    <div class="p"><div class="nm">PREMIUM</div><div class="pr">350,000원</div><ul><li>업무 시스템(기능 3개 연결)</li><li>작업 7일 · 수정 5회</li><li>설명서 + 원격 안내 30분</li></ul></div>
+  </div>
+  <div class="assure">
+    <span>✔ 코드에 한글 주석·수정 위치 표시</span><span>✔ 사본에서 작업 후 전달</span><span>✔ 개인정보는 가상 데이터로 작업 가능</span>
+  </div>
+  <div class="note">※ 가격·범위는 상담 후 조정될 수 있습니다</div>
+</div>
+
+</body>
+</html>
