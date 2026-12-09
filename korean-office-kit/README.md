@@ -93,6 +93,10 @@ python3 tests/test_korean_office.py
 - 필요한 함수가 있으면 [Issues](../../issues)에 남겨 주세요. 사무 현장에서 자주 쓰는 것부터 추가합니다.
 - 회사 양식에 맞춘 견적서·정산표·문서 자동화가 필요하면 Issues 또는 프로필의 연락처로 문의해 주세요.
 
+## 만든 이
+
+**MG13XMADX** — 한국 사무 현장의 반복 업무를 자동화하는 도구를 만듭니다.
+
 ## 라이선스
 
-[MIT](LICENSE)
+[MIT](LICENSE) © 2026 MG13XMADX

@@ -1,7 +1,7 @@
 """한국 사무용 함수 모음 (Korean Office Functions) — Python
 
 Apps Script 판(apps-script/KoreanOffice.gs)과 같은 결과를 내도록 맞춘 파이썬 구현입니다.
-표준 라이브러리만 사용합니다. 라이선스: MIT
+표준 라이브러리만 사용합니다. 만든 이: MG13XMADX, 라이선스: MIT
 
     >>> korean_amount(916300)
     '일금 구십일만육천삼백원정'
