@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<style>
+  body { font-family: 'Noto Sans KR', Arial, sans-serif; font-size: 13px; padding: 12px; color: #222; }
+  h3 { margin: 16px 0 6px; font-size: 14px; }
+  input[type=text], input[type=password] { width: 100%; box-sizing: border-box; padding: 6px; margin: 2px 0 8px; }
+  button { background: #1a5fb4; color: #fff; border: 0; padding: 7px 12px; border-radius: 4px; cursor: pointer; }
+  button.sub { background: #eee; color: #222; }
+  .muted { color: #666; font-size: 12px; }
+  .chip { display: inline-block; background: #eef3fb; border-radius: 10px; padding: 2px 8px; margin: 2px; }
+  #msg { margin-top: 10px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+  <h3>① 연결 설정</h3>
+  <label>API 주소</label><input id="apiUrl" type="text" placeholder="https://api.example.com">
+  <label>API 키</label><input id="apiKey" type="password">
+  <label>파일명 규칙</label><input id="pattern" type="text" placeholder="{상호}_{작성일자}_견적서">
+  <button onclick="save()">저장</button>
+
+  <h3>② 양식 등록</h3>
+  <div class="muted">HWPX 권장. HWP는 서버에서 자동 변환됩니다.</div>
+  <input id="file" type="file" accept=".hwpx,.hwp">
+  <button onclick="upload()">양식 업로드·분석</button>
+  <div id="tpl" class="muted"></div>
+  <div id="fields"></div>
+  <button class="sub" onclick="headers()">빈 시트에 머리글 만들기</button>
+
+  <h3>③ 문서 생성</h3>
+  <div class="muted">메뉴 [K-Form] → 미리보기 → 문서 생성</div>
+  <div id="msg"></div>
+
+<script>
+  function show(t) { document.getElementById('msg').textContent = t; }
+  function render(s) {
+    apiUrl.value = s.apiUrl; apiKey.value = s.apiKey; pattern.value = s.pattern;
+    document.getElementById('tpl').textContent = s.templateName ? '등록된 양식: ' + s.templateName : '등록된 양식 없음';
+    document.getElementById('fields').innerHTML = (s.fields || []).map(function (k) { return '<span class="chip">' + k.replace(/</g, '&lt;') + '</span>'; }).join('');
+  }
+  google.script.run.withSuccessHandler(render).getSettings();
+  function save() {
+    google.script.run.withSuccessHandler(function (s) { render(s); show('저장했습니다.'); })
+      .withFailureHandler(function (e) { show('오류: ' + e.message); })
+      .saveSettings({ apiUrl: apiUrl.value, apiKey: apiKey.value, pattern: pattern.value });
+  }
+  function upload() {
+    var f = document.getElementById('file').files[0];
+    if (!f) return show('파일을 선택하세요.');
+    if (f.size > 20 * 1024 * 1024) return show('20MB 이하 파일만 업로드할 수 있습니다.');
+    show('업로드·분석 중…');
+    var rd = new FileReader();
+    rd.onload = function () {
+      var b64 = rd.result.split(',')[1];
+      google.script.run.withSuccessHandler(function (r) {
+        show('인식 항목 ' + r.fields.length + '개' + (r.warnings.length ? '\n확인 필요: ' + r.warnings.join('\n') : ''));
+        google.script.run.withSuccessHandler(render).getSettings();
+      }).withFailureHandler(function (e) { show('오류: ' + e.message); }).uploadTemplate(b64, f.name);
+    };
+    rd.readAsDataURL(f);
+  }
+  function headers() {
+    google.script.run.withSuccessHandler(function (h) { show('머리글 생성: ' + h.join(', ')); })
+      .withFailureHandler(function (e) { show('오류: ' + e.message); }).writeHeaders();
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+[project]
+name = "kform-auto"
+version = "0.1.0"
+description = "한국형 문서 자동화 엔진: HWPX 양식 자동 인식·자동 채움·일괄 생성, HWP→HWPX 변환"
+requires-python = ">=3.10"
+license = "LicenseRef-Proprietary"
+dependencies = [
+  "lxml>=5",
+  "python-hwpx>=7.3",   # Apache-2.0: HWP5→HWPX 변환, 패키지 검증
+  "openpyxl>=3.1",      # MIT: XLSX 입력
+  "olefile>=0.46",      # BSD: HWP 헤더·미리보기 판독
+]
+
+[project.optional-dependencies]
+api = ["fastapi>=0.110", "uvicorn>=0.29", "python-multipart>=0.0.9"]
+mcp = ["mcp>=1.0"]
+dev = ["pytest>=8", "httpx>=0.27"]
+
+[project.scripts]
+kform = "kform.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["kform"]
