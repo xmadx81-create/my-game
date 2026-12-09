@@ -2,6 +2,8 @@
 import { loadTable, sha256 } from "./common.js";
 import { residualPii } from "./pii.js";
 
+const IMAGE_QA = new Set(["original-check", "original-lock", "smart-logo-basic", "smart-logo-pro", "selective-edit", "brand-batch"]);
+
 export function qaCheck(service, result, { maxDeliverableBytes }) {
   const checks = [];
   const push = (name, passed, detail) => checks.push({ name, passed, ...(detail ? { detail } : {}) });
@@ -74,6 +76,16 @@ export function qaCheck(service, result, { maxDeliverableBytes }) {
     const d = result.summary;
     push("compare_rows_reconcile", d.added + d.changed + d.unchanged === d.rowsCompare, `${d.added}+${d.changed}+${d.unchanged}/${d.rowsCompare}`);
     push("base_rows_reconcile", d.removed + d.changed + d.unchanged === d.rowsBase, `${d.removed}+${d.changed}+${d.unchanged}/${d.rowsBase}`);
+  }
+  if (IMAGE_QA.has(service)) {
+    const imgs = result.images || [];
+    push("images_delivered", imgs.length > 0 && imgs.every((i) => (i.url || i.dataUri) && /^[0-9a-f]{64}$/.test(i.sha256)), `${imgs.length} images`);
+    const v = result.summary?.verdict;
+    if (service === "original-check") push("verdict_valid", v === "PASS" || v === "FAIL");
+    else if (service === "brand-batch") push("batch_all_passed", result.summary.passed === result.summary.total, `${result.summary.passed}/${result.summary.total}`);
+    else push("engine_verified", v === "PASS" && result.result?.verification?.passed === true);
+    if (service === "original-lock") push("protect_pixels_identical", result.summary.pixelMatchRatio === 1 && result.result.verification.protect_sha256_original === result.result.verification.protect_sha256_result);
+    push("inputs_not_retained", result.privacy?.inputsDeleted === true && result.privacy?.externalAi === false);
   }
   const size = Buffer.byteLength(JSON.stringify(result));
   push("deliverable_size_limit", size <= maxDeliverableBytes, `${size}B / ${maxDeliverableBytes}B`);

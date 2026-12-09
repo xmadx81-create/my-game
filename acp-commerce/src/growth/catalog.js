@@ -3,6 +3,8 @@
 // status "needs-engine": 새 엔진 개발이 필요 → 주간 개선 작업(코드 변경) 백로그로 넘김
 // keywords: 시장조사·수요신호와 매칭할 키워드
 
+import { OL_CATALOG } from "./catalog-originallock.js";
+
 const DATA = { type: ["string", "array"], description: "CSV/TSV/JSON/JSONL text, or an array of objects" };
 
 export const CATALOG = [
@@ -131,6 +133,8 @@ export const CATALOG = [
   { service: "trade-log-normalize", name: "Trade Log & PnL", status: "needs-engine", keywords: ["trade log", "trade history", "pnl", "transaction export", "portfolio report"], priceUsdc: 0.3, rationale: "트레이딩·시그널 공급 782개 vs 거래내역·회계 73개" },
   { service: "price-feed-check", name: "Price Feed Check", status: "needs-engine", keywords: ["price feed", "ohlc", "stale price", "outlier", "oracle check"], priceUsdc: 0.1, rationale: "시세 데이터 검증 공급 47개, 트레이딩 의사결정 전 필수 점검" },
   { service: "xlsx-convert", name: "Excel Converter", status: "needs-engine", keywords: ["xlsx", "excel", "spreadsheet"], priceUsdc: 0.25 },
+  // ---- 2026-12-09 OriginalLock (AI 이미지 원본 보존) — 호스팅·출시 승인 전 자동 출시 금지 ----
+  ...OL_CATALOG,
 ];
 
 /** 프리셋 적용: 프리셋 값이 기본, 구매자 요청이 일부 덮어씀 (operations는 프리셋 → 요청 순) */

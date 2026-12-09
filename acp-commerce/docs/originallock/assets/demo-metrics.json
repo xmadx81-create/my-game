@@ -1,0 +1,192 @@
+{
+ "lock": {
+  "mode": "absolute_preservation",
+  "protect_pixels": 26939,
+  "residue_pixels_restored": 895,
+  "pixel_match_ratio": 1.0,
+  "passed": true,
+  "protect_sha256_original": "0720637a7bcc7967d6e34fa814765832a28c0be7a31165e5d06ef4b956ca8b2a",
+  "protect_sha256_result": "0720637a7bcc7967d6e34fa814765832a28c0be7a31165e5d06ef4b956ca8b2a",
+  "edited_pixels_kept_ratio": 1.0,
+  "feather_px": 4,
+  "seam_mean_diff": 6.79,
+  "alignment": {
+   "applied": true,
+   "inliers": 558,
+   "inlier_ratio": 0.563,
+   "shift_px": 10.84,
+   "scale": 0.9755
+  },
+  "template": [
+   {
+    "score": 0.9015,
+    "bbox": [
+     396,
+     343,
+     148,
+     71
+    ],
+    "scale": 0.1762
+   },
+   {
+    "score": 0.8963,
+    "bbox": [
+     785,
+     153,
+     299,
+     143
+    ],
+    "scale": 0.3556
+   }
+  ]
+ },
+ "check_ai_edit": {
+  "verdict": "FAIL",
+  "reasons": [
+   "protected region changed: 24046 px (99.996%)",
+   "logo distorted in candidate"
+  ],
+  "logo": {
+   "in_original": {
+    "score": 0.9015,
+    "bbox": [
+     396,
+     343,
+     148,
+     71
+    ],
+    "scale": 0.1762
+   },
+   "in_candidate": {
+    "score": 0.5499,
+    "bbox": [
+     844,
+     172,
+     60,
+     29
+    ],
+    "scale": 0.0714
+   },
+   "fidelity": {
+    "ssim": 0.4432,
+    "edge_match": 0.6187,
+    "mean_delta_e": 30.68
+   },
+   "baseline_in_original": {
+    "ssim": 0.8166,
+    "edge_match": 0.9751,
+    "mean_delta_e": 8.74
+   },
+   "verdict": "DISTORTED"
+  }
+ },
+ "check_after_lock": {
+  "verdict": "PASS",
+  "logo": {
+   "in_original": {
+    "score": 0.9015,
+    "bbox": [
+     396,
+     343,
+     148,
+     71
+    ],
+    "scale": 0.1762
+   },
+   "in_candidate": {
+    "score": 0.9015,
+    "bbox": [
+     396,
+     343,
+     148,
+     71
+    ],
+    "scale": 0.1762
+   },
+   "fidelity": {
+    "ssim": 0.8166,
+    "edge_match": 0.9752,
+    "mean_delta_e": 8.74
+   },
+   "baseline_in_original": {
+    "ssim": 0.8166,
+    "edge_match": 0.9751,
+    "mean_delta_e": 8.74
+   },
+   "verdict": "OK"
+  }
+ },
+ "recolor": {
+  "mode": "selective_edit",
+  "source_hsv": [
+   46.731,
+   0.86,
+   0.949
+  ],
+  "target_hsv": [
+   358.295,
+   0.822,
+   0.839
+  ],
+  "edited_pixels": 148275,
+  "edited_ratio": 0.154453,
+  "unedited_pixels_unchanged_ratio": 1.0,
+  "protect_pixel_match_ratio": 1.0,
+  "passed": true
+ },
+ "logo_mug": {
+  "outside_pixels_unchanged_ratio": 1.0,
+  "transform": "scaled",
+  "footprint_pixels": 17475,
+  "note": "curved placement: shape check uses footprint only",
+  "mode": "natural_composite",
+  "quad": [
+   [
+    300.0,
+    310.6
+   ],
+   [
+    600.0,
+    310.6
+   ],
+   [
+    600.0,
+    461.4
+   ],
+   [
+    300.0,
+    461.4
+   ]
+  ],
+  "passed": true
+ },
+ "logo_cap": {
+  "outside_pixels_unchanged_ratio": 1.0,
+  "transform": "perspective",
+  "footprint_pixels": 10208,
+  "shape_ssim": 0.9754,
+  "color_mean_delta_e": 1.22,
+  "placed_aspect_ratio": 2.2543,
+  "logo_aspect_ratio": 2.1,
+  "mode": "natural_composite",
+  "quad": [
+   [
+    330.0,
+    250.0
+   ],
+   [
+    560.0,
+    240.0
+   ],
+   [
+    565.0,
+    345.0
+   ],
+   [
+    335.0,
+    352.0
+   ]
+  ],
+  "passed": true
+ }
+}
