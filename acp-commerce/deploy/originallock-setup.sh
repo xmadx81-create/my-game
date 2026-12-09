@@ -14,8 +14,12 @@ setenv() { if grep -q "^$1=" "$ENV_FILE"; then sed -i "s|^$1=.*|$1=$2|" "$ENV_FI
 
 if ! python3 -c "import cv2, numpy, PIL" 2>/dev/null; then
   export DEBIAN_FRONTEND=noninteractive
-  apt-get update -y >/dev/null
-  apt-get install -y --no-install-recommends python3 python3-numpy python3-pil python3-opencv >/dev/null
+  # 미러 일시 장애(일부 색인 실패)에도 진행: update 실패는 무시하고 설치를 최대 3회 재시도
+  for i in 1 2 3; do
+    apt-get update -y >/dev/null 2>&1 || log "apt update warning (try $i)"
+    if apt-get install -y --no-install-recommends python3 python3-numpy python3-pil python3-opencv >/dev/null; then break; fi
+    log "apt install failed (try $i)"; sleep 20
+  done
 fi
 python3 -c "import cv2, numpy, PIL; print('[originallock-setup] engine deps ok cv2', cv2.__version__)"
 
