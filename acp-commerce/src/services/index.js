@@ -9,6 +9,7 @@ import { runJsonRepair } from "./jsonfix.js";
 import { runVerify } from "./verify.js";
 import { runPack } from "./pack.js";
 import { runListingAudit, prevalidateListing } from "./listing.js";
+import { OL_SERVICES, runImageService, prevalidateImage } from "./originallock.js";
 import { qaCheck, buildDeliverable } from "./qa.js";
 import { ServiceError } from "./common.js";
 import { applyPreset } from "../growth/catalog.js";
@@ -27,9 +28,13 @@ export const SERVICES = {
   "context-pack": runPack,
   "listing-audit": runListingAudit,
 };
+// OriginalLock 이미지 서비스 (비동기: Python 픽셀 엔진)
+for (const name of Object.keys(OL_SERVICES)) SERVICES[name] = (req, limits) => runImageService(name, req, limits);
 
 /** 외부 조회가 필요한 비동기 서비스: 예산 제시 전에는 입력 검증만 (실행은 펀딩 후 1회) */
 const PREVALIDATE = { "listing-audit": prevalidateListing };
+for (const name of Object.keys(OL_SERVICES)) PREVALIDATE[name] = (req) => prevalidateImage(name, req);
+export const IMAGE_SERVICES = new Set(Object.keys(OL_SERVICES));
 
 /** 프리셋 상품 레지스트리: service → {engine, preset} (기존 엔진 재사용 상품) */
 const PRESETS = new Map();
@@ -55,6 +60,14 @@ export function resolveService(requirement, offeringName, offerings) {
   }
   if (requirement && typeof requirement === "object") {
     if (typeof requirement.wallet === "string" && requirement.data === undefined) return "listing-audit";
+    if (requirement.original_url !== undefined && requirement.edited_url !== undefined) return "original-lock";
+    if (requirement.original_url !== undefined && requirement.candidate_url !== undefined) return "original-check";
+    if (requirement.logo_url !== undefined && Array.isArray(requirement.items)) return "brand-batch";
+    if (requirement.target_url !== undefined && requirement.logo_url !== undefined) {
+      const p = requirement.placement || {};
+      return p.corners || requirement.curve || requirement.shade || requirement.texture || requirement.blend ? "smart-logo-pro" : "smart-logo-basic";
+    }
+    if (requirement.image_url !== undefined && requirement.target_color !== undefined) return "selective-edit";
     if (requirement.deliverable !== undefined) return "deliverable-verifier";
     if (typeof requirement.text === "string" && requirement.data === undefined) return "json-repair";
     if (requirement.base !== undefined && requirement.compare !== undefined) return "data-diff";
