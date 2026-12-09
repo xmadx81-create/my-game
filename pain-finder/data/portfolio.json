@@ -1,7 +1,101 @@
 [
- {"kind": "기존", "name": "korean-office-functions v0.1.0 (한글금액·공문날짜·부가세·사업자번호)", "status": "공개(무료)", "channel": "GitHub MG13XMADX", "price": "무료(MIT)", "orders": 0, "revenue": 0, "next": "블로그 1편 게시, 구글시트 실사용 시험", "note": "인지도용. 파이썬·Apps Script 동등성 시험 40,099건 일치"},
- {"kind": "기존", "name": "견적서 자동화 구글시트 키트", "status": "출품 준비", "channel": "크몽(미등록)", "price": "가설: 3만~5만원", "orders": 0, "revenue": 0, "next": "사용자 구글시트 실행 확인 → 크몽 등록(사용자 직접)", "note": "등록·결제는 사용자 승인 사항"},
- {"kind": "기존", "name": "K-Form Auto (HWPX 양식 자동채움·일괄생성·보존검수)", "status": "개발(1차 자체 실증)", "channel": "미정", "price": "가설", "orders": 0, "revenue": 0, "next": "실제 업무 문서 실증, 한글 프로그램 열림 확인", "note": "실사용 문서 제공 대기"},
- {"kind": "기존", "name": "튀르키예 UYAP UDF 채움 PoC", "status": "기술 실증(합성 샘플)", "channel": "미정", "price": "미정", "orders": 0, "revenue": 0, "next": "보류(시장 62점) — 재검토 조건 충족 시 재개", "note": "무료 오픈소스 일괄 생성 도구 존재, F 보고서"},
- {"kind": "기존", "name": "ACP 에이전트 Tidy Data Desk (9종)", "status": "판매 중(검색 미노출)", "channel": "Virtuals ACP", "price": "0.05~1.00 USDC", "orders": 0, "revenue": 0, "next": "검색 미노출 문의(사용자 계정), Listing Audit 출시", "note": "노션 ACP 보고서 20장 기준"}
+ {
+  "kind": "기존",
+  "name": "korean-office-functions v0.1.0 (한글금액·공문날짜·부가세·사업자번호)",
+  "status": "공개(무료)",
+  "channel": "GitHub MG13XMADX",
+  "price": "무료(MIT)",
+  "orders": 0,
+  "revenue": 0,
+  "next": "블로그 1편 게시, 구글시트 실사용 시험",
+  "note": "인지도용. 파이썬·Apps Script 동등성 시험 40,099건 일치"
+ },
+ {
+  "kind": "기존",
+  "name": "견적서 자동화 구글시트 키트",
+  "status": "출품 준비",
+  "channel": "크몽(미등록)",
+  "price": "가설: 3만~5만원",
+  "orders": 0,
+  "revenue": 0,
+  "next": "사용자 구글시트 실행 확인 → 크몽 등록(사용자 직접)",
+  "note": "등록·결제는 사용자 승인 사항"
+ },
+ {
+  "kind": "기존",
+  "name": "K-Form Auto (HWPX 양식 자동채움·일괄생성·보존검수)",
+  "status": "개발(1차 자체 실증)",
+  "channel": "미정",
+  "price": "가설",
+  "orders": 0,
+  "revenue": 0,
+  "next": "실제 업무 문서 실증, 한글 프로그램 열림 확인",
+  "note": "실사용 문서 제공 대기"
+ },
+ {
+  "kind": "기존",
+  "name": "튀르키예 UYAP UDF 채움 PoC",
+  "status": "기술 실증(합성 샘플)",
+  "channel": "미정",
+  "price": "미정",
+  "orders": 0,
+  "revenue": 0,
+  "next": "보류(시장 62점) — 재검토 조건 충족 시 재개",
+  "note": "무료 오픈소스 일괄 생성 도구 존재, F 보고서"
+ },
+ {
+  "kind": "기존",
+  "name": "ACP 에이전트 Tidy Data Desk (9종)",
+  "status": "판매 중(검색 미노출)",
+  "channel": "Virtuals ACP",
+  "price": "0.05~1.00 USDC",
+  "orders": 0,
+  "revenue": 0,
+  "next": "검색 미노출 문의(사용자 계정), Listing Audit 출시",
+  "note": "노션 ACP 보고서 20장 기준"
+ },
+ {
+  "kind": "신규",
+  "name": "B-01 임금명세서 일괄 작성·개인별 PDF·개별 발송 키트",
+  "status": "MVP 완료(시험 17건)",
+  "channel": "크몽(미등록)",
+  "price": "가설 49,000원 / 맞춤 세팅 10만~15만원",
+  "orders": 0,
+  "revenue": 0,
+  "next": "사용자 구글 계정 실행 확인 → 크몽 등록 승인",
+  "note": "products/payslip-kit"
+ },
+ {
+  "kind": "신규",
+  "name": "F-01 형제 돌봄비 정산 시트(한·영)",
+  "status": "작업지시서 완료",
+  "channel": "크몽·Gumroad(미등록)",
+  "price": "가설 9,900~19,000원",
+  "orders": 0,
+  "revenue": 0,
+  "next": "공통 코어 분리 후 3일 개발",
+  "note": "02_즉시개발_3선_작업지시서.md"
+ },
+ {
+  "kind": "신규",
+  "name": "B-03 엑셀 기준열 분할·다중 파일 취합(브라우저 단독)",
+  "status": "작업지시서 완료",
+  "channel": "크몽·Gumroad(미등록)",
+  "price": "가설 29,000~49,000원",
+  "orders": 0,
+  "revenue": 0,
+  "next": "4일 개발, 외부 라이브러리 라이선스 재확인",
+  "note": "02_즉시개발_3선_작업지시서.md"
+ },
+ {
+  "kind": "신규",
+  "name": "J-03 불편·경쟁·지불근거 조사 리포트(크몽 서비스)",
+  "status": "기획",
+  "channel": "크몽(미등록)",
+  "price": "가설 5만~25만원",
+  "orders": 0,
+  "revenue": 0,
+  "next": "상품 문안 작성 → 등록 승인",
+  "note": "GPF_상품기획서.md"
+ }
 ]

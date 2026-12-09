@@ -146,12 +146,16 @@ def load_all() -> tuple[list[dict], list[str]]:
     return rows, problems
 
 
+_OV: dict = {}
+
+
 def apply_overrides(rows: list[dict]) -> None:
-    """data/overrides.json: 통합 검토자가 남기는 수동 조정(중복 병합·점수 정정)."""
+    """data/overrides.json: 통합 검토자가 남기는 수동 조정(중복 병합·점수 정정·3선 확정)."""
     p = DATA / "overrides.json"
     if not p.exists():
         return
     ov = json.loads(p.read_text(encoding="utf-8"))
+    _OV.update(ov)
     by_id = {c["id"]: c for c in rows}
     for cid, o in ov.get("merge", {}).items():          # {"B-03": "C-07"} → B-03을 C-07로 흡수
         if cid in by_id and o in by_id:
@@ -177,6 +181,18 @@ def select(rows: list[dict]) -> None:
     top30 = [c for c in live if c["level_adj"] in "AB" and c["total_adj"] >= 50][:n30]
     top10 = [c for c in top30 if c["total_adj"] >= 60][:n10]
     top3 = [c for c in top10 if speed_cap(c.get("dev_days")) >= speed_cap(TOP3_MAX_DEV_DAYS)][:n3]
+    picks = _OV.get("pick3", {})
+    if picks:                                   # 검토자 확정(사유 필수). 10선 안에서만 허용
+        chosen = [c for c in top10 if c["id"] in picks]
+        bad = set(picks) - {c["id"] for c in chosen}
+        if bad:
+            raise SystemExit(f"pick3 대상이 10선 밖입니다: {sorted(bad)}")
+        for c in chosen:
+            c["_pick_reason"] = picks[c["id"]]
+        for c in top10:
+            if c not in chosen and c["id"] in _OV.get("not_pick3", {}):
+                c["_review_note"] = (c.get("_review_note", "") + " / 3선 제외: " + _OV["not_pick3"][c["id"]]).strip(" /")
+        top3 = chosen
     for c in rows:
         c["sel"] = ("3" if c in top3 else "10" if c in top10 else "30" if c in top30 else "")
 
@@ -241,7 +257,8 @@ def write_xlsx(rows: list[dict], portfolio: list[dict], path: Path) -> None:
                        f'IF({tot_col}{r}>=60,"보완 조사·후보 유지","보류·제외")))',
                        c["level_adj"], c["n_sources"], c.get("sel", ""), c.get("dev_days", ""),
                        c.get("price_hypothesis", ""), c.get("revenue_model", ""), c.get("reuse", ""),
-                       c["raw_total"], c.get("adjust_notes", "") + (" / " + c["_review_note"] if c.get("_review_note") else ""),
+                       c["raw_total"], " / ".join(x for x in (c.get("adjust_notes", ""), c.get("_review_note", ""),
+                                                ("3선 사유: " + c["_pick_reason"]) if c.get("_pick_reason") else "") if x),
                        status])
     sheet(ws, hdr, data, [5, 7, 30, 5, 8, 10, 14] + [7] * len(keys) + [6, 16, 6, 6, 5, 6, 20, 16, 22, 8, 30, 12], "후보")
 
