@@ -54,6 +54,7 @@ SUPPORT = {
     "hwp": ["convert(→hwpx, 한글 프로그램 열림 미확인)"],
     "docx": ["detect", "legacy_font_scan"],
     "xlsx": ["data_input"],
+    "udf": ["fill", "verify"],
     "csv": ["data_input"],
     "json": ["data_input"],
 }
@@ -116,6 +117,9 @@ def _detect_zip(data: bytes) -> dict:
                     kind = mt.decode(errors="replace").rsplit(".", 1)[-1]
                     return {"format": {"text": "odt", "spreadsheet": "ods"}.get(kind, "odf"), "confidence": "high",
                             "basis": f"mimetype={mt.decode(errors='replace')}"}
+            if "content.xml" in names and b"<template" in zf.read("content.xml")[:2048]:
+                return {"format": "udf", "confidence": "medium",
+                        "basis": "ZIP + content.xml <template> 루트(튀르키예 UYAP UDF, 공식 명세 없음·공개 구현 기준)"}
             if "[Content_Types].xml" in names:
                 if "word/document.xml" in names:
                     return {"format": "docx", "confidence": "high", "basis": "OOXML + word/document.xml"}

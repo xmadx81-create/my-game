@@ -5,6 +5,7 @@
   kform batch    양식.hwpx 데이터.xlsx|csv|json [-p "{상호}_{작성일자}_견적서"] [-o 결과.zip]
   kform convert  원본.hwp [...] [-d 출력폴더]          (원본은 보존, 같은 이름 .hwpx 생성)
   kform verify   원본.hwpx 결과.hwpx
+  kform udf      양식.udf 데이터.xlsx|csv|json [-p "{dosya_no}_dilekce"] [-o 결과.zip]  (튀르키예 UDF, 기술 실증)
   kform detect   파일 [...]                           (형식 판별 + 구형 글꼴 인코딩 흔적 탐지)
 """
 
@@ -19,6 +20,7 @@ from .analyze import analyze, apply_mapping, describe
 from .batch import group_documents, read_rows, run_batch
 from .convert import hwp_to_hwpx
 from .detect import detect_format, scan_legacy_fonts
+from .udf import batch_udf
 from .fill import fill
 from .package import HwpxPackage, KFormError, sniff_format
 from .verify import verify
@@ -80,6 +82,13 @@ def main(argv: list[str] | None = None) -> int:
     v.add_argument("original")
     v.add_argument("result")
 
+    u = sub.add_parser("udf", help="튀르키예 UYAP UDF 양식 일괄 채움(기술 실증, UYAP 편집기 열림 미확인)")
+    u.add_argument("template")
+    u.add_argument("data")
+    u.add_argument("-p", "--pattern", default="")
+    u.add_argument("-o", "--out", default="udf_sonuc.zip")
+    u.add_argument("--allow-missing", action="store_true", help="값이 없는 자리표시를 남겨 둠")
+
     d = sub.add_parser("detect", help="파일 형식 판별 + 구형 글꼴 인코딩 흔적 탐지(변환하지 않음)")
     d.add_argument("files", nargs="+")
 
@@ -129,6 +138,15 @@ def main(argv: list[str] | None = None) -> int:
                     fails += 1
                     print(f"[실패] {src.name}: {e.message} / {e.hint}")
             return 0 if not fails else 2
+        elif args.cmd == "udf":
+            zbytes, log = batch_udf(Path(args.template).read_bytes(), read_rows(args.data),
+                                    filename_pattern=args.pattern, strict=not args.allow_missing)
+            Path(args.out).write_bytes(zbytes)
+            bad = [x for x in log if x["status"] != "ok"]
+            print(f"생성 {len(log) - len(bad)}/{len(log)}건 → {args.out}  (※ UYAP 편집기 열림·전자서명 미확인)")
+            for x in bad:
+                print(f"  [{x['status']}] {x['index']}번: {x.get('error') or x.get('issues')}")
+            return 0 if not bad else 2
         elif args.cmd == "detect":
             results = []
             for p in args.files:
