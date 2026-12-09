@@ -63,6 +63,13 @@ export function qaCheck(service, result, { maxDeliverableBytes }) {
     } catch (e) { push("output_reparse", false, e.message); }
     push("rows_not_increased", result.summary.rowsOut <= result.summary.rowsIn);
   }
+  if (service === "listing-audit") {
+    const s = result.summary;
+    push("score_in_range", s.score >= 0 && s.score <= 100);
+    push("issue_count_consistent", s.issues === result.issues.length);
+    const ord = { critical: 0, high: 1, medium: 2, low: 3 };
+    push("issues_sorted", result.issues.every((x, i, a) => i === 0 || ord[a[i - 1].severity] <= ord[x.severity]));
+  }
   if (service === "data-diff") {
     const d = result.summary;
     push("compare_rows_reconcile", d.added + d.changed + d.unchanged === d.rowsCompare, `${d.added}+${d.changed}+${d.unchanged}/${d.rowsCompare}`);

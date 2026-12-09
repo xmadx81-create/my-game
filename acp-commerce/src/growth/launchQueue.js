@@ -1,0 +1,27 @@
+// 출시 대기열: 저장소 설정(policy.growth.launchQueue)에 적은 카탈로그 상품을 서버가 자동 출시
+// → 서버 접속 없이 코드 배포만으로 신상품 출시 가능. 'auto-launch' 승인 필수, 이미 마켓에 같은 이름이 있으면 등록 없이 기록만(중복 방지)
+import { CATALOG, toOffering } from "./catalog.js";
+import { registerOfferings } from "../services/index.js";
+
+export async function processLaunchQueue({ cfg, store, guard, ops, log = () => {} }) {
+  const queue = cfg.policy.growth?.launchQueue || [];
+  const results = [];
+  for (const service of queue) {
+    if (cfg.offerings.some((o) => o.service === service)) continue;
+    const c = CATALOG.find((x) => x.service === service && x.status === "ready");
+    if (!c) { results.push({ service, result: "not ready in catalog" }); continue; }
+    if (!guard.isApproved("auto-launch")) { results.push({ service, result: "pending approval (auto-launch)" }); continue; }
+    const offering = toOffering(c);
+    let id = null;
+    const existing = (await ops.listOfferings().catch(() => [])).find((o) => o.name === offering.name);
+    if (existing) id = existing.id ?? null;
+    else id = (await ops.createOffering(offering))?.id ?? null;
+    cfg.offerings.push(offering);
+    registerOfferings([offering]);
+    (store.state.launched ??= []).push({ service, name: offering.name, id, priceUsdc: offering.priceUsdc, at: new Date().toISOString(), score: null, by: existing ? "launch-queue (already listed)" : "launch-queue" });
+    store.save();
+    results.push({ service, result: existing ? "recorded (already listed)" : "launched", id });
+    log(`[launch-queue] ${offering.name} ${offering.priceUsdc} USDC → ${existing ? "already listed, recorded" : "launched"} (${id})`);
+  }
+  return results;
+}

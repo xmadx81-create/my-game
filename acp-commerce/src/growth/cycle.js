@@ -108,6 +108,8 @@ export async function runGrowthCycle({ store, cfg, ops, guard, now = new Date(),
       launch = { service: pick.service, result: "launched", id: r?.id ?? null };
     }
   }
+  // 엔진 개발이 끝나 카탈로그에서 ready가 된 백로그는 완료 처리 (주간 메일의 낡은 항목 방지)
+  for (const b of state.backlog) if (b.type === "new-engine" && !b.doneAt && CATALOG.find((c) => c.service === b.service)?.status === "ready") b.doneAt = now.toISOString();
   for (const c of candidates.filter((c) => c.status === "needs-engine").slice(0, 2)) {
     const title = `Build engine: ${c.name}`;
     if (!state.backlog.some((x) => x.title === title && !x.doneAt)) state.backlog.push({ type: "new-engine", service: c.service, title, score: c.score, createdAt: now.toISOString() });

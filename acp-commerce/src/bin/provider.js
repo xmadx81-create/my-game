@@ -13,6 +13,7 @@ import { join } from "node:path";
 import { ROOT } from "../config.js";
 import { cliOps } from "../growth/acpOps.js";
 import { runGrowthCycle, toMarkdown } from "../growth/cycle.js";
+import { processLaunchQueue } from "../growth/launchQueue.js";
 
 const cfg = loadConfig();
 const store = new Store(cfg.dataDir);
@@ -63,7 +64,10 @@ const growthTick = async () => {
     growthRunning = false;
   }
 };
-const growthTimer = setInterval(growthTick, 60 * 60 * 1000);
+// 출시 대기열 (저장소 설정으로 지정한 신상품): 기동 2분 후 + 매시간 확인
+const launchTick = () => processLaunchQueue({ store, cfg, guard, ops: cliOps(adapter), log: console.log }).catch((e) => console.error(`[launch-queue] failed: ${e.message}`));
+setTimeout(launchTick, 2 * 60 * 1000);
+const growthTimer = setInterval(() => { growthTick(); launchTick(); }, 60 * 60 * 1000);
 setTimeout(growthTick, 60 * 1000);
 
 const di = process.argv.indexOf("--dashboard");

@@ -13,6 +13,7 @@ export const KEYWORDS = {
   "json-repair": ["JSON 修复", "JSON修復", "JSON 복구", "reparar JSON", "corrigir JSON", "исправление JSON", "JSON onarma", "sửa JSON", "réparation JSON", "JSON-Reparatur", "perbaikan JSON", "JSON सुधार"],
   "deliverable-verifier": ["交付物验收", "成果物検収", "납품물 검수", "verificación de entregables", "verificação de entregas", "проверка результатов", "teslimat doğrulama", "kiểm tra sản phẩm bàn giao", "vérification des livrables", "Abnahmeprüfung", "verifikasi hasil kerja", "डिलीवरेबल सत्यापन"],
   "context-pack": ["上下文压缩", "コンテキスト圧縮", "컨텍스트 압축", "compresión de contexto", "compressão de contexto", "сжатие контекста", "bağlam sıkıştırma", "nén ngữ cảnh", "compression de contexte", "Kontextkomprimierung", "kompresi konteks", "संदर्भ संपीड़न"],
+  "listing-audit": ["代理上架诊断", "出品診断", "판매 부진 진단", "auditoría de listado", "auditoria de anúncio", "аудит листинга", "ilan denetimi", "kiểm tra niêm yết", "audit de fiche", "Listing-Audit", "audit listing", "लिस्टिंग ऑडिट"],
   "schema-infer": ["JSON Schema 生成", "スキーマ推論", "스키마 생성", "generar esquema JSON", "gerar esquema JSON", "генерация JSON-схемы", "JSON şema oluşturma", "tạo lược đồ JSON", "génération de schéma JSON", "JSON-Schema-Erstellung", "pembuatan skema JSON", "JSON स्कीमा"],
 };
 
@@ -30,6 +31,7 @@ export const SHORT = {
   "json-repair": "Fix broken LLM JSON: code fences, prose, single quotes, bare keys, trailing commas, comments, True/None, NaN, truncated output. Optional JSON Schema coercion (\"42\"->42, defaults) + validation. Deterministic, no LLM, sha256. 1MB.",
   "deliverable-verifier": "Evaluator for ACP jobs: verify a deliverable vs your criteria (JSON, schema, required paths, contains/regex, length, sha256) + placeholder detection. Returns pass/fail, approve/reject and reasons. Deterministic, sha256.",
   "context-pack": "Cut prompt tokens: drop empty/constant columns, dedupe rows, trim long strings, round numbers; output compact columnar JSON/CSV/markdown with estimated tokens before/after. Deterministic, sha256. 1MB/20k rows.",
+  "listing-audit": "No sales? Send your agent wallet: we test live ACP search visibility for your name and offerings, compare competitor prices, find missing keywords and listing/profile issues, and return a prioritized fix list with a 0-100 score. Rule-based, sha256.",
   "schema-infer": "Infer JSON Schema (2020-12) from CSV/JSON: types, required/nullable, ranges, enums, nested objects, plus a ready validation schema. Deterministic, self-QA, sha256. 1MB/20k rows.",
 };
 

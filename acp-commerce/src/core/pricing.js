@@ -11,8 +11,12 @@ export const MATCHERS = {
   "json-repair": /(json\s*(repair|fix|recover|sanitiz)|(fix|repair)\s*(broken|malformed|invalid)\s*json|malformed\s*json|llm\s*output\s*(pars|fix|repair|clean))/i,
   "deliverable-verifier": /(deliverable\s*(verif|check|evaluat|review)|evaluator\s*(agent|service)|verify\s*(the\s*)?(output|deliverable|result)|acceptance\s*(check|test|criteria))/i,
   "context-pack": /(token\s*(sav|reduc|optimi|compress)|context\s*(pack|compress|optimi)|compress\s*(data|json|csv|table)|prompt\s*compress)/i,
+  "listing-audit": /(listing\s*(audit|optimi|conversion|review)|agent\s*seo|seo\s*reposition|cold\s*start|discoverab|visibility\s*(audit|check))/i,
   "data-diff": /(data(set)?\s*diff|compare\s*(two\s*)?(csv|datasets?|files|tables)|diff\s*(csv|json|tables?)|change\s*detection)/i,
 };
+
+// 데이터 문맥 단어가 필요 없는 상품 (에이전트 대상 서비스)
+const NO_CONTEXT = new Set(["listing-audit"]);
 
 /** acp browse 결과(agents[])에서 서비스와 유사한 고정가 상품만 추출 */
 export function findComparable(agents, service, { excludeWallets = [] } = {}) {
@@ -31,7 +35,7 @@ export function findComparable(agents, service, { excludeWallets = [] } = {}) {
       if (o.priceType && o.priceType !== "fixed") continue;
       if (!Number.isFinite(price) || price <= 0) continue;
       const text = `${o.name} ${o.description || ""}`;
-      if (!re.test(text) || !CONTEXT.test(text) || TEST.test(o.name || "")) continue;
+      if (!re.test(text) || (!NO_CONTEXT.has(service) && !CONTEXT.test(text)) || TEST.test(o.name || "")) continue;
       out.push({ agent: a.name, wallet: a.walletAddress, offering: o.name, priceUsdc: price, successfulJobCount: a.successfulJobCount ?? null });
     }
   }

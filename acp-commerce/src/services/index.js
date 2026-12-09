@@ -8,6 +8,7 @@ import { runPiiMask } from "./pii.js";
 import { runJsonRepair } from "./jsonfix.js";
 import { runVerify } from "./verify.js";
 import { runPack } from "./pack.js";
+import { runListingAudit, prevalidateListing } from "./listing.js";
 import { qaCheck, buildDeliverable } from "./qa.js";
 import { ServiceError } from "./common.js";
 import { applyPreset } from "../growth/catalog.js";
@@ -24,7 +25,11 @@ export const SERVICES = {
   "json-repair": runJsonRepair,
   "deliverable-verifier": runVerify,
   "context-pack": runPack,
+  "listing-audit": runListingAudit,
 };
+
+/** 외부 조회가 필요한 비동기 서비스: 예산 제시 전에는 입력 검증만 (실행은 펀딩 후 1회) */
+const PREVALIDATE = { "listing-audit": prevalidateListing };
 
 /** 프리셋 상품 레지스트리: service → {engine, preset} (기존 엔진 재사용 상품) */
 const PRESETS = new Map();
@@ -49,6 +54,7 @@ export function resolveService(requirement, offeringName, offerings) {
     if (o) return o.service;
   }
   if (requirement && typeof requirement === "object") {
+    if (typeof requirement.wallet === "string" && requirement.data === undefined) return "listing-audit";
     if (requirement.deliverable !== undefined) return "deliverable-verifier";
     if (typeof requirement.text === "string" && requirement.data === undefined) return "json-repair";
     if (requirement.base !== undefined && requirement.compare !== undefined) return "data-diff";
@@ -59,23 +65,36 @@ export function resolveService(requirement, offeringName, offerings) {
   return null;
 }
 
-/** 요구사항 사전 검증 (예산 제시 전 실행 → 처리 불가 주문은 자금 이동 전 차단) */
-export function precheck(service, requirement, limits) {
+/** 요구사항 사전 검증 (예산 제시 전 실행 → 처리 불가 주문은 자금 이동 전 차단). 비동기 서비스는 Promise 반환 */
+export function precheck(service, requirement, limits, { full = false } = {}) {
+  const fail = (e) => ({ ok: false, code: e.code || "INTERNAL", message: e.message });
   try {
     const run = runnerFor(service);
     if (!run) throw new ServiceError("UNSUPPORTED", `Unsupported service: ${service}`);
+    const pv = PREVALIDATE[engineOf(service)];
+    if (pv && !full) {
+      pv(requirement);
+      return { ok: true, result: null };
+    }
     const result = run(requirement, limits);
+    if (result && typeof result.then === "function") return result.then((r) => ({ ok: true, result: r }), fail);
     return { ok: true, result };
   } catch (e) {
-    return { ok: false, code: e.code || "INTERNAL", message: e.message };
+    return fail(e);
   }
 }
 
-export function fulfil(jobId, service, requirement, limits) {
-  const pre = precheck(service, requirement, limits);
+function finish(jobId, service, pre, limits) {
   if (!pre.ok) return pre;
   const qa = qaCheck(engineOf(service) || service, pre.result, limits);
   if (!qa.passed) return { ok: false, code: "QA_FAILED", message: "Self-QA failed", qa };
   const deliverable = buildDeliverable({ jobId, service, version: SERVICE_VERSION, result: pre.result, qa });
   return { ok: true, deliverable, qa, summary: pre.result.summary };
+}
+
+/** 처리 + 검수 + 납품물 생성. 비동기 서비스는 Promise 반환 (호출부는 await) */
+export function fulfil(jobId, service, requirement, limits) {
+  const pre = precheck(service, requirement, limits, { full: true });
+  if (pre && typeof pre.then === "function") return pre.then((p) => finish(jobId, service, p, limits));
+  return finish(jobId, service, pre, limits);
 }

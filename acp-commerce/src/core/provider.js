@@ -137,7 +137,7 @@ export class ProviderRuntime {
     if (!offering) return this.decline(id, chainId, "UNSUPPORTED", `Unsupported request${offeringName ? ` for offering "${offeringName}"` : ""}`);
     if (this.todayCount() >= this.policy.dailyJobCap) return this.decline(id, chainId, "CAPACITY", "Daily capacity reached, please retry tomorrow", service);
 
-    const pre = precheck(service, req, this.policy.limits);
+    const pre = await precheck(service, req, this.policy.limits);
     if (!pre.ok) return this.decline(id, chainId, pre.code, pre.message, service);
 
     this.store.saveRequirement(id, req);
@@ -160,7 +160,7 @@ export class ProviderRuntime {
     this.store.upsertJob(id, { status: "funded", fundedAt: new Date().toISOString(), fundedAmount: ev.amount });
     const req = this.store.loadRequirement(id);
     const started = Date.now();
-    const res = req ? fulfil(id, job.service, req, this.policy.limits) : { ok: false, code: "LOST_REQUIREMENT", message: "requirement not found" };
+    const res = req ? await fulfil(id, job.service, req, this.policy.limits) : { ok: false, code: "LOST_REQUIREMENT", message: "requirement not found" };
     const aiCostUsd = this.policy.costs.aiCostPerJobUsd || 0;
     if (aiCostUsd) this.store.addLedger({ jobId: id, service: job.service, type: "cost", category: "ai", usd: aiCostUsd });
 

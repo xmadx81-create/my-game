@@ -115,6 +115,18 @@ export const CATALOG = [
     requirements: { type: "object", properties: { data: DATA, format: { type: "string", enum: ["auto", "csv", "tsv", "json", "jsonl"] }, options: { type: "object", description: "outputFormat (columnar|csv|tsv|json|jsonl|markdown), maxStringLength, decimals, dedupe, dropEmptyColumns, dropConstantColumns, keepColumns" } }, required: ["data"] },
     deliverable: "JSON: {notes, summary (estTokensIn/Out, savedPct), droppedColumns, constants, output:{format,rows,columns,data}, qa, sha256}",
   },
+  // ---- 2026-12-09 판매 0건 원인 분석 결과 신상품: 신규 에이전트 콜드스타트(검색 미노출·등록 품질) 진단 ----
+  {
+    service: "listing-audit",
+    name: "ACP Listing Audit",
+    status: "ready",
+    priceUsdc: 0.1,
+    slaMinutes: 5,
+    keywords: ["no sales", "cold start", "listing", "visibility", "agent seo", "discoverability", "offering optimization"],
+    description: "Why is your ACP agent not selling? Send your wallet: we check live marketplace search (are you even visible for your own name and offerings?), competitor prices (median), missing keywords, profile and listing quality, then return a prioritized fix list with a 0-100 score. Rule-based, no LLM, sha256. We never edit your listing.",
+    requirements: { type: "object", properties: { wallet: { type: "string", description: "Your agent's 0x wallet address" }, offerings: { type: "array", description: "Optional: offerings [{name, description, priceUsdc}] to audit instead of the live listing" } } },
+    deliverable: "JSON: {notes, summary (score, critical, visibleByName), issues[{severity, area, problem, fix}], visibility, market[{offering, priceMedianUsdc, cheapest, missingKeywords}], qa, sha256}",
+  },
   // ---- 2026-12-08 시장 분석 기반 신규 구상 (트레이딩 에이전트 782개 대비 데이터 지원 상품 공급 부족) ----
   { service: "trade-log-normalize", name: "Trade Log & PnL", status: "needs-engine", keywords: ["trade log", "trade history", "pnl", "transaction export", "portfolio report"], priceUsdc: 0.3, rationale: "트레이딩·시그널 공급 782개 vs 거래내역·회계 73개" },
   { service: "price-feed-check", name: "Price Feed Check", status: "needs-engine", keywords: ["price feed", "ohlc", "stale price", "outlier", "oracle check"], priceUsdc: 0.1, rationale: "시세 데이터 검증 공급 47개, 트레이딩 의사결정 전 필수 점검" },
