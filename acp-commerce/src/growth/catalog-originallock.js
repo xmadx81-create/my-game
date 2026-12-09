@@ -1,6 +1,6 @@
 // OriginalLock 상품군 (AI 이미지 원본 보존). status "approval-required":
 // 이미지 결과물 공개 호스팅(IMAGE_PUBLIC_BASE)과 출시 승인 전에는 자동 출시 대상이 아님 (growth cycle·launchQueue는 "ready"만 출시)
-const URL = { type: "string", description: "https URL or data:image/...;base64 URI (PNG/JPEG/WebP, <=15MB, <=25MP)" };
+const URL = { type: "string", description: "https URL or data:image/...;base64 URI (PNG/JPEG/WebP, <=15MB, <=4MP e.g. 2048x2048)" };
 const MASK = {
   type: "object",
   description: "Region: rects [[x,y,w,h]], polygons [[[x,y],...]], ellipses [[cx,cy,rx,ry]], template_url (auto-find your logo, instances 1-10), mask_url (white=selected); units px|ratio; dilate px",

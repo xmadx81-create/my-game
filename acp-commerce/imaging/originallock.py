@@ -26,7 +26,7 @@ import numpy as np
 from PIL import Image, ImageOps
 
 ENGINE_VERSION = "1.0.0"
-MAX_PIXELS = 25_000_000
+MAX_PIXELS = int(os.environ.get("OL_MAX_PIXELS", 16_000_000))  # e2-micro(1GB) 운영 시 4_200_000 권장 (4MP 처리 시 최대 약 360MB)
 Image.MAX_IMAGE_PIXELS = MAX_PIXELS
 
 
@@ -369,12 +369,16 @@ def auto_align(src, ref, exclude=None):
     return out, {"applied": True, "inliers": ninl, "inlier_ratio": round(ratio, 3), "shift_px": round(shift, 2), "scale": round(sx, 4)}
 
 
-def overlay_report(base, changed, protect=None, edit=None, boxes=()):
-    """검수 이미지: 결과물을 흐리게 깔고 변경 픽셀 빨강, 보호영역 테두리 녹색, 허용 편집영역 파랑"""
+def overlay_report(base, changed, protect=None, edit=None, boxes=(), violation=None):
+    """검수 이미지: 결과물을 흐리게 깔고 위반 변경(보호영역·허용영역 밖) 빨강, 허용된 변경 연노랑,
+    보호영역 테두리 녹색, 허용 편집영역 파랑"""
     g = to_gray(base)
     vis = np.dstack([g, g, g]).astype(np.float32) * 0.55 + 255 * 0.45 * 0.35
     vis = vis.astype(np.uint8)
-    vis[changed] = (0.35 * vis[changed] + 0.65 * np.array([230, 30, 30])).astype(np.uint8)
+    bad = changed if violation is None else violation
+    ok = changed & ~bad
+    vis[ok] = (0.6 * vis[ok] + 0.4 * np.array([250, 214, 120])).astype(np.uint8)
+    vis[bad] = (0.35 * vis[bad] + 0.65 * np.array([230, 30, 30])).astype(np.uint8)
     for m, col in ((protect, (20, 170, 60)), (edit, (40, 110, 230))):
         if m is not None and m.any():
             cs, _ = cv2.findContours(m.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
@@ -481,7 +485,14 @@ def op_check(req):
         result["logo"] = lres
 
     report = out_path(req, "check_report")
-    save_image(overlay_report(cand, changed, protect, edit, regions[:20]), report)
+    violation = np.zeros_like(changed)
+    if protect is not None:
+        violation |= changed & protect
+    if edit is not None:
+        violation |= unwanted
+    elif protect is None:
+        violation = changed  # 기준 영역이 없으면 모든 변경을 표시
+    save_image(overlay_report(cand, changed, protect, edit, regions[:20] if edit is not None or protect is None else [], violation), report)
     verdict = "PASS" if not reasons else "FAIL"
     return {
         "verdict": verdict,
@@ -507,6 +518,17 @@ def op_lock(req):
     align = {"applied": False, "reason": "disabled"}
     if req.get("align", "auto") == "auto":
         edited, align = auto_align(edited, orig, None)
+    # 잔여물 정리: AI가 로고를 번지게 다시 그리면 원래 로고 바깥에도 잉크가 남음 →
+    # 보호영역 주변 halo_px 안에서 원본과 크게 다른 픽셀(halo_threshold 초과)도 원본으로 복원
+    halo = int(req.get("halo_px", 8))
+    residue_px = 0
+    if halo > 0:
+        ring = cv2.dilate(protect.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * halo + 1, 2 * halo + 1))).astype(bool) & ~protect
+        d = np.abs(orig.astype(np.int16) - edited.astype(np.int16)).max(-1)
+        residue = ring & (d > int(req.get("halo_threshold", 40)))
+        residue = cv2.morphologyEx(residue.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8)).astype(bool) & ring
+        residue_px = int(residue.sum())
+        protect = protect | residue
     result = edited.copy()
     result[protect] = orig[protect]
     feather = int(req.get("feather", 0))
@@ -533,6 +555,7 @@ def op_lock(req):
     verification = {
         "mode": "absolute_preservation",
         "protect_pixels": int(protect.sum()),
+        "residue_pixels_restored": residue_px,
         "pixel_match_ratio": round(match, 6),
         "passed": match == 1.0,
         "protect_sha256_original": region_sha256(orig, protect),

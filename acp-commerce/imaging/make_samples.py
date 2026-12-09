@@ -29,7 +29,7 @@ def font(size):
 
 
 def make_logo(size=400):
-    im = Image.new("RGBA", (size * 2, size), (0, 0, 0, 0))
+    im = Image.new("RGBA", (int(size * 2.1), size), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     r = size * 0.42
     cx, cy = size * 0.48, size * 0.5
@@ -40,7 +40,7 @@ def make_logo(size=400):
         rr = r * (0.78 if i % 2 == 0 else 0.33)
         pts.append((cx + rr * math.cos(a), cy + rr * math.sin(a)))
     d.polygon(pts, fill=(245, 176, 38, 255))
-    d.text((size * 1.0, size * 0.2), "NOVA", font=font(int(size * 0.34)), fill=(24, 46, 92, 255))
+    d.text((size * 1.0, size * 0.2), "NOVA", font=font(int(size * 0.3)), fill=(24, 46, 92, 255))
     d.text((size * 1.02, size * 0.56), "BREW", font=font(int(size * 0.26)), fill=(196, 64, 40, 255))
     return im
 

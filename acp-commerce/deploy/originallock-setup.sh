@@ -19,6 +19,8 @@ echo "{\"op\":\"lock\",\"original\":\"$TMP/scene.png\",\"edited\":\"$TMP/scene_a
 rm -rf "$TMP"
 
 mkdir -p "$APP/data/images"
+# e2-micro(1GB) 메모리 보호: 이미지 최대 4.2MP (4MP 처리 시 엔진 최대 약 360MB)
+grep -q '^OL_MAX_PIXELS=' /etc/acp-commerce.env 2>/dev/null || echo 'OL_MAX_PIXELS=4200000' >> /etc/acp-commerce.env
 cat >/etc/systemd/system/acp-image-host.service <<EOF
 [Unit]
 Description=OriginalLock result image host
