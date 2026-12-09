@@ -20,8 +20,30 @@ if [ -n "$IMP" ] && [ -d /var/lib/acp ]; then
   fi
 fi
 
+# 관리자 작업 (메타데이터 acp-actions, ';' 구분): SSH 없이 acpctl 실행. 허용 명령만, 같은 내용은 1회만
+#   예: gcloud compute instances add-metadata acp-provider --metadata=acp-actions="update;mailto me@example.com;launch json-repair"
+ACT=$(curl -fs -H "Metadata-Flavor: Google" "http://metadata.google.internal/computeMetadata/v1/instance/attributes/acp-actions" 2>/dev/null || true)
+if [ -n "$ACT" ] && [ -f /var/lib/acp/.setup-done ]; then
+  h=$(printf '%s' "$ACT" | sha256sum | cut -c1-16)
+  if [ ! -f "/var/lib/acp/.actions-$h" ]; then
+    log "ACTIONS start $h"
+    printf '%s' "$ACT" | tr ';' '\n' | while read -r line; do
+      line=$(echo "$line" | xargs)
+      case "$line" in
+        update) /opt/acp/repo/acp-commerce/deploy/acp-update.sh > /var/log/acp-update.log 2>&1; log "UPDATE $(tail -2 /var/log/acp-update.log | tr '\n' ' ')" ;;
+        "mailto "*|mail-test|"launch "*|status|backup)
+          # shellcheck disable=SC2086
+          /usr/local/bin/acpctl $line < /dev/null 2>&1 | grep -v "UNDICI\|trace-warnings" | tail -8 | sed "s/^/ACPSETUP act[${line%% *}]: /" > /dev/ttyS0 ;;
+        "") ;;
+        *) log "ACTION rejected (not allowed): ${line%% *}" ;;
+      esac
+    done
+    touch "/var/lib/acp/.actions-$h"; log "ACTIONS done $h"
+  fi
+fi
+
 if [ -f /var/lib/acp/.setup-done ]; then
-  systemctl restart acp-provider; sleep 30
+  systemctl is-active --quiet acp-provider || systemctl restart acp-provider; sleep 30
   log "already set up -> provider $(systemctl is-active acp-provider)"
   runuser -u acp -- env ACP_DATA_DIR=/var/lib/acp NODE_NO_WARNINGS=1 /usr/local/bin/node /opt/acp/repo/acp-commerce/src/bin/admin.js metrics 2>/dev/null | /usr/local/bin/node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{const m=JSON.parse(d);console.log('OFFERINGS '+m.service.offerings.map(o=>o.service+':'+o.priceUsdc).join(' '))}catch(e){console.log('METRICS_ERR')}})" | sed 's/^/ACPSETUP /' > /dev/ttyS0
   exit 0
