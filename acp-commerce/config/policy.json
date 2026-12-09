@@ -50,7 +50,7 @@
     "_comment": "주간 성장 사이클. 신상품은 카탈로그 ready 상품만, 주 1개 한도, 'auto-launch' 승인 필요",
     "intervalDays": 7,
     "minLaunchScore": 50,
-    "launchQueue": ["listing-audit"],
+    "launchQueue": ["listing-audit", "original-check", "original-lock", "smart-logo-basic", "smart-logo-pro", "selective-edit", "brand-batch"],
     "maxLaunchesPerWeek": 1
   },
   "priceGuard": {

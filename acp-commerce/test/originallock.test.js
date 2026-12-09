@@ -20,7 +20,7 @@ test("catalog: names 3-20, SLA >= 5, description <= 500, not auto-launchable", (
     assert.ok(c.name.length >= 3 && c.name.length <= 20, c.name);
     assert.ok(c.slaMinutes >= 5, c.service);
     assert.ok(c.description.length <= 500, `${c.service} ${c.description.length}`);
-    assert.equal(c.status, "approval-required");
+    assert.equal(c.status, "ready");
     assert.ok(CATALOG.find((x) => x.service === c.service));
   }
 });

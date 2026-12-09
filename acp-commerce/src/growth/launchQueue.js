@@ -1,7 +1,15 @@
 // 출시 대기열: 저장소 설정(policy.growth.launchQueue)에 적은 카탈로그 상품을 서버가 자동 출시
 // → 서버 접속 없이 코드 배포만으로 신상품 출시 가능. 'auto-launch' 승인 필수, 이미 마켓에 같은 이름이 있으면 등록 없이 기록만(중복 방지)
 import { CATALOG, toOffering } from "./catalog.js";
-import { registerOfferings } from "../services/index.js";
+import { registerOfferings, IMAGE_SERVICES } from "../services/index.js";
+import { spawnSync } from "node:child_process";
+
+// 이미지 상품은 엔진 의존성이 서버에 있어야 주문을 처리할 수 있다 → 없으면 출시 보류 (설치 후 다음 기동 때 출시)
+let engineOk = null;
+export function imageEngineReady(check = () => spawnSync(process.env.OL_PYTHON || "python3", ["-c", "import cv2, numpy, PIL"], { timeout: 20000 }).status === 0) {
+  if (engineOk === null) engineOk = check();
+  return engineOk;
+}
 
 export async function processLaunchQueue({ cfg, store, guard, ops, log = () => {} }) {
   const queue = cfg.policy.growth?.launchQueue || [];
@@ -10,6 +18,9 @@ export async function processLaunchQueue({ cfg, store, guard, ops, log = () => {
     if (cfg.offerings.some((o) => o.service === service)) continue;
     const c = CATALOG.find((x) => x.service === service && x.status === "ready");
     if (!c) { results.push({ service, result: "not ready in catalog" }); continue; }
+    if (IMAGE_SERVICES.has(service)) {
+      if (!imageEngineReady()) { results.push({ service, result: "pending image engine (run originallock-setup)" }); continue; }
+    }
     if (!guard.isApproved("auto-launch")) { results.push({ service, result: "pending approval (auto-launch)" }); continue; }
     const offering = toOffering(c);
     let id = null;

@@ -31,6 +31,7 @@ if [ -n "$ACT" ] && [ -f /var/lib/acp/.setup-done ]; then
       line=$(echo "$line" | xargs)
       case "$line" in
         update) /opt/acp/repo/acp-commerce/deploy/acp-update.sh > /var/log/acp-update.log 2>&1; log "UPDATE $(tail -2 /var/log/acp-update.log | tr '\n' ' ')" ;;
+        originallock-setup) OL_PUBLIC=1 bash /opt/acp/repo/acp-commerce/deploy/originallock-setup.sh > /var/log/acp-ol-setup.log 2>&1; log "OL_SETUP $(tail -4 /var/log/acp-ol-setup.log | tr '\n' ' ')" ;;
         "mailto "*|mail-test|"launch "*|status|backup)
           # shellcheck disable=SC2086
           /usr/local/bin/acpctl $line < /dev/null 2>&1 | grep -v "UNDICI\|trace-warnings" | tail -8 | sed "s/^/ACPSETUP act[${line%% *}]: /" > /dev/ttyS0 ;;

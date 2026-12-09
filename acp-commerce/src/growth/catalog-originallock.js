@@ -1,5 +1,5 @@
-// OriginalLock 상품군 (AI 이미지 원본 보존). status "approval-required":
-// 이미지 결과물 공개 호스팅(IMAGE_PUBLIC_BASE)과 출시 승인 전에는 자동 출시 대상이 아님 (growth cycle·launchQueue는 "ready"만 출시)
+// OriginalLock 상품군 (AI 이미지 원본 보존). 2026-12-09 관리자 출시 승인 → status "ready" (권고 시작가)
+// launchQueue는 서버에 이미지 엔진(python3+opencv)이 설치된 뒤에만 출시한다 (launchQueue.js의 엔진 점검)
 const URL = { type: "string", description: "https URL or data:image/...;base64 URI (PNG/JPEG/WebP, <=15MB, <=4MP e.g. 2048x2048)" };
 const MASK = {
   type: "object",
@@ -12,7 +12,7 @@ export const OL_CATALOG = [
   {
     service: "original-check",
     name: "Original Check",
-    status: "approval-required",
+    status: "ready",
     priceUsdc: 0.05,
     slaMinutes: 5,
     keywords: ["image quality verification", "image diff", "logo distortion check", "ai image qa", "protected region check", "brand asset protection"],
@@ -23,7 +23,7 @@ export const OL_CATALOG = [
   {
     service: "original-lock",
     name: "Original Lock",
-    status: "approval-required",
+    status: "ready",
     priceUsdc: 0.1,
     slaMinutes: 5,
     keywords: ["exact pixel preservation", "image region lock", "logo preservation", "masked image editing", "restore original", "inpainting fix"],
@@ -34,7 +34,7 @@ export const OL_CATALOG = [
   {
     service: "smart-logo-basic",
     name: "Smart Logo Basic",
-    status: "approval-required",
+    status: "ready",
     priceUsdc: 0.1,
     slaMinutes: 5,
     keywords: ["logo compositing", "add logo to image", "logo placement", "brand asset protection", "watermark logo"],
@@ -45,7 +45,7 @@ export const OL_CATALOG = [
   {
     service: "smart-logo-pro",
     name: "Smart Logo Pro",
-    status: "approval-required",
+    status: "ready",
     priceUsdc: 0.3,
     slaMinutes: 5,
     keywords: ["logo compositing", "logo mockup", "logo on shirt", "perspective logo", "product branding", "uniform logo"],
@@ -56,7 +56,7 @@ export const OL_CATALOG = [
   {
     service: "selective-edit",
     name: "Selective Edit",
-    status: "approval-required",
+    status: "ready",
     priceUsdc: 0.15,
     slaMinutes: 5,
     keywords: ["precise image editing", "recolor region", "change uniform color", "masked image editing", "color change only"],
@@ -67,7 +67,7 @@ export const OL_CATALOG = [
   {
     service: "brand-batch",
     name: "Brand Batch",
-    status: "approval-required",
+    status: "ready",
     priceUsdc: 0.8,
     slaMinutes: 10,
     keywords: ["batch logo", "bulk branding", "logo on many images", "brand consistency", "catalog branding"],

@@ -9,6 +9,8 @@ import { collect, decide } from "./feedback.js";
 import { guardPrice, bounds } from "./priceGuard.js";
 import { findComparable, MATCHERS, medianPrice } from "../core/pricing.js";
 import { CATALOG, toOffering } from "./catalog.js";
+import { imageEngineReady } from "./launchQueue.js";
+import { IMAGE_SERVICES } from "../services/index.js";
 import { treasuryReport } from "./treasury.js";
 import { registerOfferings } from "../services/index.js";
 
@@ -92,7 +94,7 @@ export async function runGrowthCycle({ store, cfg, ops, guard, now = new Date(),
   const candidates = scoreCandidates(CATALOG, { market, needs, launchedServices, directCompetitors });
   const weekAgo = new Date(now - 7 * 86400e3).toISOString();
   const launchedThisWeek = (state.launched || []).filter((l) => l.at >= weekAgo).length;
-  const pick = candidates.find((c) => c.status === "ready" && c.score >= (gp.minLaunchScore ?? 50));
+  const pick = candidates.find((c) => c.status === "ready" && c.score >= (gp.minLaunchScore ?? 50) && (!IMAGE_SERVICES.has(c.service) || imageEngineReady()));
   let launch = null;
   if (pick && launchedThisWeek < (gp.maxLaunchesPerWeek ?? 1)) {
     const offering = toOffering(CATALOG.find((c) => c.service === pick.service));

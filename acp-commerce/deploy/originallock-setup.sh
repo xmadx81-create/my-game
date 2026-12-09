@@ -1,53 +1,68 @@
 #!/usr/bin/env bash
-# OriginalLock 서버 설치 (관리자 승인 후 1회 실행) — 비용 발생 없음(무료 등급 내), 단 공개 포트 개방은 외부 노출이므로 승인 필요
-# 1) 이미지 엔진 의존성: Debian 패키지(무료)
-# 2) 결과 이미지 전달 서버(systemd) 등록
-# 3) 방화벽 개방은 이 스크립트가 하지 않음 → 아래 안내 명령을 관리자가 직접 실행
+# OriginalLock 서버 설치 (2026-12-09 관리자 승인) — 멱등, 여러 번 실행해도 안전
+# 1) 이미지 엔진 의존성: Ubuntu 패키지(무료) + 엔진 자체 점검
+# 2) 결과 이미지 저장소(/var/lib/acp/images, provider 쓰기 가능 경로)와 전달 서버(systemd, 읽기 전용 HTTP)
+# 3) 공개 주소: OL_PUBLIC=1 이면 GCE 외부 IP를 IMAGE_PUBLIC_BASE로 기록 (방화벽 규칙은 gcloud로 별도 생성)
+# 4) provider 재시작 → 출시 대기열이 엔진 확인 후 상품 등록
 set -euo pipefail
-APP=${APP:-/opt/acp-commerce}
+APP=${APP:-/opt/acp/repo/acp-commerce}
+ENV_FILE=/etc/acp-commerce.env
 PORT=${IMAGE_HOST_PORT:-8090}
+STORE=/var/lib/acp/images
+log() { echo "[originallock-setup] $*"; }
+setenv() { if grep -q "^$1=" "$ENV_FILE"; then sed -i "s|^$1=.*|$1=$2|" "$ENV_FILE"; else echo "$1=$2" >> "$ENV_FILE"; fi; }
 
-apt-get update -y
-apt-get install -y --no-install-recommends python3 python3-numpy python3-pil python3-opencv
-python3 -c "import cv2, numpy, PIL; print('engine deps ok', cv2.__version__)"
+if ! python3 -c "import cv2, numpy, PIL" 2>/dev/null; then
+  export DEBIAN_FRONTEND=noninteractive
+  apt-get update -y >/dev/null
+  apt-get install -y --no-install-recommends python3 python3-numpy python3-pil python3-opencv >/dev/null
+fi
+python3 -c "import cv2, numpy, PIL; print('[originallock-setup] engine deps ok cv2', cv2.__version__)"
 
-# 엔진 자체 점검: 가상 브랜드 샘플로 잠금·검수 1회
+# 엔진 자체 점검: 가상 브랜드 샘플로 잠금 1회 (100% 일치해야 통과)
 TMP=$(mktemp -d)
 python3 "$APP/imaging/make_samples.py" "$TMP" >/dev/null
-echo "{\"op\":\"lock\",\"original\":\"$TMP/scene.png\",\"edited\":\"$TMP/scene_ai.png\",\"protect\":{\"template\":\"$TMP/logo.png\",\"instances\":2,\"dilate\":3},\"feather\":4,\"out_dir\":\"$TMP/out\"}" \
-  | python3 "$APP/imaging/originallock.py" | grep -q '"pixel_match_ratio": 1.0' && echo "engine self-test ok"
+if echo "{\"op\":\"lock\",\"original\":\"$TMP/scene.png\",\"edited\":\"$TMP/scene_ai.png\",\"protect\":{\"template\":\"$TMP/logo.png\",\"instances\":2,\"dilate\":3},\"feather\":4,\"out_dir\":\"$TMP/out\"}" \
+  | python3 "$APP/imaging/originallock.py" | grep -q '"pixel_match_ratio": 1.0'; then log "engine self-test ok"; else log "engine self-test FAILED"; rm -rf "$TMP"; exit 1; fi
 rm -rf "$TMP"
 
-mkdir -p "$APP/data/images"
+install -d -o acp -g acp -m 0755 "$STORE"
 # e2-micro(1GB) 메모리 보호: 이미지 최대 4.2MP (4MP 처리 시 엔진 최대 약 360MB)
-grep -q '^OL_MAX_PIXELS=' /etc/acp-commerce.env 2>/dev/null || echo 'OL_MAX_PIXELS=4200000' >> /etc/acp-commerce.env
+setenv OL_MAX_PIXELS 4200000
+setenv IMAGE_STORE_DIR "$STORE"
+setenv IMAGE_RETENTION_HOURS 24
+
+if [ "${OL_PUBLIC:-0}" = "1" ]; then
+  IP=$(curl -fs -H "Metadata-Flavor: Google" "http://metadata.google.internal/computeMetadata/v1/instance/network-interfaces/0/access-configs/0/external-ip" || true)
+  if [ -n "$IP" ]; then setenv IMAGE_PUBLIC_BASE "http://$IP:$PORT"; log "public base http://$IP:$PORT"; else log "external IP not found - inline delivery only"; fi
+fi
+
 cat >/etc/systemd/system/acp-image-host.service <<EOF
 [Unit]
-Description=OriginalLock result image host
+Description=OriginalLock result image host (read-only, token URLs, 24h retention)
 After=network-online.target
 
 [Service]
 WorkingDirectory=$APP
-EnvironmentFile=-/etc/acp-commerce.env
-Environment=IMAGE_STORE_DIR=$APP/data/images
-ExecStart=/usr/bin/node src/bin/image-host.js $PORT
+EnvironmentFile=-$ENV_FILE
+ExecStart=/usr/local/bin/node src/bin/image-host.js $PORT
 Restart=always
-User=nobody
-Group=nogroup
+RestartSec=10
+User=acp
+Group=acp
 NoNewPrivileges=true
 ProtectSystem=strict
-ReadWritePaths=$APP/data/images
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=$STORE
 MemoryMax=96M
 
 [Install]
 WantedBy=multi-user.target
 EOF
-chown -R nobody:nogroup "$APP/data/images"
 systemctl daemon-reload
-systemctl enable --now acp-image-host
-echo "image host on :$PORT"
-echo
-echo "[관리자 승인 후 실행] 방화벽 개방 및 공개 주소 설정:"
-echo "  gcloud compute firewall-rules create acp-image-host --allow tcp:$PORT --target-tags acp-provider"
-echo "  echo 'IMAGE_PUBLIC_BASE=http://<고정IP 또는 도메인>:$PORT' >> /etc/acp-commerce.env && systemctl restart acp-provider"
-echo "  (권장: 고정 IP 또는 도메인 + HTTPS. 고정 IP는 사용 중이면 무료/미사용 시 과금 — 최신 요금 확인 필요)"
+systemctl enable -q acp-image-host
+systemctl restart acp-image-host
+sleep 2
+curl -fs "http://127.0.0.1:$PORT/healthz" >/dev/null && log "image host ok on :$PORT" || log "image host health check FAILED"
+systemctl restart acp-provider && log "provider restarted (launch queue will register image offerings)"
