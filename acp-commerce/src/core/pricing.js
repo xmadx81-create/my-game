@@ -3,6 +3,7 @@
 
 /** 서비스별 유사 상품 판별 규칙 (상품명+설명 기준) */
 export const MATCHERS = {
+  "trade-log-normalize": /(trade\s*(log|history|journal)|realized\s*pnl|\bpnl\b|cost\s*basis|transaction\s*(export|history))/i,
   "data-clean": /(data\s*clean|clean(ing|up)?\s+(csv|json|data|table|dataset|lines|rows)|json\s*(cleanup|normaliz)|dedup(e|lication)?\s+(rows|records|data|csv)|normaliz(e|ation)\s+(csv|json|data|table|rows|records))/i,
   "data-transform": /(data\s*transform|format\s*conver|csv\s*(to|->)\s*json|json\s*(to|->)\s*csv|etl|reshap)/i,
   "data-validate": /(data\s*validat|data\s*quality|schema\s*validat|data\s*audit|validat(e|ion)\s+(csv|data|dataset))/i,

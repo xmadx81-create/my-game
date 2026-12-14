@@ -49,6 +49,21 @@ export function qaCheck(service, result, { maxDeliverableBytes }) {
     push("output_is_valid_json", ok);
     push("schema_flag_consistent", result.summary.schemaValid === null || result.summary.schemaValid === (result.schemaErrors.length === 0));
   }
+  if (service === "trade-log-normalize") {
+    const sm = result.summary;
+    try {
+      const reparsed = loadTable(result.output.data, result.output.format, { maxInputBytes: Infinity, maxRows: Infinity });
+      push("row_count_match", reparsed.records.length === sm.tradesOut && sm.tradesOut === result.output.rows);
+    } catch (e) { push("output_reparse", false, e.message); }
+    push("rows_accounted", sm.tradesOut + sm.duplicatesRemoved + sm.invalidRows === sm.rowsIn);
+    const posSum = result.positions.reduce((a, p) => a + p.realizedPnl, 0);
+    push("pnl_totals_consistent", Math.abs(posSum - sm.realizedPnl) <= 1e-6 * Math.max(1, Math.abs(sm.realizedPnl)));
+    if (!result.realizedLotsTruncated) {
+      const lotSum = result.realizedLots.reduce((a, l) => a + l.pnl, 0);
+      push("lots_match_pnl", Math.abs(lotSum - sm.realizedPnl) <= 1e-6 * Math.max(1, Math.abs(sm.realizedPnl)) + 1e-8 * result.realizedLots.length);
+    }
+    push("no_negative_open_qty", result.positions.every((p) => p.openQty >= -1e-9));
+  }
   if (service === "deliverable-verifier") {
     const req = result.checks.filter((c) => c.severity === "required");
     push("verdict_consistent", result.verdict === (req.every((c) => c.passed) ? "pass" : "fail"));

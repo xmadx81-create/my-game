@@ -130,7 +130,19 @@ export const CATALOG = [
     deliverable: "JSON: {notes, summary (score, critical, visibleByName), issues[{severity, area, problem, fix}], visibility, market[{offering, priceMedianUsdc, cheapest, missingKeywords}], qa, sha256}",
   },
   // ---- 2026-12-08 시장 분석 기반 신규 구상 (트레이딩 에이전트 782개 대비 데이터 지원 상품 공급 부족) ----
-  { service: "trade-log-normalize", name: "Trade Log & PnL", status: "needs-engine", keywords: ["trade log", "trade history", "pnl", "transaction export", "portfolio report"], priceUsdc: 0.3, rationale: "트레이딩·시그널 공급 782개 vs 거래내역·회계 73개" },
+  // ---- 2026-12-14 주간 개선: 거래내역 정리·FIFO 실현손익 (ACP 활성 수요가 몰린 트레이딩 분야, 매매·시세조회 없음) ----
+  {
+    service: "trade-log-normalize",
+    name: "Trade Log & PnL",
+    status: "ready",
+    priceUsdc: 0.2,
+    slaMinutes: 5,
+    keywords: ["trade log", "trade history", "pnl", "realized pnl", "fifo", "transaction export", "portfolio report", "cost basis"],
+    rationale: "트레이딩·시그널 공급 대비 거래내역·회계 공급 부족. 2026-12-14 검색 'trade log pnl' 상위 5곳 중 3곳 온라인",
+    description: "Messy exchange/wallet trade export (CSV/JSON, any column names) -> clean, time-sorted trade log + realized PnL per symbol (FIFO or average cost, fees included), open position at cost, duplicates removed, oversells and bad rows flagged. Deterministic, no LLM, no market data, no trading. sha256 + self-QA. Up to 20,000 rows.",
+    requirements: { type: "object", properties: { data: { description: "Trades as CSV/TSV/JSON string or array of objects (time, symbol, side, qty, price, fee...)" }, method: { type: "string", enum: ["fifo", "average"] }, outputFormat: { type: "string", enum: ["csv", "json"] }, options: { type: "object", description: "{columns:{time,symbol,side,qty,price,fee,feeCurrency,id}} to override auto-detected columns" } }, required: ["data"] },
+    deliverable: "JSON: {notes, summary{realizedPnl, fees, tradesOut, duplicatesRemoved}, positions[], realizedLots[], warnings[], invalidRows[], output{format,data}, qa, sha256}",
+  },
   { service: "price-feed-check", name: "Price Feed Check", status: "needs-engine", keywords: ["price feed", "ohlc", "stale price", "outlier", "oracle check"], priceUsdc: 0.1, rationale: "시세 데이터 검증 공급 47개, 트레이딩 의사결정 전 필수 점검" },
   { service: "xlsx-convert", name: "Excel Converter", status: "needs-engine", keywords: ["xlsx", "excel", "spreadsheet"], priceUsdc: 0.25 },
   // ---- 2026-12-09 OriginalLock (AI 이미지 원본 보존) — 호스팅·출시 승인 전 자동 출시 금지 ----
