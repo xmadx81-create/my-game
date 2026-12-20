@@ -143,6 +143,19 @@ export const CATALOG = [
     requirements: { type: "object", properties: { data: { description: "Trades as CSV/TSV/JSON string or array of objects (time, symbol, side, qty, price, fee...)" }, method: { type: "string", enum: ["fifo", "average"] }, outputFormat: { type: "string", enum: ["csv", "json"] }, options: { type: "object", description: "{columns:{time,symbol,side,qty,price,fee,feeCurrency,id}} to override auto-detected columns" } }, required: ["data"] },
     deliverable: "JSON: {notes, summary{realizedPnl, fees, tradesOut, duplicatesRemoved}, positions[], realizedLots[], warnings[], invalidRows[], output{format,data}, qa, sha256}",
   },
+  // ---- 2026-12-20 관리자 지시: "운전 중 보고서 듣기" 편의 상품 5종 기획 → 1위 출시 (원가 0: 규칙 기반 + 기기 내장 음성) ----
+  {
+    service: "listen-ready",
+    name: "Listen-Ready Script",
+    status: "ready",
+    priceUsdc: 0.1,
+    slaMinutes: 5,
+    keywords: ["text to speech", "tts", "ssml", "read aloud", "audiobook", "narration", "voice", "speech", "podcast script", "korean tts"],
+    rationale: "2026-12-20 검색: TTS 판매 5곳(대부분 오프라인, 한국어 없음), 'ssml' 0건 → 듣기용 원고 변환 공급 공백. TTS 과금(글자 수)을 줄여 주는 보완재",
+    description: "Turn a report, markdown, Notion/HTML page or chat answer into a script that sounds right when spoken (Korean & English): tables become sentences; code, URLs, emoji and markdown removed; dates, ranges, arrows and % read naturally; chunked at sentence boundaries for TTS limits. Optional SSML and a free offline HTML player (device voice, no TTS fee). Fewer characters billed by your TTS. No LLM. sha256 + self-QA.",
+    requirements: { type: "object", properties: { document: { type: "string", description: "Markdown, plain text or HTML (max 100,000 chars)" }, language: { type: "string", enum: ["auto", "ko", "en"] }, maxChunkChars: { type: "integer", minimum: 200, maximum: 5000, description: "TTS request limit per chunk (default 1500)" }, ssml: { type: "boolean" }, player: { type: "boolean", description: "Include a self-contained HTML read-aloud player" }, title: { type: "string" }, options: { type: "object", description: "{code:'skip'|'read', urls:'domain'|'skip', maxTableRows, pronunciations:{from:to}}" } }, required: ["document"] },
+    deliverable: "JSON: {notes, summary{charsIn, charsSpoken, reductionPct, estMinutes, chunks}, sections[], script, chunks[{text, chars, estSeconds, ssml?}], player?{format:'html', data}, qa, sha256}",
+  },
   { service: "price-feed-check", name: "Price Feed Check", status: "needs-engine", keywords: ["price feed", "ohlc", "stale price", "outlier", "oracle check"], priceUsdc: 0.1, rationale: "시세 데이터 검증 공급 47개, 트레이딩 의사결정 전 필수 점검" },
   { service: "xlsx-convert", name: "Excel Converter", status: "needs-engine", keywords: ["xlsx", "excel", "spreadsheet"], priceUsdc: 0.25 },
   // ---- 2026-12-09 OriginalLock (AI 이미지 원본 보존) — 호스팅·출시 승인 전 자동 출시 금지 ----

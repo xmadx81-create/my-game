@@ -64,6 +64,16 @@ export function qaCheck(service, result, { maxDeliverableBytes }) {
     }
     push("no_negative_open_qty", result.positions.every((p) => p.openQty >= -1e-9));
   }
+  if (service === "listen-ready") {
+    const sm = result.summary;
+    const norm = (x) => x.replace(/\s+/g, " ").trim();
+    push("chunks_cover_script", norm(result.chunks.map((c) => c.text).join(" ")) === norm(result.script));
+    push("chunk_size_limit", result.chunks.every((c) => c.chars === c.text.length && c.chars <= sm.maxChunkChars));
+    push("no_markup_residue", !/(\*\*|```|\]\(|<\/?[a-zA-Z][^>]*>|^#{1,6}\s|https?:\/\/)/m.test(result.script));
+    push("stats_consistent", sm.chunks === result.chunks.length && sm.charsSpoken === result.script.length && sm.sections === result.sections.length);
+    if (result.chunks.some((c) => c.ssml !== undefined)) push("ssml_well_formed", result.chunks.every((c) => /^<speak>[\s\S]*<\/speak>$/.test(c.ssml) && !/&(?!(amp|lt|gt|quot|apos);)/.test(c.ssml)));
+    if (result.player) push("player_embeds_script", typeof result.player.data === "string" && result.player.data.startsWith("<!doctype html>") && result.player.data.split("</script>").length === 3);
+  }
   if (service === "deliverable-verifier") {
     const req = result.checks.filter((c) => c.severity === "required");
     push("verdict_consistent", result.verdict === (req.every((c) => c.passed) ? "pass" : "fail"));

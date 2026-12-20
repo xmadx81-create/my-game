@@ -10,6 +10,7 @@ import { runVerify } from "./verify.js";
 import { runPack } from "./pack.js";
 import { runListingAudit, prevalidateListing } from "./listing.js";
 import { runTradeLog } from "./tradelog.js";
+import { runListen } from "./listen.js";
 import { OL_SERVICES, runImageService, prevalidateImage } from "./originallock.js";
 import { qaCheck, buildDeliverable } from "./qa.js";
 import { ServiceError } from "./common.js";
@@ -29,6 +30,7 @@ export const SERVICES = {
   "context-pack": runPack,
   "listing-audit": runListingAudit,
   "trade-log-normalize": runTradeLog,
+  "listen-ready": runListen,
 };
 // OriginalLock 이미지 서비스 (비동기: Python 픽셀 엔진)
 for (const name of Object.keys(OL_SERVICES)) SERVICES[name] = (req, limits) => runImageService(name, req, limits);
@@ -72,6 +74,7 @@ export function resolveService(requirement, offeringName, offerings) {
     if (requirement.image_url !== undefined && requirement.target_color !== undefined) return "selective-edit";
     if (requirement.deliverable !== undefined) return "deliverable-verifier";
     if (requirement.data !== undefined && (requirement.method === "fifo" || requirement.method === "average" || requirement.trades === true)) return "trade-log-normalize";
+    if (typeof requirement.document === "string" || (typeof requirement.text === "string" && (requirement.tts === true || requirement.maxChunkChars !== undefined || requirement.player !== undefined || requirement.ssml !== undefined))) return "listen-ready";
     if (typeof requirement.text === "string" && requirement.data === undefined) return "json-repair";
     if (requirement.base !== undefined && requirement.compare !== undefined) return "data-diff";
     if (requirement.schema !== undefined || requirement.maxErrors !== undefined) return "data-validate";

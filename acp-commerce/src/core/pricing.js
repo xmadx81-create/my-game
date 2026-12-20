@@ -3,6 +3,7 @@
 
 /** 서비스별 유사 상품 판별 규칙 (상품명+설명 기준) */
 export const MATCHERS = {
+  "listen-ready": /(ssml|speech[\s-]*ready|listen[\s-]*ready|tts\s*(prep|script|preprocess|normaliz|chunk)|text\s*normaliz\w*\s*for\s*(tts|speech)|read[\s-]*aloud\s*(script|version))/i,
   "trade-log-normalize": /(trade\s*(log|history|journal)|realized\s*pnl|\bpnl\b|cost\s*basis|transaction\s*(export|history))/i,
   "data-clean": /(data\s*clean|clean(ing|up)?\s+(csv|json|data|table|dataset|lines|rows)|json\s*(cleanup|normaliz)|dedup(e|lication)?\s+(rows|records|data|csv)|normaliz(e|ation)\s+(csv|json|data|table|rows|records))/i,
   "data-transform": /(data\s*transform|format\s*conver|csv\s*(to|->)\s*json|json\s*(to|->)\s*csv|etl|reshap)/i,
@@ -17,7 +18,7 @@ export const MATCHERS = {
 };
 
 // 데이터 문맥 단어가 필요 없는 상품 (에이전트 대상 서비스)
-const NO_CONTEXT = new Set(["listing-audit"]);
+const NO_CONTEXT = new Set(["listing-audit", "listen-ready"]);
 
 /** acp browse 결과(agents[])에서 서비스와 유사한 고정가 상품만 추출 */
 export function findComparable(agents, service, { excludeWallets = [] } = {}) {
