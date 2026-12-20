@@ -53,5 +53,5 @@ export function globalDescription(o) {
 
 /** 에이전트 소개 (다국어 한 줄 소개 포함) */
 export const AGENT_DESCRIPTION =
-  "Deterministic data services for AI agents worldwide: cleaning, format conversion, validation, dataset diff, email list cleanup and PII masking (GDPR/LGPD/PIPL-friendly). No LLM guessing, self-QA + sha256 on every deliverable, any language/script. " +
-  "数据清洗·转换·校验·脱敏 | データ整形・検証・個人情報マスキング | 데이터 정제·변환·검증·개인정보 마스킹 | limpieza, validación y anonimización de datos | limpeza e anonimização de dados | очистка и маскирование данных";
+  "Text-to-speech scripts and SSML in 25 languages, JSON repair, data cleaning, validation and PII masking, " +
+  "logo-safe image edits, ACP listing audits and deliverable checks for AI agents. Deterministic, no LLM, sha256.";

@@ -2,6 +2,7 @@
 //  1) 시장조사 스냅샷  2) 고객 니즈 분석  3) 상품별 피드백 판단(보완/업그레이드/성장/유지)
 //  4) 가격 조정(가드 통과 + 'price-change' 승인 시 적용)  5) 신상품 자동 출시(카탈로그 ready + 'auto-launch' 승인, 주 1개 한도)
 //  6) 개선 백로그 갱신(코드 변경은 주간 개선 작업에서 처리)  7) 자산관리 보고·제안  8) 보고서 저장
+import { approvalWarnings, RENEW_HINT } from "./agentProfile.js";
 import { writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { RESEARCH_QUERIES, buildSnapshot, analyzeMarket, customerNeeds, scoreCandidates } from "./research.js";
@@ -122,7 +123,8 @@ export async function runGrowthCycle({ store, cfg, ops, guard, now = new Date(),
   const treasury = treasuryReport({ state, policy, now });
 
   // 8) 보고
-  const report = { at: now.toISOString(), dryRun, market: { ...market, errors, queries: Object.keys(results).length }, needs, products, candidates: candidates.slice(0, 6), launch, backlog: state.backlog.filter((b) => !b.doneAt), treasury, actions };
+  const approvalAlerts = approvalWarnings(state.approvals, now);
+  const report = { at: now.toISOString(), dryRun, approvalAlerts, market: { ...market, errors, queries: Object.keys(results).length }, needs, products, candidates: candidates.slice(0, 6), launch, backlog: state.backlog.filter((b) => !b.doneAt), treasury, actions };
   if (!dryRun) {
     state.growth.push({ at: report.at, products: products.map((p) => ({ service: p.service, decision: p.decision, priceUsdc: p.priceUsdc, metrics: p.metrics })), actions, launch });
     if (state.growth.length > 52) state.growth = state.growth.slice(-52);
@@ -140,6 +142,7 @@ export async function runGrowthCycle({ store, cfg, ops, guard, now = new Date(),
 export function toMarkdown(r) {
   const L = [];
   L.push(`# 주간 성장 보고 (${r.at.slice(0, 10)})${r.dryRun ? " [모의 실행]" : ""}`, "");
+  if (r.approvalAlerts?.length) L.push("## ⚠ 운영 승인 만료", "", ...r.approvalAlerts.map((w) => `- ${w.action}: ${w.status === "missing" ? "승인 없음" : w.status === "expired" ? `만료됨 (${w.expiresAt.slice(0, 10)})` : `${w.daysLeft}일 후 만료 (${w.expiresAt.slice(0, 10)})`} → \`${RENEW_HINT[w.action]}\`${w.action === "mainnet" ? " (만료 후 provider 재기동 시 판매 중단)" : ""}`), "");
   L.push("## 1. 실행 결과", "", r.actions.length ? r.actions.map((a) => `- ${a}`).join("\n") : "- 자동 조치 없음", "");
   L.push("## 2. 상품별 판단 (보완·업그레이드·성장·유지)", "", "| 상품 | 판단 | 가격 방향 | 가격 결과 | 허용 범위 | 근거 |", "|---|---|---|---|---|---|");
   for (const p of r.products) L.push(`| ${p.name} | ${p.decision} | ${p.priceAction} | ${p.priceResult} | ${p.bounds.floor}~${p.bounds.ceiling} | ${p.reasons.join("; ")} |`);

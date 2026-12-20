@@ -51,7 +51,9 @@
     "intervalDays": 7,
     "minLaunchScore": 50,
     "launchQueue": ["listing-audit", "original-check", "original-lock", "smart-logo-basic", "smart-logo-pro", "selective-edit", "brand-batch", "listen-ready"],
-    "maxLaunchesPerWeek": 1
+    "maxLaunchesPerWeek": 1,
+    "syncAgentDescription": true,
+    "_syncComment": "에이전트 설명(AGENT_DESCRIPTION) 변경 시 서버가 자동 반영. 2026-12-20 관리자 지시"
   },
   "priceGuard": {
     "_comment": "무한 인하 방지: 하한(정책·원가·기준가 대비 -30%), 1회 ±10%, 쿨다운 7일, 근거 없는 연속 인하 금지",
