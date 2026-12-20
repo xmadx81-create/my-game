@@ -125,7 +125,7 @@ export function speakInline(s, lang, opts = {}, stats = { urls: 0, images: 0, em
   t = t.replace(/\p{Extended_Pictographic}\uFE0F?/gu, () => { stats.emoji++; return " "; });
   // 화살표: 연쇄(A→B→C)는 "다음", 단일(값 변화)은 "A에서 B로"
   const ARROW = "(?:→|->|=>|⇒|⟶)";
-  t = t.replace(new RegExp(`[^\\s→]+(?:\\s*${ARROW}\\s*[^\\s→,.;)]+){2,}`, "g"), (m) => m.split(new RegExp(`\\s*${ARROW}\\s*`)).join(lang === "ko" ? L.then : L.then));
+  if ((t.match(new RegExp(ARROW, "g")) || []).length >= 2) t = t.replace(new RegExp(`\\s*${ARROW}\\s*`, "g"), L.then);
   t = t.replace(new RegExp(`(\\S+)\\s*${ARROW}\\s*([^\\s,;:)]+)`, "g"), (m, a, b) => {
     if (lang === "ko" && /^([\d.,]+%?|[A-Za-z0-9_.\-]+)$/.test(b)) return `${a}에서 ${b}${roJosa(b)}`;
     if (lang === "en") return `${a} to ${b}`;
@@ -153,14 +153,23 @@ function tableToSentences(rows, hasHeader, lang, opts, stats) {
   const out = [];
   if (body.length > 3) out.push(L.tableIntro(body.length));
   if (body.length > max) { out.push(L.tableCut(max, body.length)); stats.tableRowsSkipped += body.length - max; }
+  const isShort = (c) => c.length <= 14 && !/[,.]/.test(c.replace(/\d[.,]\d/g, ""));
+  const compact = body.slice(0, max).every((r) => r.slice(1).every((c) => !c || /^[-–—]+$/.test(c) || isShort(c.replace(/[.]$/, ""))));
   for (const r of body.slice(0, max)) {
     stats.tableRowsRead++;
-    const cells = r.map((c) => c.replace(/[.]$/, ""));
+    const cells = r.map((c) => (/^[-–—]+$/.test(c) ? "" : c.replace(/[.]$/, "")));
     if (cells.length <= 2 || !header) { const s = cells.filter(Boolean).join(": "); if (s) out.push(endSentence(s)); continue; }
-    const pairs = [];
-    for (let i = 1; i < cells.length; i++) if (cells[i]) pairs.push(header[i] ? `${header[i].replace(/[.]$/, "")} ${cells[i]}` : cells[i]);
-    const s = [cells[0], pairs.join(", ")].filter(Boolean).join(": ");
-    if (s) out.push(endSentence(s));
+    const h = (i) => (header[i] || "").replace(/[.]$/, "");
+    const rest = cells.map((c, i) => [i, c]).slice(1).filter(([, c]) => c);
+    if (compact) {
+      // 짧은 값(숫자 등): "행: 열 값, 열 값."
+      const s = [cells[0], rest.map(([i, c]) => (h(i) ? `${h(i)} ${c}` : c)).join(", ")].filter(Boolean).join(": ");
+      if (s) out.push(endSentence(s));
+    } else {
+      // 긴 값: 행 이름 다음에 "열: 값." 문장으로 끊어 읽기 (열 이름과 값이 붙어 들리지 않도록)
+      if (cells[0]) out.push(endSentence(cells[0]));
+      for (const [i, c] of rest) out.push(endSentence(h(i) ? `${h(i)}: ${c}` : c));
+    }
   }
   return out;
 }

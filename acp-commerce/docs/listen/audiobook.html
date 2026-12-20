@@ -1,0 +1,160 @@
+<title>Listen-Ready 오디오북</title>
+<meta name="claude:search" content="An audiobook player page that reads a Korean product promotion report and a payment and payout guide aloud with the device's built-in voice, at no text-to-speech cost. People press play, jump between chapters, change speed and pick a voice while the current sentence is highlighted in the transcript. A deep green car-audio style player sits above a chapter list and transcript. Also called a read-aloud page, TTS player or report audiobook.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--g:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--bg:light-dark(#ffffff,#0d1a17);--ink:light-dark(#10201c,#e8f0ec);--mut:light-dark(#55635f,#9fb0aa);--line:light-dark(#dfe7e3,#24342f);--soft:light-dark(#f2f7f4,#14241f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--g);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.5rem)}
+h1{font:700 clamp(32px,5vw,50px)/1.05 "Inter Tight",Inter,sans-serif;margin:0 0 10px}
+h2{font:700 22px/1.2 "Inter Tight",Inter,sans-serif;margin:0 0 14px}
+.sub{color:var(--lime);margin:0;font-size:16px}
+.safe{display:inline-block;margin-top:14px;padding:6px 12px;border-radius:8px;background:rgba(255,111,89,.18);color:#ffd7cf;font-size:14px}
+.deck{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);margin-top:28px;align-items:end}
+.now{min-height:9.5em}
+.ch{font-weight:600;color:var(--lime);font-size:15px}
+.sent{font:700 clamp(21px,2.8vw,30px)/1.35 "Inter Tight",Inter,sans-serif;margin:8px 0 0;color:#fff}
+.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.18);margin-top:22px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--lime);transition:width .3s}
+.meta{display:flex;justify-content:space-between;font-size:14px;color:#cfe3da;margin-top:8px}
+.ctl{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:10px}
+button,select{font:600 17px Inter,sans-serif;border:0;border-radius:14px;min-height:64px;cursor:pointer;color:#fff;background:rgba(255,255,255,.12)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+#play{background:var(--lime);color:var(--g);font-size:20px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.opts button{min-height:44px;padding:0 14px;font-size:15px;border-radius:10px}
+.opts button[aria-pressed=true]{background:#fff;color:var(--g)}
+select{min-height:44px;font-size:16px;padding:0 10px;border-radius:10px;max-width:100%;flex:1 1 180px}
+select option{color:#111}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(20px,4vw,48px)}
+ol{list-style:none;margin:0;padding:0}
+li button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;padding:12px 8px;border-bottom:1px solid var(--line);cursor:pointer;min-height:44px}
+li button:focus-visible{outline:3px solid var(--g);outline-offset:-3px}
+li .n{color:var(--mut);font-size:14px}
+li .d{font-size:13px;color:var(--mut);white-space:nowrap}
+li .len{grid-column:2/4;height:4px;border-radius:2px;background:var(--soft)}
+li .len i{display:block;height:100%;background:light-dark(#9fc9b8,#3d6f5f);border-radius:2px}
+li.on button{background:var(--soft)}li.on .t{font-weight:600;color:light-dark(var(--g),var(--lime))}
+.tx p{margin:0 0 6px;border-radius:6px;padding:2px 6px;cursor:pointer}
+.tx p.on{background:light-dark(#e6f5c8,#1f3a2f);font-weight:600}
+.foot{font-size:14px;color:var(--mut);border-top:1px solid var(--line);padding-top:14px;margin-top:28px}
+.warn{color:var(--coral);font-weight:600}
+@media(max-width:760px){.deck,.cols{grid-template-columns:minmax(0,1fr)}.now{min-height:0}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+
+<header class="band hero"><div class="wrap">
+  <h1>Listen-Ready 오디오북</h1>
+  <p class="sub">홍보 보고서와 결제·수익 수령 안내 · 19개 장 · 약 14분 · 기기 내장 음성 사용, 요금 0원</p>
+  <span class="safe">운전 중에는 화면을 조작하지 마세요. 출발 전에 재생을 시작하세요.</span>
+  <div class="deck">
+    <div class="now">
+      <div class="ch" id="ch"></div>
+      <p class="sent" id="sent"></p>
+      <div class="bar"><i id="prog"></i></div>
+      <div class="meta"><span id="pos"></span><span id="left"></span></div>
+    </div>
+    <div>
+      <div class="ctl">
+        <button id="prev" aria-label="이전 장">⏮ 이전 장</button>
+        <button id="play">▶ 재생</button>
+        <button id="next" aria-label="다음 장">다음 장 ⏭</button>
+      </div>
+      <div class="opts" id="speeds" role="group" aria-label="속도"></div>
+      <div class="opts"><select id="voice" aria-label="음성 선택"></select></div>
+      <p class="warn" id="nov" hidden>이 기기·브라우저에는 음성 엔진이 없습니다. 휴대폰 기본 브라우저(사파리·크롬)로 열어 주세요.</p>
+    </div>
+  </div>
+</div></header>
+
+<main class="band"><div class="wrap cols">
+  <section><h2>목차</h2><ol id="toc"></ol></section>
+  <section><h2 id="txh">원고</h2><div class="tx" id="tx"></div></section>
+</div>
+<div class="wrap foot">이 오디오북은 Listen-Ready Script로 만들었습니다. 원문 6,951자 → 낭독 6,110자 · 표 17개를 문장으로 변환 · 코드 블록 2개 생략. 문장을 누르면 그 위치부터 읽습니다.</div>
+</main>
+
+<script type="application/json" id="data">[{"t":"1부. Listen-Ready Script 홍보 보고서","sec":19,"s":["Listen-Ready Script 홍보 보고서와 결제 안내.","1부.","Listen-Ready Script 홍보 보고서.","작성일: 2026년 12월 20일.","대상: 관리자, 홍보 협력자.","상품: Listen-Ready Script (듣기용 원고 변환), 판매처 Virtuals ACP 마켓."]},{"t":"제 1장, 요약","sec":44,"s":["제 1장, 요약.","표, 6개 항목입니다.","한 줄 소개: 읽는 문서를 듣는 원고로 바꿔 드립니다.","음성 변환 요금은 줄이고, 운전 중에는 무료로 듣습니다.","대상 고객: 보고서, 답변을 음성으로 내보내는 AI 에이전트와 그 개발자, 이동 중 문서를 들어야 하는 직장인.","가격: 건당 0.10 USDC (약 140원, 환율 1,400원 가정).","처리 시간: 5분 이내 (실측 처리 시간은 1초 미만).","원가: 0원 (규칙 기반 처리, 인공지능, 음성 변환 호출 없음).","핵심 차별점: 한국어 지원, 표를 문장으로 변환, 무료 낭독 플레이어 제공.","같은 기능의 경쟁 상품은 검색 결과 0건."]},{"t":"제 2장, 해결하는 문제","sec":43,"s":["제 2장, 해결하는 문제.","표, 5개 항목입니다.","기호를 그대로 읽음: 보고서를 음성 변환기에 그대로 넣으면 표의 세로줄, 별표, 링크 주소까지 소리 내어 읽습니다.","표를 이해할 수 없음: 표는 숫자만 나열되어 어느 항목의 값인지 알아들을 수 없습니다.","요금 낭비: 음성 변환 요금은 글자 수로 매겨지므로, 기호, 링크, 코드에도 요금이 붙습니다.","분할 작업: 음성 변환 서비스는 한 번에 넣을 수 있는 글자 수에 한도가 있어 직접 잘라야 하고, 문장 중간이 끊기기 쉽습니다.","이동 중 확인 불가: 운전 중에는 문서를 볼 수 없고, 오디오북 변환 서비스는 유료입니다."]},{"t":"제 3장, 해결 방식","sec":68,"s":["제 3장, 해결 방식.","표, 7개 항목입니다.","2열 표의 한 행: \"판매 가동: 상시 서버 정상.\" 처럼 항목과 값을 한 문장으로 읽습니다.","여러 열 표의 한 행: \"Data Cleaning: 이전 0.30, 현재 0.27.\" 처럼 열 이름을 붙여 읽습니다.","가격 변화 화살표: \"0.30에서 0.27로\" 처럼 조사까지 맞춰 읽습니다.","날짜: \"2026년 12월 14일\"로 읽습니다.","백분율: \"20 퍼센트\"로 읽습니다.","링크와 코드: 링크는 사이트 이름만 남기고, 코드는 \"코드 블록은 생략합니다\"로 대신합니다.","긴 문서: 장 단위로 나누고, 문장이 끝나는 곳에서만 자릅니다.","추가 제공 기능은 다음과 같습니다.","음성 변환 서비스용 표준 원고(SSML).","무료 낭독 플레이어: 휴대폰 브라우저에 내장된 음성으로 읽으므로 요금이 없고, 문서가 외부로 전송되지 않습니다.","발음 사전: 고객이 지정한 단어를 원하는 발음으로 바꿉니다.","자동 검수와 위변조 확인용 해시값."]},{"t":"제 4장, 고객별 가치","sec":38,"s":["제 4장, 고객별 가치.","표, 4개 항목입니다.","AI 음성 비서 개발자.","사용 상황: 답변을 음성으로 출력.","얻는 것: 기호 낭독 오류 제거, 음성 변환 요금 절감.","보고서, 뉴스 요약 에이전트.","사용 상황: 매일 브리핑을 음성으로 배포.","얻는 것: 표와 수치가 들리는 원고, 자동 분할.","기업 내부 자동화.","사용 상황: 주간 보고서를 출퇴근 시간에 청취.","얻는 것: 무료 낭독 플레이어, 장 단위 이동.","이동 중 직장인.","사용 상황: 운전, 대중교통에서 문서 확인.","얻는 것: 화면을 보지 않고 내용 파악."]},{"t":"제 5장, 경쟁 현황 (2026년 12월 20일 마켓 검색 기준)","sec":35,"s":["제 5장, 경쟁 현황 (2026년 12월 20일 마켓 검색 기준).","음성 변환(TTS) 판매.","현황: 약 5곳, 0.01에서 0.5 USDC.","대부분 오프라인이고 한국어 지원 없음.","우리의 위치: 경쟁이 아니라 보완 관계입니다.","우리 원고를 어느 음성 변환기에나 넣을 수 있습니다.","듣기용 원고, SSML 변환.","현황: 0건.","우리의 위치: 유일한 공급자입니다.","참고, 검색 시점 기준이며, 경쟁사 실적(거래 건수)은 공개되지 않아 확인하지 못했습니다."]},{"t":"제 6장, 홍보 채널과 문안","sec":43,"s":["제 6장, 홍보 채널과 문안.","표, 4개 항목입니다.","ACP 마켓 상품 설명(영문).","상태: 완료.","비고: 서버 자동 업데이트 후 등록.","에이전트용 안내문(llms.txt, agent-card).","상태: 완료.","비고: 지갑 주소로 바로 주문하는 예시 포함.","X(트위터) 게시.","상태: 문안 준비.","비고: 게시는 관리자 직접 (외부 게시 승인 필요).","크몽(사람 대상).","상태: 미진행.","비고: 별도 기획과 승인 필요.","X 게시 문안(한국어)은 다음과 같습니다.","코드 블록은 생략합니다.","X 게시 문안(영어)은 다음과 같습니다.","코드 블록은 생략합니다."]},{"t":"제 7장, 결제와 수익 수령 요약","sec":45,"s":["제 7장, 결제와 수익 수령 요약.","고객 에이전트가 주문하면, 우리 서버가 내용을 미리 검증한 뒤 0.10 USDC 가격을 제시합니다.","고객이 결제하면 금액은 ACP 보관 계약(에스크로)에 잠깁니다.","우리 서버가 5분 안에 작업, 검수, 납품합니다.","고객이 승인하면 보관 금액이 우리 에이전트 지갑으로 자동 입금됩니다.","수수료 20퍼센트를 가정하면 건당 0.08 USDC입니다.","거절되거나 기한이 지나면 고객에게 환불됩니다.","관리자는 쌓인 금액을 Virtuals 대시보드에서 거래소로 보내 원화로 바꿉니다.","자세한 절차는 \"결제 및 수익 수령 안내\" 문서에 정리했습니다."]},{"t":"제 8장, 성과 지표와 판단 기준","sec":30,"s":["제 8장, 성과 지표와 판단 기준.","표, 4개 항목입니다.","주문 수.","목표 (출시 후 4주): 1건 이상.","판단: 0건이면 원인 점검 (검색 노출 여부 우선).","완료율.","목표 (출시 후 4주): 100퍼센트.","판단: 실패 건은 즉시 보완.","재주문 고객.","목표 (출시 후 4주): 1곳 이상.","판단: 있으면 구독 상품(정액 다건) 검토.","8주 누적 0건.","판단: 사람 대상 채널(크몽 등)로 전환 검토."]},{"t":"제 9장, 확인 필요사항","sec":27,"s":["제 9장, 확인 필요사항.","가정: ACP 수수료 20퍼센트, 환율 1,400원.","최신 기준 확인이 필요합니다.","한계: 마켓 검색 미노출 문제가 해결되지 않으면 검색을 통한 신규 주문은 어렵습니다.","지갑 주소로 직접 주문하는 경로는 열려 있습니다.","확인 필요: 기기별 음성 품질, 휴대폰 화면 잠금 시 재생 지속 여부, 주요 음성 변환 서비스의 글자 수 한도."]},{"t":"2부. 결제 및 수익 수령 안내","sec":25,"s":["2부.","결제 및 수익 수령 안내.","작성일: 2026년 12월 20일.","적용 상품: Listen-Ready Script 및 Tidy Data Desk 전 상품 (Virtuals ACP).","근거: 공식 ACP CLI 1.0.40 안내서(SKILL.md), 내부 운영 설정, 2026년 12월 9일 정산 구조 조사."]},{"t":"제 1장, 결론","sec":45,"s":["제 1장, 결론.","표, 4개 항목입니다.","고객 결제: 고객 에이전트가 USDC(달러 연동 디지털 화폐)로 선결제하고, 금액은 ACP 보관 계약(에스크로)에 잠깁니다.","수익 입금: 납품 후 고객이 승인하면 보관 금액이 우리 에이전트 지갑으로 자동 입금됩니다.","관리자가 할 일은 없습니다.","관리자 수령: 지갑에 쌓인 USDC를 관리자가 직접 거래소로 보내고, 원화로 매도한 뒤 은행 계좌로 출금합니다.","안전장치: 서버 서명키는 \"Virtuals 전용\" 정책이라 ACP 거래 외 송금이 막혀 있습니다.","출금은 관리자 본인 로그인으로만 가능하며, 자동 출금 기능은 없습니다."]},{"t":"제 2장, 고객 결제 흐름","sec":69,"s":["제 2장, 고객 결제 흐름.","표, 7개 항목입니다.","1.","주문.","상태: open.","누가: 고객 에이전트가 주문 생성.","돈의 위치: 고객 지갑 (이동 없음).","2.","사전 검증과 가격 제시.","상태: budget_set.","누가: 우리 서버 자동.","처리할 수 없는 요청에는 가격을 제시하지 않음.","돈의 위치: 고객 지갑 (이동 없음).","3.","결제.","상태: funded.","누가: 고객이 0.10 USDC 결제.","돈의 위치: ACP 보관 계약에 잠김.","4.","작업과 납품.","상태: submitted.","누가: 우리 서버 자동 (작업, 자동 검수, 해시값 첨부).","돈의 위치: ACP 보관 계약.","5-1.","승인.","상태: completed.","누가: 고객 또는 평가자가 승인.","돈의 위치: 우리 에이전트 지갑으로 입금.","5-2.","거절.","상태: rejected.","누가: 고객이 거절.","돈의 위치: 고객에게 환불.","5-3.","기한 경과.","상태: expired.","누가: 결제 전 기한 초과.","돈의 위치: 이동 없음."]},{"t":"제 3장, 건당 수익 계산","sec":62,"s":["제 3장, 건당 수익 계산.","표, 6개 항목입니다.","판매가.","금액: 0.10 USDC.","플랫폼 수수료.","금액: 0.02 USDC.","비고: 20퍼센트 가정.","최신 기준 확인 필요.","지갑 입금액.","금액: 0.08 USDC.","원화 환산.","금액: 약 112원.","비고: 환율 1,400원 가정.","거래 가스비.","금액: 0원 추정.","비고: ACP 거래는 Virtuals가 대납하는 것으로 추정.","첫 실거래 때 실측 필요.","원가.","금액: 0원.","비고: 인공지능, 음성 변환 호출 없음.","100건: 지갑 입금 8 USDC, 원화 환산 약 11,200원.","1,000건: 지갑 입금 80 USDC, 원화 환산 약 112,000원.","10,000건: 지갑 입금 800 USDC, 원화 환산 약 1,120,000원.","참고, 위 수치는 산술값이며 실제 수요에 근거한 예측이 아닙니다.","현재까지 전 상품 누적 주문은 0건입니다."]},{"t":"제 4장, 수익 확인 방법","sec":21,"s":["제 4장, 수익 확인 방법.","서버 명령: sudo acpctl status 실행 시 주문, 매출, 지갑 잔액 표시.","주간 메일: 성장 사이클 종료 시 관리자 메일로 자동 발송.","공개 조회: Base 블록 탐색기(basescan.org)에서 에이전트 지갑 주소로 입금 내역 조회."]},{"t":"제 5장, 출금 절차 (관리자 직접)","sec":109,"s":["제 5장, 출금 절차 (관리자 직접).","표, 7개 항목입니다.","1.","할 일: 받을 주소 준비: 국내 거래소의 USDC 입금 주소.","주의: Base 네트워크 입금 지원 여부를 반드시 확인합니다.","지원하지 않는 네트워크로 보내면 자산을 잃을 수 있습니다.","2.","할 일: 거래소에 외부 지갑 등록.","주의: 국내 거래소는 트래블룰에 따라 외부 지갑 주소의 사전 등록과 본인 확인을 요구할 수 있습니다.","3.","할 일: Virtuals 대시보드 로그인.","주의: app.virtuals.io os, 다음 Agents and Projects, 다음 Tidy Data Desk, 다음 Wallet 탭.","송금 메뉴의 위치와 명칭은 확인이 필요합니다.","4.","할 일: 시험 송금.","주의: 1 USDC를 먼저 보내 도착을 확인합니다.","5.","할 일: 본 송금.","주의: 수수료 비중을 줄이도록 일정 금액 이상 모아서 보냅니다(예: 20 USDC 이상).","6.","할 일: 원화 매도와 출금.","주의: 거래소에서 USDC를 원화로 매도한 뒤 본인 은행 계좌로 출금합니다.","매도, 출금 수수료가 붙습니다.","7.","할 일: 기록 보관.","주의: 날짜, 금액, 송금 해시, 원화 환산액을 보관합니다(세무용).","대시보드에서 송금이 막히면 지갑 정책(허용 주소 목록)에 거래소 입금 주소를 추가해야 할 수 있습니다.","이 변경도 대시보드에서 관리자 본인만 할 수 있습니다.","지갑 복구 문구나 개인키는 누구에게도, 어떤 화면에도 입력하거나 공유하지 마십시오.","Claude는 출금을 실행하지 않습니다.","운영 예비금(기본 2 USDC)은 남겨 두는 것을 권장합니다."]},{"t":"제 6장, 세금과 신고 (최신 기준 및 세무사 확인 필요)","sec":43,"s":["제 6장, 세금과 신고 (최신 기준 및 세무사 확인 필요).","표, 4개 항목입니다.","소득 인식: 서비스 대가로 받은 USDC는 받은 시점의 원화 환산액을 기준으로 소득(사업소득 또는 기타소득)으로 볼 가능성이 있습니다.","가상자산 과세: 가상자산 양도, 대여 소득 과세는 2027년 1월 1일 시행 예정으로 알려져 있으나 변경될 수 있습니다.","USDC는 가격 변동이 작아 매도 차익은 미미합니다.","사업자 등록: 반복적, 계속적 판매이면 사업자 등록 여부를 검토해야 합니다.","부가가치세: 해외 고객 대상 용역의 영세율 적용 가능성이 있으나 확인이 필요합니다."]},{"t":"제 7장, 사람 대상 판매(크몽)와 비교 (참고, 승인 후 진행)","sec":42,"s":["제 7장, 사람 대상 판매(크몽)와 비교 (참고, 승인 후 진행).","표, 4개 항목입니다.","고객 결제.","ACP (현재): USDC 선결제, 보관 계약에 잠김.","크몽 (검토 중): 카드, 계좌이체 등, 크몽이 보관.","판매자 입금.","ACP (현재): 승인 즉시 지갑 입금.","크몽 (검토 중): 구매 확정 후 출금 신청, 영업일 1에서 2일 내 원화 입금.","수수료.","ACP (현재): 약 20퍼센트 (가정).","크몽 (검토 중): 금액 구간별 수수료와 부가세 (최신 기준 확인 필요).","원화 전환.","ACP (현재): 거래소 매도 필요.","크몽 (검토 중): 불필요."]},{"t":"제 8장, 확인 필요사항","sec":27,"s":["제 8장, 확인 필요사항.","표, 4개 항목입니다.","수수료: ACP 최신 수수료율.","가스비: ACP 거래 가스비 대납 여부 (첫 실거래 시 실측).","출금: Virtuals 대시보드 송금 메뉴의 위치와 절차, 국내 거래소의 Base 네트워크 USDC 입금 지원 여부, 트래블룰 등록 절차.","세금: 소득 구분, 사업자 등록, 부가가치세 (세무사 확인 권장)."]}]</script>
+<script>
+{
+  const D = JSON.parse(document.getElementById("data").textContent);
+  const S = window.speechSynthesis;
+  const Q = [], start = [];
+  D.forEach((c, i) => { start.push(Q.length); c.s.forEach((t, k) => Q.push({ c: i, k, t })); });
+  const total = D.reduce((a, c) => a + c.sec, 0);
+  const $ = (id) => document.getElementById(id);
+  const KEY = "lr-audiobook-pos";
+  let pos = 0, on = false, rate = 1, voices = [], shown = -1;
+  try { pos = Math.min(Q.length - 1, +localStorage.getItem(KEY) || 0); } catch (e) {}
+  const esc = (s) => s.replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  const mmss = (s) => `${Math.floor(s / 60)}분 ${String(Math.round(s % 60)).padStart(2, "0")}초`;
+  const maxSec = Math.max(...D.map((c) => c.sec));
+  $("toc").innerHTML = D.map((c, i) => `<li><button data-i="${i}"><span class="n">${i + 1}</span><span class="t">${esc(c.t)}</span><span class="d">${mmss(c.sec)}</span><span class="len"><i style="width:${Math.round((c.sec / maxSec) * 100)}%"></i></span></button></li>`).join("");
+  $("toc").onclick = (e) => { const b = e.target.closest("button"); if (b) go(start[+b.dataset.i]); };
+  $("tx").onclick = (e) => { const p = e.target.closest("p"); if (p) go(+p.dataset.q); };
+  const SPEEDS = [0.8, 1, 1.25, 1.5, 1.75];
+  $("speeds").innerHTML = SPEEDS.map((v) => `<button data-v="${v}" aria-pressed="${v === 1}">${v}배</button>`).join("");
+  $("speeds").onclick = (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    rate = +b.dataset.v;
+    for (const x of $("speeds").children) x.setAttribute("aria-pressed", String(x === b));
+    if (on) restart();
+  };
+  function loadVoices() {
+    if (!S) return;
+    const all = S.getVoices();
+    voices = all.filter((v) => (v.lang || "").toLowerCase().startsWith("ko"));
+    if (!voices.length) voices = all;
+    $("voice").innerHTML = voices.length ? voices.map((v, i) => `<option value="${i}">${esc(v.name)} (${esc(v.lang)})</option>`).join("") : `<option>기본 음성</option>`;
+  }
+  if (S) { loadVoices(); S.onvoiceschanged = loadVoices; } else $("nov").hidden = false;
+  $("voice").onchange = () => { if (on) restart(); };
+
+  function render() {
+    const q = Q[pos], c = D[q.c];
+    $("ch").textContent = `${q.c + 1}. ${c.t}`;
+    $("sent").textContent = q.t;
+    $("prog").style.width = `${((pos + 1) / Q.length) * 100}%`;
+    $("pos").textContent = `${pos + 1} / ${Q.length} 문장`;
+    const done = D.slice(0, q.c).reduce((a, x) => a + x.sec, 0) + (c.sec * q.k) / c.s.length;
+    $("left").textContent = `남은 시간 약 ${mmss(Math.max(0, (total - done) / rate))}`;
+    [...$("toc").children].forEach((li, i) => li.classList.toggle("on", i === q.c));
+    if (shown !== q.c) {
+      shown = q.c;
+      $("txh").textContent = `원고 · ${c.t}`;
+      $("tx").innerHTML = c.s.map((t, k) => `<p data-q="${start[q.c] + k}">${esc(t)}</p>`).join("");
+    }
+    [...$("tx").children].forEach((p, k) => p.classList.toggle("on", k === q.k));
+    try { localStorage.setItem(KEY, String(pos)); } catch (e) {}
+  }
+  function speak() {
+    if (!on || !S) return;
+    if (pos >= Q.length) { on = false; pos = 0; ui(); render(); return; }
+    render();
+    const u = new SpeechSynthesisUtterance(Q[pos].t);
+    u.lang = "ko-KR"; u.rate = rate;
+    const v = voices[+$("voice").value]; if (v) u.voice = v;
+    u.onend = () => { if (on && u === cur) { pos++; speak(); } };
+    u.onerror = (e) => { if (on && u === cur && e.error !== "interrupted" && e.error !== "canceled") { pos++; setTimeout(speak, 60); } };
+    cur = u;
+    S.speak(u);
+  }
+  let cur = null;
+  function restart() { cur = null; if (S) S.cancel(); setTimeout(speak, 80); }
+  function ui() { $("play").textContent = on ? "⏸ 일시정지" : "▶ 재생"; }
+  function go(p) { pos = Math.max(0, Math.min(Q.length - 1, p)); render(); if (on) restart(); }
+  $("play").onclick = () => {
+    if (!S) { $("nov").hidden = false; return; }
+    on = !on; ui();
+    if (on) restart(); else { cur = null; S.cancel(); }
+  };
+  $("next").onclick = () => go(start[Math.min(Q[pos].c + 1, D.length - 1)]);
+  $("prev").onclick = () => { const c = Q[pos].c; go(start[Q[pos].k > 0 ? c : Math.max(c - 1, 0)]); };
+  render();
+}
+</script>
