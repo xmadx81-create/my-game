@@ -13,3 +13,15 @@ test("blog-html: 제목 제외·표·체크리스트·링크 변환, 게시 준�
   assert.match(h, /<a href="https:\/\/example.com"/);
   assert.match(h, /&lt;script&gt;/);
 });
+
+import { parseRss, classify } from "../scripts/blog-watch.mjs";
+test("blog-watch: 투자 카테고리(하위 포함) 밖 공개 글·페이지를 표시", () => {
+  const xml = `<rss><channel>
+<item><title>A</title><link>https://x.tistory.com/1</link><category>공식자료로 읽는 투자/제도·세금</category><pubDate>Tue, 22 Dec 2026 07:00:00 +0900</pubDate></item>
+<item><title><![CDATA[B]]></title><link>https://x.tistory.com/2</link><category>일상</category><pubDate>Sat, 5 Sep 2026 10:00:00 +0900</pubDate></item>
+<item><title>P</title><link>https://x.tistory.com/pages/about</link><pubDate>Sun, 31 Jul 2022 10:00:00 +0900</pubDate></item>
+</channel></rss>`;
+  const r = classify(parseRss(xml), "공식자료로 읽는 투자");
+  assert.deepEqual(r.map((x) => [x.kind, x.ok]), [["post", true], ["post", false], ["page", false]]);
+  assert.equal(r[1].title, "B");
+});
