@@ -38,7 +38,7 @@
       "service": "listen-ready",
       "name": "Listen-Ready Script",
       "priceUsdc": 0.1,
-      "summary": "Reports/markdown/HTML -> clean spoken script (Korean & English): tables to sentences, markup/URLs/code removed, dates/arrows/% read naturally, sentence-safe TTS chunks. Optional SSML + free read-aloud player. No LLM, sha256.",
+      "summary": "Reports/markdown/HTML -> natural spoken script in 25 languages (all 38 OECD countries): tables to sentences, markup removed, dates/decimals/% read locally, TTS chunks. SSML for Google/Polly/Azure + free player. No LLM.",
       "requirements": {
         "type": "object",
         "properties": {
@@ -48,11 +48,7 @@
           },
           "language": {
             "type": "string",
-            "enum": [
-              "auto",
-              "ko",
-              "en"
-            ]
+            "description": "auto (default) or ko, ja, en, de, fr, es, it, pt, nl, sv, da, nb, fi, is, pl, cs, sk, sl, hu, et, lv, lt, el, tr, he (BCP 47 like de-DE also accepted)"
           },
           "maxChunkChars": {
             "type": "integer",
@@ -61,7 +57,22 @@
             "description": "TTS request limit per chunk (default 1500)"
           },
           "ssml": {
-            "type": "boolean"
+            "type": "string",
+            "enum": [
+              "generic",
+              "google",
+              "polly",
+              "azure"
+            ],
+            "description": "SSML per chunk for this provider (boolean true = generic)"
+          },
+          "voice": {
+            "type": "string",
+            "description": "Provider voice name (required for azure)"
+          },
+          "prosodyRate": {
+            "type": "string",
+            "description": "slow|medium|fast or 50%-200%"
           },
           "player": {
             "type": "boolean",
@@ -79,7 +90,7 @@
           "document"
         ]
       },
-      "deliverable": "JSON: {notes, summary{charsIn, charsSpoken, reductionPct, estMinutes, chunks}, sections[], script, chunks[{text, chars, estSeconds, ssml?}], player?{format:'html', data}, qa, sha256}"
+      "deliverable": "JSON: {notes, summary{language, bcp47, charsIn, charsSpoken, reductionPct, estMinutes, chunks, naturalnessScore}, naturalness, sections[], script, chunks[{text, chars, estSeconds, ssml?}], player?{format:'html', data}, qa, sha256}"
     },
     {
       "service": "json-repair",

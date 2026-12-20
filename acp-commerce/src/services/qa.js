@@ -71,7 +71,8 @@ export function qaCheck(service, result, { maxDeliverableBytes }) {
     push("chunk_size_limit", result.chunks.every((c) => c.chars === c.text.length && c.chars <= sm.maxChunkChars));
     push("no_markup_residue", !/(\*\*|```|\]\(|<\/?[a-zA-Z][^>]*>|^#{1,6}\s|https?:\/\/)/m.test(result.script));
     push("stats_consistent", sm.chunks === result.chunks.length && sm.charsSpoken === result.script.length && sm.sections === result.sections.length);
-    if (result.chunks.some((c) => c.ssml !== undefined)) push("ssml_well_formed", result.chunks.every((c) => /^<speak>[\s\S]*<\/speak>$/.test(c.ssml) && !/&(?!(amp|lt|gt|quot|apos);)/.test(c.ssml)));
+    if (result.chunks.some((c) => c.ssml !== undefined)) push("ssml_well_formed", result.chunks.every((c) => /^<speak[\s>][\s\S]*<\/speak>$/.test(c.ssml) && !/&(?!(amp|lt|gt|quot|apos);)/.test(c.ssml)));
+    push("naturalness_scored", Number.isFinite(result.naturalness?.score) && result.summary.naturalnessScore === result.naturalness.score);
     if (result.player) push("player_embeds_script", typeof result.player.data === "string" && result.player.data.startsWith("<!doctype html>") && result.player.data.split("</script>").length === 3);
   }
   if (service === "deliverable-verifier") {

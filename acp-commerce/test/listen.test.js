@@ -98,3 +98,70 @@ test("listen: fulfil passes self-QA, resolves from requirement shape, catalog + 
   const agents = [{ walletAddress: "0x1", offerings: [{ name: "venice_tts", description: "text-to-speech audio", priceValue: 0.01 }, { name: "ssml_prep", description: "SSML script prep for TTS", priceValue: 0.2 }] }];
   assert.deepEqual(findComparable(agents, "listen-ready").map((x) => x.offering), ["ssml_prep"]);
 });
+
+// ── 다국어(OECD 25개 언어)·음성·자연스러움 ──
+import { lintScript, supportedLanguages } from "../src/services/listen.js";
+import { OECD, LANGS } from "../src/services/listen-lang.js";
+import { CORPUS } from "./fixtures/listen-corpus.mjs";
+
+test("listen-ready: 25개 언어 코퍼스 자동 판별 + 자연스러움 95점 이상", () => {
+  assert.equal(Object.keys(CORPUS).length, Object.keys(LANGS).length);
+  for (const [lang, doc] of Object.entries(CORPUS)) {
+    assert.equal(detectLang(doc), lang, `detect ${lang}`);
+    const r = runListen({ document: doc }, LIMITS);
+    assert.equal(r.summary.language, lang);
+    assert.ok(r.naturalness.score >= 95, `${lang} score ${r.naturalness.score} ${JSON.stringify(r.naturalness.issues)}`);
+    assert.doesNotMatch(r.script, /%|2026-12-14|→|~|(?<!\.)\.\.(?!\.)/, `${lang} residue`);
+  }
+});
+
+test("listen-ready: 언어별 날짜·%·약어·화살표 낭독", () => {
+  const de = speakInline("Am 2026-12-14 stieg der Umsatz um 15%, z. B. 0.30→0.27.", "de");
+  assert.match(de, /14\. Dezember 2026/); assert.match(de, /15 Prozent/); assert.match(de, /zum Beispiel/); assert.match(de, /von 0,30 auf 0,27/);
+  assert.equal(speakInline("Version 1.2.3, 1.500 Euro, Kapitel 3.1, 12.30 und 15.5%.", "de"), "Version 1.2.3, 1.500 Euro, Kapitel 3.1, 12,30 und 15,5 Prozent.");
+  assert.match(speakInline("v týdnech 1~7", "cs"), /1 až 7/);
+  const fr = speakInline("Le 2026-12-14, +15%, p. ex. le service.", "fr");
+  assert.match(fr, /14 décembre 2026/); assert.match(fr, /15 pour cent/); assert.match(fr, /par exemple/);
+  assert.match(speakInline("Satışlar %15 arttı.", "tr"), /yüzde 15/);
+  const ja = speakInline("2026-12-14に15%増えました。", "ja");
+  assert.match(ja, /2026年12月14日/); assert.match(ja, /15パーセント/);
+  assert.match(speakInline("Price $5 & fee", "en"), /5 dollars|dollars 5|dollar/i);
+});
+
+test("listen-ready: 언어 코드 별칭·오류 코드", () => {
+  assert.equal(runListen({ text: "Hei maailma. Tämä on testi.", language: "fi-FI", tts: true }, LIMITS).summary.bcp47, "fi-FI");
+  assert.equal(runListen({ text: "Hei verden. Dette er en test.", language: "no", tts: true }, LIMITS).summary.language, "nb");
+  assert.throws(() => runListen({ text: "hello", language: "xx", tts: true }, LIMITS), (e) => e.code === "BAD_LANGUAGE");
+  assert.throws(() => runListen({ text: "hello world.", ssml: "watson" }, LIMITS), (e) => e.code === "BAD_SSML_TARGET");
+  assert.throws(() => runListen({ text: "hello world.", ssml: "azure" }, LIMITS), (e) => e.code === "BAD_VOICE");
+  assert.throws(() => runListen({ text: "hello world.", ssml: true, prosodyRate: "300%" }, LIMITS), (e) => e.code === "BAD_RATE");
+});
+
+test("listen-ready: SSML 대상별 출력(azure voice·prosody·제목 쉼)", () => {
+  const r = runListen({ document: CORPUS.de, ssml: "azure", voice: "de-DE-KatjaNeural", prosodyRate: "95%" }, LIMITS);
+  const s = r.chunks[0].ssml;
+  assert.match(s, /^<speak version="1\.0" xmlns="http:\/\/www\.w3\.org\/2001\/10\/synthesis" xml:lang="de-DE"><voice name="de-DE-KatjaNeural">/);
+  assert.match(s, /<prosody rate="95%">/); assert.match(s, /<break time="450ms"\/>/); assert.match(s, /<\/voice><\/speak>$/);
+  const g = runListen({ document: CORPUS.en, ssml: true }, LIMITS).chunks[0].ssml;
+  assert.match(g, /^<speak>/); assert.doesNotMatch(g, /<voice/);
+});
+
+test("listen-ready: 플레이어 — 음성 순위·5가지 스타일·제목 음성·rtl", () => {
+  const p = runListen({ document: CORPUS.he, player: true }, LIMITS).player.data;
+  assert.match(p, /dir="rtl"/); assert.match(p, /lang="he"/);
+  const k = runListen({ document: CORPUS.ko, player: true }, LIMITS).player.data;
+  for (const w of ["natural", "neural", "premium"]) assert.match(k, new RegExp(w, "i"));
+  assert.match(k, /제목/);
+});
+
+test("listen-ready: 자연스러움 점검이 잔존 기호를 감점", () => {
+  const bad = lintScript("Sales | 15% → 2026-12-14 see https://x.io e.g. this.", "en");
+  assert.ok(bad.score < 90); assert.ok(bad.issues.percentSigns && bad.issues.isoDates && bad.issues.urls);
+  assert.equal(lintScript("Sales grew by fifteen percent.", "en").score, 100);
+});
+
+test("listen-ready: OECD 38개국 전부 1개 이상 언어 지원", () => {
+  assert.equal(Object.keys(OECD).length, 38);
+  const covered = new Set(supportedLanguages().flatMap((l) => l.countries));
+  for (const c of Object.keys(OECD)) assert.ok(covered.has(c), c);
+});
