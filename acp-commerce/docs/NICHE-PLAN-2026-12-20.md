@@ -87,3 +87,13 @@ B는 A가 자리 잡은 뒤 2단계로 붙입니다(Blockchain IQ의 US macro처
 | 확인 필요 | x402 결제 확인 업체(Coinbase 등)의 이용 조건·수수료, 수령 주소를 어디로 할지 |
 | 한계 | ACP 시장 규모가 작습니다(최근 30일 고유 구매자 41명). 의미 있는 매출은 x402 등 외부 채널에 달려 있습니다. |
 | 제외 | 김치 프리미엄·거래소 데이터(경쟁 과다, 거래소 약관 위험), 자체 토큰 발행·트레이딩 |
+
+## 9. 진행 현황 (2026-12-20)
+
+| 항목 | 상태 |
+|---|---|
+| 변환 엔진 `src/services/kdart.js` | 완료. 상품 4종(Korea Company Lookup 0.05, Korea Filing Events 0.1, Korea Insider Moves 0.1, Korea Financials 0.2) |
+| 시험 `test/kdart.test.js` | 8건 통과(가상 회사·가짜 DART 응답) |
+| 서버 명령 | `sudo acpctl setkey opendart`(숨김 입력, 동작 확인 후 저장), `sudo acpctl dart-test 005930 company` |
+| 출시 잠금 | 카탈로그 상태 `needs-terms`, 출시 대기열 미포함 → 약관 확인·실데이터 확인 후 해제 |
+| 전체 시장 스냅샷(25 USDC) | 2단계로 보류(호출량·약관 확인 후) |

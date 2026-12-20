@@ -91,6 +91,13 @@ export function qaCheck(service, result, { maxDeliverableBytes }) {
     } catch (e) { push("output_reparse", false, e.message); }
     push("rows_not_increased", result.summary.rowsOut <= result.summary.rowsIn);
   }
+  if (service.startsWith("korea-")) {
+    const links = [...(result.recentFilings || []), ...(result.events || []), ...(result.largeShareholdings || []), ...(result.insiderOwnership || [])];
+    push("source_links", links.every((x) => /^\d{14}$/.test(x.receiptNo) && x.url.endsWith(x.receiptNo)), `${links.length} items`);
+    push("company_identified", /^\d{8}$/.test(result.summary?.corpCode || ""));
+    push("disclaimer_present", (result.notes || []).some((n) => /Not investment advice/.test(n)));
+    if (service === "korea-financials") push("statements_present", result.lineItems > 0 && Object.keys(result.statements || {}).length > 0, `${result.lineItems} lines`);
+  }
   if (service === "listing-audit") {
     const s = result.summary;
     push("score_in_range", s.score >= 0 && s.score <= 100);

@@ -95,7 +95,7 @@ export async function runGrowthCycle({ store, cfg, ops, guard, now = new Date(),
   const candidates = scoreCandidates(CATALOG, { market, needs, launchedServices, directCompetitors });
   const weekAgo = new Date(now - 7 * 86400e3).toISOString();
   const launchedThisWeek = (state.launched || []).filter((l) => l.at >= weekAgo).length;
-  const pick = candidates.find((c) => c.status === "ready" && c.score >= (gp.minLaunchScore ?? 50) && (!IMAGE_SERVICES.has(c.service) || imageEngineReady()));
+  const pick = candidates.find((c) => c.status === "ready" && c.score >= (gp.minLaunchScore ?? 50) && (!IMAGE_SERVICES.has(c.service) || imageEngineReady()) && !c.service.startsWith("korea-")); // K-공시는 출시 대기열로만 (키 실호출 확인 후)
   let launch = null;
   if (pick && launchedThisWeek < (gp.maxLaunchesPerWeek ?? 1)) {
     const offering = toOffering(CATALOG.find((c) => c.service === pick.service));

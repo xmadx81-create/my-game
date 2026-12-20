@@ -156,6 +156,27 @@ export const CATALOG = [
     requirements: { type: "object", properties: { document: { type: "string", description: "Markdown, plain text or HTML (max 100,000 chars)" }, language: { type: "string", description: "auto (default) or ko, ja, en, de, fr, es, it, pt, nl, sv, da, nb, fi, is, pl, cs, sk, sl, hu, et, lv, lt, el, tr, he (BCP 47 like de-DE also accepted)" }, maxChunkChars: { type: "integer", minimum: 200, maximum: 5000, description: "TTS request limit per chunk (default 1500)" }, ssml: { type: "string", enum: ["generic", "google", "polly", "azure"], description: "SSML per chunk for this provider (boolean true = generic)" }, voice: { type: "string", description: "Provider voice name (required for azure)" }, prosodyRate: { type: "string", description: "slow|medium|fast or 50%-200%" }, player: { type: "boolean", description: "Include a self-contained HTML read-aloud player" }, title: { type: "string" }, options: { type: "object", description: "{code:'skip'|'read', urls:'domain'|'skip', maxTableRows, pronunciations:{from:to}}" } }, required: ["document"] },
     deliverable: "JSON: {notes, summary{language, bcp47, charsIn, charsSpoken, reductionPct, estMinutes, chunks, naturalnessScore}, naturalness, sections[], script, chunks[{text, chars, estSeconds, ssml?}], player?{format:'html', data}, qa, sha256}",
   },
+  // ---- 2026-12-20 K-공시 데스크 (Blockchain IQ 벤치마킹, docs/NICHE-PLAN-2026-12-20.md) ----
+  // 출시 잠금: status "needs-terms" → ① OpenDART 약관상 상업적 재가공 허용 확인 ② 서버 OPENDART_API_KEY 실호출 확인 후 "ready"+launchQueue 추가
+  ...[
+    ["korea-company", "Korea Company Lookup", 0.05, "Korean listed company in English from DART: official English name, market (KOSPI/KOSDAQ), CEO, industry code, founding date, fiscal year end, website, plus its last 5 filings with English filing types and source links. Input a 6-digit stock code, DART code or name. Deterministic, no LLM, not investment advice. sha256.",
+      { company: { type: "string", description: "6-digit KRX stock code (e.g. 005930), 8-digit DART corp_code, or company name" } }, ["company"],
+      "JSON: {notes, summary, company{corpCode, nameEn, nameKo, stockCode, market, ceo, industryCodeKsic, established, fiscalYearEndMonth, website}, recentFilings[{date, type, titleKo, receiptNo, url}], qa, sha256}"],
+    ["korea-events", "Korea Filing Events", 0.1, "Material event filings of a Korean listed company (rights offerings, buybacks, mergers, convertible bonds, big contracts, lawsuits, dividends) and exchange disclosures for the last N days, typed in English with DART receipt numbers and links. Deterministic, no LLM, not investment advice. sha256.",
+      { company: { type: "string" }, days: { type: "integer", minimum: 1, maximum: 365, description: "Look-back days (default 30)" } }, ["company"],
+      "JSON: {notes, summary, company, days, events[{date, category, type, titleKo, filer, receiptNo, url}], qa, sha256}"],
+    ["korea-ownership", "Korea Insider Moves", 0.1, "Who is buying or selling a Korean listed company: 5% large-shareholding reports and officer/major-shareholder ownership reports from DART for the last N days, with shares, % and changes as numbers, plus filing links. Deterministic, no LLM, not investment advice. sha256.",
+      { company: { type: "string" }, days: { type: "integer", minimum: 1, maximum: 365, description: "Look-back days (default 90)" } }, ["company"],
+      "JSON: {notes, summary, company, days, largeShareholdings[{date, holder, shares, sharesChange, pct, pctChange, url}], insiderOwnership[{date, person, positionKo, shares, sharesChange, pct, url}], qa, sha256}"],
+    ["korea-financials", "Korea Financials", 0.2, "Financial statements of a Korean listed company from DART XBRL in English: balance sheet, income statement, cash flow, with key metrics (revenue, operating income, net income, assets, equity) for current and prior period. Annual, half-year or quarter; consolidated or separate. Deterministic, no LLM. sha256.",
+      { company: { type: "string" }, year: { type: "integer", minimum: 2015, description: "Fiscal year (default last year)" }, period: { type: "string", enum: ["annual", "h1", "q1", "q3"] }, basis: { type: "string", enum: ["consolidated", "separate"] }, full: { type: "boolean", description: "Include statement of changes in equity" } }, ["company"],
+      "JSON: {notes, summary, company, fiscalYear, period, basis, currency, keyMetrics{revenue, operatingIncome, netIncome, totalAssets, totalLiabilities, totalEquity, operatingCashFlow}, statements{balance_sheet[], income_statement[], cash_flow[]}, url, qa, sha256}"],
+  ].map(([service, name, priceUsdc, description, properties, required, deliverable]) => ({
+    service, name, status: "needs-terms", priceUsdc, slaMinutes: 5,
+    keywords: ["korea", "korean stocks", "dart", "korean company filings", "kospi", "kosdaq", "disclosure", "financial statements", "insider trading", "samsung"],
+    rationale: "2026-12-20 ACP 검색: 미국 SEC 공시 판매자 다수, 한국 DART 영문 구조화 판매자 0곳. Blockchain IQ식 공공데이터 재가공·계단식 가격",
+    description, requirements: { type: "object", properties, required }, deliverable,
+  })),
   { service: "price-feed-check", name: "Price Feed Check", status: "needs-engine", keywords: ["price feed", "ohlc", "stale price", "outlier", "oracle check"], priceUsdc: 0.1, rationale: "시세 데이터 검증 공급 47개, 트레이딩 의사결정 전 필수 점검" },
   { service: "xlsx-convert", name: "Excel Converter", status: "needs-engine", keywords: ["xlsx", "excel", "spreadsheet"], priceUsdc: 0.25 },
   // ---- 2026-12-09 OriginalLock (AI 이미지 원본 보존) — 호스팅·출시 승인 전 자동 출시 금지 ----

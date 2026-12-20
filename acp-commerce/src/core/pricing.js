@@ -3,6 +3,10 @@
 
 /** 서비스별 유사 상품 판별 규칙 (상품명+설명 기준) */
 export const MATCHERS = {
+  "korea-company": /(korea\w*|kospi|kosdaq|krx)\s*(company|corp|firm|stock)\s*(profile|lookup|info)/i,
+  "korea-events": /(korea\w*|dart)\s*(material\s*event|disclosure|filing)s?/i,
+  "korea-ownership": /(korea\w*|dart)\s*(ownership|shareholding|insider|5%)/i,
+  "korea-financials": /(korea\w*|dart)\s*(financial\s*statement|financials|xbrl)/i,
   "listen-ready": /(ssml|speech[\s-]*ready|listen[\s-]*ready|tts\s*(prep|script|preprocess|normaliz|chunk)|text\s*normaliz\w*\s*for\s*(tts|speech)|read[\s-]*aloud\s*(script|version))/i,
   "trade-log-normalize": /(trade\s*(log|history|journal)|realized\s*pnl|\bpnl\b|cost\s*basis|transaction\s*(export|history))/i,
   "data-clean": /(data\s*clean|clean(ing|up)?\s+(csv|json|data|table|dataset|lines|rows)|json\s*(cleanup|normaliz)|dedup(e|lication)?\s+(rows|records|data|csv)|normaliz(e|ation)\s+(csv|json|data|table|rows|records))/i,
