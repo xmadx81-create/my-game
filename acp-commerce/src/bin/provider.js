@@ -14,7 +14,7 @@ import { ROOT } from "../config.js";
 import { cliOps } from "../growth/acpOps.js";
 import { runGrowthCycle, toMarkdown } from "../growth/cycle.js";
 import { processLaunchQueue } from "../growth/launchQueue.js";
-import { syncAgentDescription, approvalWarnings, RENEW_HINT } from "../growth/agentProfile.js";
+import { syncAgentDescription, syncOfferingDescriptions, approvalWarnings, RENEW_HINT } from "../growth/agentProfile.js";
 
 const cfg = loadConfig();
 const store = new Store(cfg.dataDir);
@@ -70,7 +70,8 @@ const launchTick = () => processLaunchQueue({ store, cfg, guard, ops: cliOps(ada
 // 에이전트 설명 자동 반영(저장소 변경 시) + 운영 승인 만료 경고
 const profileTick = () => {
   for (const w of approvalWarnings(store.state.approvals)) console.warn(`[approval] '${w.action}' ${w.status}${w.expiresAt ? ` (${w.expiresAt.slice(0, 10)})` : ""} → 갱신: ${RENEW_HINT[w.action]}`);
-  return syncAgentDescription({ cfg, store, ops: cliOps(adapter), log: console.log }).catch((e) => console.error(`[agent-profile] failed: ${e.message}`));
+  return syncAgentDescription({ cfg, store, ops: cliOps(adapter), log: console.log }).catch((e) => console.error(`[agent-profile] failed: ${e.message}`))
+    .then(() => syncOfferingDescriptions({ cfg, store, ops: cliOps(adapter), log: console.log }).catch((e) => console.error(`[offering-profile] failed: ${e.message}`)));
 };
 setTimeout(profileTick, 3 * 60 * 1000);
 setTimeout(launchTick, 2 * 60 * 1000);

@@ -53,6 +53,10 @@
     "launchQueue": ["listing-audit", "original-check", "original-lock", "smart-logo-basic", "smart-logo-pro", "selective-edit", "brand-batch", "listen-ready", "crypto-trade-receipt", "crypto-gains-schedule", "deemed-cost-snapshot"],
     "maxLaunchesPerWeek": 1,
     "syncAgentDescription": true,
+    "syncOfferingDescriptions": true,
+    "_syncOfferingComment": "판매 중 상품 설명을 저장소 설명(global.js SHORT)으로 자동 반영(설명만, 가격·입력 불변). 2026-12-20 관리자 지시 \"설명도 반영해줘\"",
+    "sprintAutoLaunch": true,
+    "_sprintComment": "목요일 상품 개발 스프린트가 만든 상품(시험 통과·승인 불필요 분야)을 launchQueue에 자동 추가. 2026-12-20 관리자 지시 \"자동 출시로\". 실제 등록은 auto-launch 승인 유효기간 안에서만",
     "_syncComment": "에이전트 설명(AGENT_DESCRIPTION) 변경 시 서버가 자동 반영. 2026-12-20 관리자 지시"
   },
   "priceGuard": {

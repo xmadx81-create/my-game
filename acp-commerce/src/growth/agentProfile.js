@@ -3,7 +3,7 @@
 //   ※ 설명 변경은 자금 이동이 없는 프로필 수정이며, 관리자 지시(2026-12-20 "검색 친화형으로 바꿔")에 따라 자동화
 // - 'mainnet' 승인이 만료되면 provider 재기동이 차단되어 판매가 멈춤 → 만료 14일 전부터 보고서·로그에 경고
 import { createHash } from "node:crypto";
-import { AGENT_DESCRIPTION } from "./global.js";
+import { AGENT_DESCRIPTION, globalDescription } from "./global.js";
 
 const RETRY_MS = 6 * 3600e3;
 export const descriptionSha = (d = AGENT_DESCRIPTION) => createHash("sha256").update(d).digest("hex").slice(0, 16);
@@ -27,6 +27,40 @@ export async function syncAgentDescription({ cfg, store, ops, now = new Date(), 
     log(`[agent-profile] description update failed: ${cur.lastError}`);
     return { result: "failed", sha, error: cur.lastError };
   }
+}
+
+/**
+ * 상품 설명 자동 반영 (policy.growth.syncOfferingDescriptions=true일 때만)
+ * 관리자 지시(2026-12-20 "설명도 반영해줘"): 저장소의 상품 설명(global.js SHORT·카탈로그)이 바뀌면 판매 중 상품 설명을 마켓에 반영
+ * - 가격·요구 입력·산출물은 건드리지 않음(설명만), 자금 이동 없음
+ * - 상품별로 반영한 설명의 해시를 기록해 같은 설명은 다시 보내지 않음, 실패 시 6시간 뒤 재시도
+ */
+export async function syncOfferingDescriptions({ cfg, store, ops, now = new Date(), log = () => {}, describe = globalDescription, max = 25 }) {
+  if (cfg.policy.growth?.syncOfferingDescriptions !== true) return { result: "disabled" };
+  const st = (store.state.offeringProfile ??= {});
+  const pending = cfg.offerings.map((o) => { const description = describe(o); return { o, description, sha: descriptionSha(description) }; })
+    .filter(({ o, sha }) => { const c = st[o.service]; if (c?.sha === sha) return false; if (c?.lastError && c.triedSha === sha && now - Date.parse(c.triedAt) < RETRY_MS) return false; return true; });
+  if (!pending.length) return { result: "up-to-date", updated: 0 };
+  const live = await ops.listOfferings();
+  const out = { result: "synced", updated: 0, unchanged: 0, notListed: 0, failed: 0 };
+  for (const { o, description, sha } of pending.slice(0, max)) {
+    const l = live.find((x) => x.name === o.name && !x.isHidden);
+    if (!l) { out.notListed++; continue; }
+    const c = (st[o.service] ??= {});
+    if (l.description === description) { Object.assign(c, { sha, appliedAt: now.toISOString(), lastError: null }); out.unchanged++; continue; }
+    c.triedSha = sha; c.triedAt = now.toISOString();
+    try {
+      await ops.updateOfferingDescription(l.id, description);
+      Object.assign(c, { sha, appliedAt: now.toISOString(), lastError: null, length: description.length });
+      out.updated++;
+      log(`[offering-profile] ${o.name} description updated (${description.length} chars)`);
+    } catch (e) {
+      c.lastError = String(e.message).slice(0, 300); out.failed++;
+      log(`[offering-profile] ${o.name} description update failed: ${c.lastError}`);
+    }
+  }
+  store.save();
+  return out;
 }
 
 /** 운영 필수 승인(mainnet·price-change·auto-launch)의 만료 임박·만료 목록 */

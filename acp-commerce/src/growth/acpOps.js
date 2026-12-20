@@ -12,6 +12,7 @@ export function cliOps(adapter) {
       return run(["offering", "create", "--name", o.name, "--description", globalDescription(o), "--price-type", "fixed", "--price-value", o.priceUsdc.toFixed(2), "--sla-minutes", String(o.slaMinutes), "--requirements", JSON.stringify(o.requirements), "--deliverable", o.deliverable, "--no-required-funds", "--no-hidden"]);
     },
     async updateAgentDescription(description) { return run(["agent", "update", "--description", description]); },
+    async updateOfferingDescription(id, description) { return run(["offering", "update", "--offering-id", id, "--description", description]); },
     async updateOfferingPrice(id, priceUsdc) { return run(["offering", "update", "--offering-id", id, "--price-value", priceUsdc.toFixed(2)]); },
   };
 }

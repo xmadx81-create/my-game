@@ -59,7 +59,7 @@ console.log(`정산 대사: 구매자 지출 ${spent} = 판매자 수령 ${provB
 console.log(`AI 사용료 ${m.costs.aiCostTotalUsd} USD · 이번달 순이익 ${m.monthly.profitUsd} USD`);
 
 // 성장 사이클 1회 (모의 마켓: 경쟁 상품 없음, 승인 없음 → 분석·제안만)
-const simOps = { address: async () => market.providerAddress, browse: async () => [], listOfferings: async () => [], createOffering: async () => ({}), updateOfferingPrice: async () => {} };
+const simOps = { address: async () => market.providerAddress, browse: async () => [], listOfferings: async () => [], createOffering: async () => ({}), updateOfferingPrice: async () => {}, updateOfferingDescription: async () => {} };
 const growth = await runGrowthCycle({ store, cfg: { ...cfg, offerings: JSON.parse(JSON.stringify(cfg.offerings)) }, ops: simOps, guard: new Guard(store, cfg.policy) });
 console.log(`성장 사이클: 상품 판단 ${growth.products.map((p) => `${p.service}=${p.decision}`).join(", ")} / 신상품 ${growth.launch ? growth.launch.service + " " + growth.launch.result : "없음"} / 백로그 ${growth.backlog.length}건`);
 
