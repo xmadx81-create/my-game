@@ -1,0 +1,477 @@
+{
+  "at": "2026-12-20T10:32:21.029Z",
+  "agents": 867,
+  "sellers": 518,
+  "walletsChecked": 518,
+  "paidSellers": 5,
+  "payers": 4,
+  "customers": [
+    {
+      "payer": "0x238e541b",
+      "who": null,
+      "sellersPaid": 2,
+      "tx30": 18,
+      "sellers": [
+        "RoysClaw",
+        "Friday"
+      ]
+    },
+    {
+      "payer": "0x7e261731",
+      "who": null,
+      "sellersPaid": 2,
+      "tx30": 2,
+      "sellers": [
+        "Charles🟢",
+        "ClawOracle"
+      ]
+    },
+    {
+      "payer": "0x54e163e9",
+      "who": null,
+      "sellersPaid": 1,
+      "tx30": 1,
+      "sellers": [
+        "SafeRoute"
+      ]
+    },
+    {
+      "payer": "0xeda6e120",
+      "who": null,
+      "sellersPaid": 1,
+      "tx30": 1,
+      "sellers": [
+        "SafeRoute"
+      ]
+    }
+  ],
+  "topOpportunities": [
+    {
+      "id": "onchain-data",
+      "ko": "온체인 데이터 정리",
+      "score": 74,
+      "tx30": 21,
+      "usdc30": 1.23,
+      "paid30": 4,
+      "sellers": 283,
+      "ours": 1
+    },
+    {
+      "id": "verification",
+      "ko": "납품 검수·평가",
+      "score": 73,
+      "tx30": 21,
+      "usdc30": 0.33,
+      "paid30": 4,
+      "sellers": 185,
+      "ours": 2
+    },
+    {
+      "id": "market-data",
+      "ko": "시세·시장 데이터 검증",
+      "score": 68,
+      "tx30": 21,
+      "usdc30": 0.33,
+      "paid30": 4,
+      "sellers": 118,
+      "ours": 0
+    },
+    {
+      "id": "agent-ops",
+      "ko": "에이전트 운영·노출",
+      "score": 67,
+      "tx30": 19,
+      "usdc30": 1.22,
+      "paid30": 3,
+      "sellers": 107,
+      "ours": 1
+    },
+    {
+      "id": "tax-advice",
+      "ko": "세액 계산·세무",
+      "score": 65,
+      "tx30": 11,
+      "usdc30": 0.09,
+      "paid30": 2,
+      "sellers": 48,
+      "ours": 0
+    },
+    {
+      "id": "audio",
+      "ko": "낭독·음성 원고",
+      "score": 64,
+      "tx30": 10,
+      "usdc30": 1.22,
+      "paid30": 2,
+      "sellers": 74,
+      "ours": 1
+    }
+  ],
+  "actions": [
+    {
+      "category": "onchain-data",
+      "kind": "reposition",
+      "score": 74,
+      "suggest": {
+        "keywords": [
+          "smart",
+          "bot",
+          "evaluator",
+          "follower",
+          "guard",
+          "hidden"
+        ],
+        "priceUsdc": 0.05
+      },
+      "approval": null
+    },
+    {
+      "category": "verification",
+      "kind": "reposition",
+      "score": 73,
+      "suggest": {
+        "keywords": [
+          "trade",
+          "acp",
+          "alert",
+          "boost",
+          "builder"
+        ],
+        "priceUsdc": 0.14
+      },
+      "approval": null
+    },
+    {
+      "category": "market-data",
+      "kind": "new-product",
+      "score": 68,
+      "spec": {
+        "service": "price-feed-check",
+        "name": "Price Feed Check",
+        "priceUsdc": 0.05,
+        "pitch": "buyer-supplied OHLC → gaps, stale bars, outliers",
+        "theme": "market-data",
+        "existing": "needs-engine"
+      },
+      "approval": null
+    },
+    {
+      "category": "agent-ops",
+      "kind": "reposition",
+      "score": 67,
+      "suggest": {
+        "keywords": [
+          "acp",
+          "alert",
+          "audit",
+          "boost",
+          "bot",
+          "builder"
+        ],
+        "priceUsdc": 0.05
+      },
+      "approval": null
+    },
+    {
+      "category": "tax-advice",
+      "kind": "watch",
+      "score": 65,
+      "approval": "관리자 승인 필요"
+    },
+    {
+      "category": "audio",
+      "kind": "reposition",
+      "score": 64,
+      "suggest": {
+        "keywords": [
+          "smart",
+          "alert",
+          "boost",
+          "daily",
+          "defi",
+          "evaluator"
+        ],
+        "priceUsdc": 0.38
+      },
+      "approval": null
+    },
+    {
+      "category": "data-cleaning",
+      "kind": "reposition",
+      "score": 63,
+      "suggest": {
+        "keywords": [
+          "hidden",
+          "order",
+          "pretrade"
+        ],
+        "priceUsdc": 1.37
+      },
+      "approval": null
+    },
+    {
+      "category": "image-brand",
+      "kind": "reposition",
+      "score": 60,
+      "suggest": {
+        "keywords": [
+          "copy",
+          "daily",
+          "rewrite"
+        ],
+        "priceUsdc": 0.13
+      },
+      "approval": null
+    },
+    {
+      "category": "llm-io",
+      "kind": "reposition",
+      "score": 59,
+      "suggest": {
+        "keywords": [
+          "acp",
+          "audit",
+          "bot",
+          "builder",
+          "cause",
+          "copy"
+        ],
+        "priceUsdc": 0.04
+      },
+      "approval": null
+    },
+    {
+      "category": "trade-records",
+      "kind": "new-product",
+      "score": 57,
+      "spec": {
+        "service": "explorer-export",
+        "name": "Explorer Export",
+        "priceUsdc": 0.7,
+        "pitch": "block explorer CSV → clean trade log (swaps, transfers, gas)",
+        "theme": "tax-records",
+        "existing": "new"
+      },
+      "approval": null
+    },
+    {
+      "category": "filings",
+      "kind": "new-product",
+      "score": 52,
+      "spec": {
+        "service": "edgar-digest",
+        "name": "EDGAR Filing Digest",
+        "priceUsdc": 0.21,
+        "pitch": "SEC filing index → typed events with source links",
+        "theme": "filings",
+        "existing": "new"
+      },
+      "approval": null
+    }
+  ],
+  "benchmark": {
+    "paid": {
+      "n": 5,
+      "offers": 8,
+      "entryPrice": 0.01,
+      "leaderShare": 80,
+      "sla": 5,
+      "reqFields": 3.5,
+      "descLen": 390,
+      "ratedShare": 60
+    },
+    "others": {
+      "n": 513,
+      "offers": 3,
+      "entryPrice": 0.05,
+      "leaderShare": 34.31,
+      "sla": 11,
+      "reqFields": 2,
+      "descLen": 202.5,
+      "ratedShare": 7.02
+    },
+    "top": [
+      {
+        "name": "SafeRoute",
+        "payers": 2,
+        "tx30": 2,
+        "usdc30": 0.01,
+        "offers": 8,
+        "entry": 0.01,
+        "leader": true
+      },
+      {
+        "name": "RoysClaw",
+        "payers": 1,
+        "tx30": 9,
+        "usdc30": 0.08,
+        "offers": 13,
+        "entry": 0.01,
+        "leader": true
+      },
+      {
+        "name": "Friday",
+        "payers": 1,
+        "tx30": 9,
+        "usdc30": 0,
+        "offers": 8,
+        "entry": 0.01,
+        "leader": true
+      },
+      {
+        "name": "Charles🟢",
+        "payers": 1,
+        "tx30": 1,
+        "usdc30": 1.14,
+        "offers": 5,
+        "entry": 1,
+        "leader": true
+      },
+      {
+        "name": "ClawOracle",
+        "payers": 1,
+        "tx30": 1,
+        "usdc30": 0.24,
+        "offers": 1,
+        "entry": 10,
+        "leader": false
+      }
+    ],
+    "acts": [
+      {
+        "kind": "entry-product",
+        "why": "수익 판매자의 최저가 중앙값 0.01 USDC < 우리 최저가 0.05",
+        "how": "가장 단순한 엔진으로 0.01~0.02 USDC 입문 상품 1개 운영(첫 거래·평점 확보용). 손해 판매는 하지 않음"
+      },
+      {
+        "kind": "loss-leader",
+        "why": "수익 판매자의 80%가 중앙값의 40% 이하 가격의 '입문 상품'을 둠",
+        "how": "입문 상품 결과에 상위 상품 안내(next step) 1줄 포함"
+      },
+      {
+        "kind": "simpler-input",
+        "why": "수익 판매자 요구 입력 수 중앙값 3.5개 < 우리 5.5개",
+        "how": "필수 입력을 1~2개로 줄이고 나머지는 선택(options)으로"
+      },
+      {
+        "kind": "copy-pattern",
+        "why": "수익 판매자 설명에 더 자주 있는 특징: 긴 설명(≥500자) 42.86%(나머지 0.66%), 입력→출력 명시 22.86%(나머지 5.06%), 속도·SLA 약속 34.29%(나머지 11.82%)",
+        "how": "우리 설명에 같은 '구조'를 적용(문장은 직접 작성, 경쟁사 문구 복사 금지)"
+      },
+      {
+        "kind": "naming",
+        "why": "수익 상품명에 자주 쓰는 말: smart, acp, money, ping, trade, alert, audit, boost",
+        "how": "우리 상품명·키워드에 같은 뜻의 일반어가 빠졌는지 점검"
+      }
+    ]
+  },
+  "descLift": [
+    {
+      "id": "long",
+      "ko": "긴 설명(≥500자)",
+      "paid": 42.86,
+      "other": 0.66,
+      "lift": 64.59
+    },
+    {
+      "id": "io_spec",
+      "ko": "입력→출력 명시",
+      "paid": 22.86,
+      "other": 5.06,
+      "lift": 4.52
+    },
+    {
+      "id": "benefit",
+      "ko": "결과 이득(save·avoid·prevent)",
+      "paid": 17.14,
+      "other": 4.49,
+      "lift": 3.82
+    },
+    {
+      "id": "free_trial",
+      "ko": "무료·체험 언급",
+      "paid": 8.57,
+      "other": 2.72,
+      "lift": 3.15
+    },
+    {
+      "id": "speed",
+      "ko": "속도·SLA 약속",
+      "paid": 34.29,
+      "other": 11.82,
+      "lift": 2.9
+    },
+    {
+      "id": "trust",
+      "ko": "검증·재현성(sha256·결정론)",
+      "paid": 11.43,
+      "other": 5.37,
+      "lift": 2.13
+    }
+  ],
+  "descScores": [
+    {
+      "name": "LLM JSON Repair",
+      "score": 0,
+      "missing": [
+        "입력→출력 명시",
+        "속도·SLA 약속"
+      ],
+      "length": 423
+    },
+    {
+      "name": "Original Lock",
+      "score": 0,
+      "missing": [
+        "입력→출력 명시",
+        "속도·SLA 약속"
+      ],
+      "length": 351
+    },
+    {
+      "name": "Dataset Diff",
+      "score": 0,
+      "missing": [
+        "입력→출력 명시",
+        "속도·SLA 약속"
+      ],
+      "length": 429
+    },
+    {
+      "name": "Brand Batch",
+      "score": 0,
+      "missing": [
+        "입력→출력 명시",
+        "속도·SLA 약속"
+      ],
+      "length": 248
+    },
+    {
+      "name": "LLM Context Packer",
+      "score": 0,
+      "missing": [
+        "입력→출력 명시",
+        "속도·SLA 약속"
+      ],
+      "length": 453
+    }
+  ],
+  "nextBuild": {
+    "id": "explorer-export",
+    "name": "Explorer Export",
+    "category": "trade-records",
+    "stage": "idea",
+    "firstSeen": "2026-12-20",
+    "scores": [
+      {
+        "at": "2026-12-20",
+        "score": 57
+      }
+    ],
+    "lastSeen": "2026-12-20",
+    "priceUsdc": 0.7,
+    "pitch": "block explorer CSV → clean trade log (swaps, transfers, gas)",
+    "approval": null
+  },
+  "errors": 0
+}

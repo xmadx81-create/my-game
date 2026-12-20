@@ -1,0 +1,54 @@
+[
+  {
+    "id": "explorer-export",
+    "name": "Explorer Export",
+    "category": "trade-records",
+    "stage": "idea",
+    "firstSeen": "2026-12-20",
+    "scores": [
+      {
+        "at": "2026-12-20",
+        "score": 57
+      }
+    ],
+    "lastSeen": "2026-12-20",
+    "priceUsdc": 0.7,
+    "pitch": "block explorer CSV → clean trade log (swaps, transfers, gas)",
+    "approval": null
+  },
+  {
+    "id": "edgar-digest",
+    "name": "EDGAR Filing Digest",
+    "category": "filings",
+    "stage": "idea",
+    "firstSeen": "2026-12-20",
+    "scores": [
+      {
+        "at": "2026-12-20",
+        "score": 52
+      }
+    ],
+    "lastSeen": "2026-12-20",
+    "priceUsdc": 0.21,
+    "pitch": "SEC filing index → typed events with source links",
+    "approval": null
+  },
+  {
+    "id": "price-feed-check",
+    "name": "Price Feed Check",
+    "category": "market-data",
+    "stage": "spec",
+    "firstSeen": "2026-12-20",
+    "scores": [
+      {
+        "at": "2026-12-20",
+        "score": 68
+      }
+    ],
+    "lastSeen": "2026-12-20",
+    "priceUsdc": 0.05,
+    "pitch": "buyer-supplied OHLC → gaps, stale bars, outliers",
+    "approval": null,
+    "stageAt": "2026-12-20"
+  }
+]
