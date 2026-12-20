@@ -50,7 +50,7 @@
     "_comment": "주간 성장 사이클. 신상품은 카탈로그 ready 상품만, 주 1개 한도, 'auto-launch' 승인 필요",
     "intervalDays": 7,
     "minLaunchScore": 50,
-    "launchQueue": ["listing-audit", "original-check", "original-lock", "smart-logo-basic", "smart-logo-pro", "selective-edit", "brand-batch", "listen-ready"],
+    "launchQueue": ["listing-audit", "original-check", "original-lock", "smart-logo-basic", "smart-logo-pro", "selective-edit", "brand-batch", "listen-ready", "crypto-trade-receipt", "crypto-gains-schedule", "deemed-cost-snapshot"],
     "maxLaunchesPerWeek": 1,
     "syncAgentDescription": true,
     "_syncComment": "에이전트 설명(AGENT_DESCRIPTION) 변경 시 서버가 자동 반영. 2026-12-20 관리자 지시"

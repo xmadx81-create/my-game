@@ -10,6 +10,7 @@ import { runVerify } from "./verify.js";
 import { runPack } from "./pack.js";
 import { runListingAudit, prevalidateListing } from "./listing.js";
 import { runTradeLog } from "./tradelog.js";
+import { runCryptoRecords, CRYPTO_SERVICES } from "./receipt.js";
 import { runListen } from "./listen.js";
 import { runKdart, prevalidateKdart, DART_SERVICES } from "./kdart.js";
 import { OL_SERVICES, runImageService, prevalidateImage } from "./originallock.js";
@@ -33,6 +34,8 @@ export const SERVICES = {
   "trade-log-normalize": runTradeLog,
   "listen-ready": runListen,
 };
+// Crypto Records Desk (같은 엔진, 3개 상품)
+for (const [name, kind] of Object.entries(CRYPTO_SERVICES)) SERVICES[name] = (req, limits) => runCryptoRecords(kind, req, limits);
 // K-공시 데스크 (비동기: OpenDART 조회)
 for (const name of DART_SERVICES) SERVICES[name] = (req, limits) => runKdart(name, req, limits);
 // OriginalLock 이미지 서비스 (비동기: Python 픽셀 엔진)
@@ -78,6 +81,9 @@ export function resolveService(requirement, offeringName, offerings) {
     }
     if (requirement.image_url !== undefined && requirement.target_color !== undefined) return "selective-edit";
     if (requirement.deliverable !== undefined) return "deliverable-verifier";
+    if (requirement.ledger !== undefined) return "crypto-trade-receipt";
+    if (requirement.snapshot !== undefined || requirement.options?.snapshot !== undefined) return "deemed-cost-snapshot";
+    if (requirement.data !== undefined && (requirement.taxYears === true || requirement.options?.taxYearTimezone !== undefined || requirement.options?.longTermDays !== undefined)) return "crypto-gains-schedule";
     if (requirement.data !== undefined && (requirement.method === "fifo" || requirement.method === "average" || requirement.trades === true)) return "trade-log-normalize";
     if (typeof requirement.document === "string" || (typeof requirement.text === "string" && (requirement.tts === true || requirement.maxChunkChars !== undefined || requirement.player !== undefined || requirement.ssml !== undefined))) return "listen-ready";
     if (typeof requirement.text === "string" && requirement.data === undefined) return "json-repair";

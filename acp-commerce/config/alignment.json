@@ -46,11 +46,12 @@
         "기획재정부"
       ],
       "products": [
-        "trade-log-normalize"
+        "trade-log-normalize",
+        "crypto-trade-receipt",
+        "crypto-gains-schedule",
+        "deemed-cost-snapshot"
       ],
       "candidates": [
-        "Crypto Gains Schedule(과세연도별 실현손익 명세, 1단계)",
-        "Deemed Cost Snapshot(2028-12-31 의제취득가액 평가표, 1단계)",
         "Korea Crypto Tax Estimate 2029(공포 조문 확인 후, 2단계)",
         "Explorer Export to Trade Log(2단계)"
       ]
@@ -148,6 +149,7 @@
       "theme": "tax-records",
       "products": [
         "trade-log-normalize",
+        "deemed-cost-snapshot",
         "listen-ready"
       ],
       "use": "체크리스트의 '거래기록 보관'을 거래기록 정리 도구의 실제 정리 항목(취득가·수수료·중복 제거)과 같은 용어로 설명"
@@ -237,10 +239,10 @@
       "date": "2027-02-23",
       "theme": "tax-records",
       "products": [
-        "trade-log-normalize",
+        "crypto-gains-schedule",
         "listen-ready"
       ],
-      "use": "해외 ETF·코인 세금 계산 예시표를 거래기록 정리·실현손익(FIFO·평균단가) 방식으로 작성"
+      "use": "해외 ETF·코인 세금 계산 예시표를 Crypto Gains Report 실제 출력(과세연도별 실현손익·보유기간)으로 작성"
     },
     {
       "week": 11,

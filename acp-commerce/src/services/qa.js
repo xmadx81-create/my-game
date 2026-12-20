@@ -64,6 +64,20 @@ export function qaCheck(service, result, { maxDeliverableBytes }) {
     }
     push("no_negative_open_qty", result.positions.every((p) => p.openQty >= -1e-9));
   }
+  if (service === "crypto-trade-receipt" || service === "crypto-gains-schedule" || service === "deemed-cost-snapshot") {
+    const sm = result.summary;
+    push("rows_accounted", sm.rowsIn === 0 || sm.posted + sm.duplicatesRemoved + sm.invalidRows + sm.backdatedSkipped === sm.rowsIn);
+    push("ledger_state_hash", result.ledger?.stateHash === sm.stateHash && result.ledger.seq === sm.ledgerSeq);
+    if (!result.receiptsTruncated && result.receipts.length) {
+      let ok = true;
+      for (let i = 1; i < result.receipts.length; i++) if (result.receipts[i].prevHash !== result.receipts[i - 1].hash) ok = false;
+      push("receipt_chain_linked", ok && result.receipts[result.receipts.length - 1].hash === sm.lastHash);
+      const g = result.receipts.reduce((a, r) => a + (r.gain || 0), 0);
+      push("gain_totals_consistent", Math.abs(g - sm.realizedGain) <= 1e-6 * Math.max(1, Math.abs(sm.realizedGain)));
+    }
+    push("disclaimer_present", /Not tax, legal or investment advice/.test(result.disclaimer || ""));
+    push("no_negative_open_qty", Object.values(result.ledger.positions).every((p) => p.avgQty >= -1e-9 && p.lots.every((l) => l.qty >= -1e-9)));
+  }
   if (service === "listen-ready") {
     const sm = result.summary;
     const norm = (x) => x.replace(/\s+/g, " ").trim();

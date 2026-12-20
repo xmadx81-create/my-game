@@ -62,13 +62,11 @@ function parseSide(v, qty) {
   return null;
 }
 
-export function runTradeLog(req, limits) {
+/** 거래기록 정규화(열 자동 인식·방향·중복 제거·시간순 정렬). Trade Log·Crypto Records Desk 공용 */
+export function normalizeTrades(req, limits) {
   const opts = req.options || {};
-  const method = (req.method || opts.method || "fifo").toLowerCase();
-  if (!["fifo", "average"].includes(method)) throw new ServiceError("BAD_METHOD", 'method must be "fifo" or "average"');
   const { columns, records, format } = loadTable(req.data, req.format, limits);
   const map = mapColumns(columns, opts.columns || req.columns || {});
-  const outFormat = req.outputFormat || (format === "json" || format === "jsonl" ? "json" : "csv");
 
   const warnings = [];
   const invalid = [];
@@ -103,6 +101,16 @@ export function runTradeLog(req, limits) {
   // 시간순 정렬 (시간이 없으면 입력 순서 유지)
   const sorted = map.time ? [...trades].sort((a, b) => (a.time < b.time ? -1 : a.time > b.time ? 1 : a.row - b.row)) : trades;
   const outOfOrder = map.time && sorted.some((t, i) => t !== trades[i]);
+
+  return { columns, records, format, map, trades, sorted, invalid, warnings, duplicates, outOfOrder };
+}
+
+export function runTradeLog(req, limits) {
+  const opts = req.options || {};
+  const method = (req.method || opts.method || "fifo").toLowerCase();
+  if (!["fifo", "average"].includes(method)) throw new ServiceError("BAD_METHOD", 'method must be "fifo" or "average"');
+  const { records, format, map, trades, sorted, invalid, warnings, duplicates, outOfOrder } = normalizeTrades(req, limits);
+  const outFormat = req.outputFormat || (format === "json" || format === "jsonl" ? "json" : "csv");
 
   const book = new Map();
   const realizedLots = [];
