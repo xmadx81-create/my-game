@@ -14,5 +14,6 @@ export function cliOps(adapter) {
     async updateAgentDescription(description) { return run(["agent", "update", "--description", description]); },
     async updateOfferingDescription(id, description) { return run(["offering", "update", "--offering-id", id, "--description", description]); },
     async updateOfferingPrice(id, priceUsdc) { return run(["offering", "update", "--offering-id", id, "--price-value", priceUsdc.toFixed(2)]); },
+    async updateOfferingRequirements(id, requirements) { return run(["offering", "update", "--offering-id", id, "--requirements", JSON.stringify(requirements)]); },
   };
 }

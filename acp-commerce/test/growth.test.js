@@ -116,10 +116,11 @@ function fakeOps({ agents = [] } = {}) {
   };
 }
 
-function setup() {
+// 자동 가격 조정 경로 시험: 사용량 우선 모드(지정가 유지)는 끄고 시험 (모드 켜짐 동작은 usage-first.test.js와 아래 보류 시험)
+function setup({ usageFirst = false } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "growth-"));
   const store = new Store(dir);
-  const cfg = { ...cfg0, offerings: JSON.parse(JSON.stringify(cfg0.offerings)) };
+  const cfg = { ...cfg0, policy: { ...cfg0.policy, usageFirst: { ...cfg0.policy.usageFirst, enabled: usageFirst } }, offerings: JSON.parse(JSON.stringify(cfg0.offerings)) };
   return { store, cfg, guard: new Guard(store, cfg.policy), dir };
 }
 
@@ -139,6 +140,16 @@ test("성장 사이클: 승인 없으면 출시·가격변경 보류, 승인 시
   assert.equal(r4.launch.result, "launched");
   assert.equal(ops.calls.filter((c) => c[0] === "create").length, 2);
   assert.ok(r1.products.every((p) => p.priceResult === "unchanged")); // 주문·경쟁 데이터 없음 → 가격 유지
+});
+
+test("성장 사이클: 사용량 우선 모드면 지정가 상품은 경쟁가가 바뀌어도 자동 가격 조정 보류", async () => {
+  const { store, cfg, guard } = setup({ usageFirst: true });
+  guard.approve("price-change", "test");
+  const agents = [{ name: "Cheap", walletAddress: "0xC", offerings: [{ name: "CSV cleaner", description: "data cleaning for csv tables", priceType: "fixed", priceValue: 0.001 }] }];
+  const r = await runGrowthCycle({ store, cfg, ops: fakeOps({ agents }), guard, now: new Date("2026-04-01") });
+  assert.equal((store.state.priceHistory || []).length, 0);
+  const clean = r.products?.find((p) => p.service === "data-clean");
+  if (clean) assert.equal(clean.priceResult, "usage-first: admin price held");
 });
 
 test("성장 사이클: 경쟁가가 더 싸면 중앙값까지 맞추되 절대 하한(0.05) 아래로는 절대 안 내려감", async () => {

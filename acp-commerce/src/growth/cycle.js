@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { RESEARCH_QUERIES, buildSnapshot, analyzeMarket, customerNeeds, scoreCandidates } from "./research.js";
 import { collect, decide } from "./feedback.js";
 import { guardPrice, bounds } from "./priceGuard.js";
+import { usageFirstPrice } from "./usageFirst.js";
 import { findComparable, MATCHERS, medianPrice } from "../core/pricing.js";
 import { CATALOG, toOffering } from "./catalog.js";
 import { imageEngineReady } from "./launchQueue.js";
@@ -65,7 +66,8 @@ export async function runGrowthCycle({ store, cfg, ops, guard, now = new Date(),
     if (d.priceAction === "match") requested = d.target;
     const prevM = lastCycle?.products?.find((x) => x.service === p.service)?.metrics;
     const evidenceChanged = !prevM || JSON.stringify(prevM) !== JSON.stringify({ orders: m.orders, completed: m.completed, rejected: m.rejected, price: m.feedback.price });
-    const g = d.priceAction === "hold" ? { priceUsdc: p.priceUsdc, changed: false } : guardPrice({ product: p, requested: r2(requested), history: state.priceHistory || [], policy, now, evidenceChanged, mode: d.priceAction === "match" ? "match" : "step" });
+    const uf = usageFirstPrice(p.service, policy) !== null; // 사용량 우선 모드: 지정가 유지, 자동 조정 보류
+    const g = d.priceAction === "hold" || uf ? { priceUsdc: p.priceUsdc, changed: false } : guardPrice({ product: p, requested: r2(requested), history: state.priceHistory || [], policy, now, evidenceChanged, mode: d.priceAction === "match" ? "match" : "step" });
 
     let priceResult = "unchanged";
     if (g.changed) {
@@ -82,7 +84,8 @@ export async function runGrowthCycle({ store, cfg, ops, guard, now = new Date(),
           p.priceUsdc = g.priceUsdc;
         } else priceResult = "offering not found on marketplace";
       }
-    } else if (g.blocked) priceResult = `blocked by guard: ${g.blocked}`;
+    } else if (uf) priceResult = "usage-first: admin price held";
+    else if (g.blocked) priceResult = `blocked by guard: ${g.blocked}`;
 
     for (const b of d.backlog) if (!state.backlog.some((x) => x.title === b.title && x.service === b.service && !x.doneAt)) state.backlog.push({ ...b, createdAt: now.toISOString() });
     products.push({ service: p.service, name: p.name, priceUsdc: p.priceUsdc, bounds: bounds(p, policy), decision: d.decision, priceAction: d.priceAction, priceResult, reasons: d.reasons, competitorLowest, competitorMedian, competitors: comparable.length, metrics: { orders: m.orders, completed: m.completed, rejected: m.rejected, price: m.feedback.price } });
@@ -99,6 +102,7 @@ export async function runGrowthCycle({ store, cfg, ops, guard, now = new Date(),
   let launch = null;
   if (pick && launchedThisWeek < (gp.maxLaunchesPerWeek ?? 1)) {
     const offering = toOffering(CATALOG.find((c) => c.service === pick.service));
+    offering.priceUsdc = usageFirstPrice(pick.service, policy) ?? offering.priceUsdc;
     if (dryRun) launch = { service: pick.service, result: "would launch (dry-run)" };
     else if (!guard.isApproved("auto-launch")) launch = { service: pick.service, result: "pending approval (auto-launch)" };
     else {

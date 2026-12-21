@@ -90,8 +90,7 @@
         }
       },
       "required": [
-        "data",
-        "outputFormat"
+        "data"
       ]
     },
     "deliverable": "JSON: {summary, operationsLog, columns, output:{format,rows,data}, qa, sha256}"

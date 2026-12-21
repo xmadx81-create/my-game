@@ -4,6 +4,7 @@ import { CATALOG, toOffering } from "./catalog.js";
 import { registerOfferings, IMAGE_SERVICES } from "../services/index.js";
 import { spawnSync } from "node:child_process";
 import { DART_SERVICES, kdartReady } from "../services/kdart.js";
+import { usageFirstPrice } from "./usageFirst.js";
 
 // 이미지 상품은 엔진 의존성이 서버에 있어야 주문을 처리할 수 있다 → 없으면 출시 보류 (설치 후 다음 기동 때 출시)
 let engineOk = null;
@@ -25,6 +26,7 @@ export async function processLaunchQueue({ cfg, store, guard, ops, log = () => {
     if (DART_SERVICES.includes(service) && !(await kdartReady())) { results.push({ service, result: "pending OPENDART_API_KEY (sudo acpctl setkey opendart)" }); continue; }
     if (!guard.isApproved("auto-launch")) { results.push({ service, result: "pending approval (auto-launch)" }); continue; }
     const offering = toOffering(c);
+    offering.priceUsdc = usageFirstPrice(service, cfg.policy) ?? offering.priceUsdc; // 사용량 우선 모드: 지정가로 첫 등록
     let id = null;
     const existing = (await ops.listOfferings().catch(() => [])).find((o) => o.name === offering.name);
     if (existing) id = existing.id ?? null;

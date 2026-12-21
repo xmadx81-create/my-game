@@ -15,6 +15,7 @@ import { cliOps } from "../growth/acpOps.js";
 import { runGrowthCycle, toMarkdown } from "../growth/cycle.js";
 import { processLaunchQueue } from "../growth/launchQueue.js";
 import { syncAgentDescription, syncOfferingDescriptions, approvalWarnings, RENEW_HINT } from "../growth/agentProfile.js";
+import { syncUsageFirst } from "../growth/usageFirst.js";
 
 const cfg = loadConfig();
 const store = new Store(cfg.dataDir);
@@ -71,7 +72,8 @@ const launchTick = () => processLaunchQueue({ store, cfg, guard, ops: cliOps(ada
 const profileTick = () => {
   for (const w of approvalWarnings(store.state.approvals)) console.warn(`[approval] '${w.action}' ${w.status}${w.expiresAt ? ` (${w.expiresAt.slice(0, 10)})` : ""} → 갱신: ${RENEW_HINT[w.action]}`);
   return syncAgentDescription({ cfg, store, ops: cliOps(adapter), log: console.log }).catch((e) => console.error(`[agent-profile] failed: ${e.message}`))
-    .then(() => syncOfferingDescriptions({ cfg, store, ops: cliOps(adapter), log: console.log }).catch((e) => console.error(`[offering-profile] failed: ${e.message}`)));
+    .then(() => syncOfferingDescriptions({ cfg, store, ops: cliOps(adapter), log: console.log }).catch((e) => console.error(`[offering-profile] failed: ${e.message}`)))
+    .then(() => syncUsageFirst({ cfg, store, guard, ops: cliOps(adapter), log: console.log }).catch((e) => console.error(`[usage-first] failed: ${e.message}`)));
 };
 setTimeout(profileTick, 3 * 60 * 1000);
 setTimeout(launchTick, 2 * 60 * 1000);

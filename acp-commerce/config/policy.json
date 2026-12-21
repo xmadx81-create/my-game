@@ -59,6 +59,21 @@
     "_sprintComment": "목요일 상품 개발 스프린트가 만든 상품(시험 통과·승인 불필요 분야)을 launchQueue에 자동 추가. 2026-12-20 관리자 지시 \"자동 출시로\". 실제 등록은 auto-launch 승인 유효기간 안에서만",
     "_syncComment": "에이전트 설명(AGENT_DESCRIPTION) 변경 시 서버가 자동 반영. 2026-12-20 관리자 지시"
   },
+  "usageFirst": {
+    "_comment": "사용량 우선 모드. 2026-12-21 관리자 지시 \"문턱을 낮추고 사용량을 늘리는 식으로 방향성을 바꾸자\". 아래 지정가를 판매 중 상품에 자동 반영('price-change' 승인 필요), 모드가 켜진 동안 자동 가격 조정은 보류. 끄려면 enabled=false (가격은 그대로 유지되며 이후 자동 조정이 다시 적용됨)",
+    "enabled": true,
+    "since": "2026-12-21",
+    "maxPriceUsdc": 0.2,
+    "syncRequirements": true,
+    "_tiers": "진입 0.01: 가벼운 텍스트·데이터 도구 / 기본 0.02: 처리량이 큰 데이터 도구 / 이미지 0.03 / 고급 0.05 / 묶음(이미지 10장) 0.15",
+    "prices": {
+      "json-repair": 0.01, "context-pack": 0.01, "deliverable-verifier": 0.01, "data-validate": 0.01, "data-clean": 0.01, "email-list-clean": 0.01, "crypto-trade-receipt": 0.01, "listing-audit": 0.01, "original-check": 0.01,
+      "data-transform": 0.02, "data-diff": 0.02, "pii-mask": 0.02, "listen-ready": 0.02, "deemed-cost-snapshot": 0.02, "csv-to-json": 0.02, "json-flatten": 0.02, "schema-infer": 0.02, "trade-log-normalize": 0.02,
+      "original-lock": 0.03, "smart-logo-basic": 0.03, "selective-edit": 0.03,
+      "crypto-gains-schedule": 0.05, "smart-logo-pro": 0.05,
+      "brand-batch": 0.15
+    }
+  },
   "priceGuard": {
     "_comment": "무한 인하 방지: 하한(정책·원가·기준가 대비 -30%), 1회 ±10%, 쿨다운 7일, 근거 없는 연속 인하 금지",
     "floorUsdc": 0.05,
