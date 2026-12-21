@@ -94,6 +94,13 @@ export function qaCheck(service, result, { maxDeliverableBytes }) {
     push("verdict_consistent", result.verdict === (req.every((c) => c.passed) ? "pass" : "fail"));
     push("recommendation_consistent", result.recommendation === (result.verdict === "pass" ? "approve" : "reject"));
   }
+  if (service === "receipt-qa") {
+    const sm = result.summary, rs = result.results;
+    push("documents_accounted", rs.length === sm.documents && sm.pass + sm.review + sm.fail === sm.documents);
+    push("verdict_consistent", rs.every((r) => r.verdict === (r.issues.some((i) => i.severity === "error") ? "FAIL" : r.issues.some((i) => i.severity === "warn") ? "REVIEW" : "PASS")));
+    push("review_queue_complete", result.reviewQueue.length === sm.review + sm.fail);
+    push("csv_rows", result.output.data.split("\n").length === rs.length + 1);
+  }
   if (service === "context-pack") {
     const o = result.output;
     try {

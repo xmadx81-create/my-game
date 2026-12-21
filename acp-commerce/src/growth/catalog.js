@@ -182,6 +182,18 @@ export const CATALOG = [
   },
   // ---- 2026-12-20 관리자 지시: "운전 중 보고서 듣기" 편의 상품 5종 기획 → 1위 출시 (원가 0: 규칙 기반 + 기기 내장 음성) ----
   {
+    service: "receipt-qa",
+    name: "Receipt & Invoice QA",
+    status: "ready",
+    priceUsdc: 0.01,
+    slaMinutes: 5,
+    keywords: ["receipt check", "invoice check", "invoice validation", "receipt verification", "ocr qa", "extraction qa", "expense audit", "duplicate invoice", "bookkeeping", "accounts payable", "vat check", "tax id check"],
+    rationale: "2026-12-21 ACP 조사(에이전트 628곳·관련 상품 1,096개): 영수증·청구서 '추출'은 0.02~2 USDC로 여럿 있으나(LLM), 추출 결과를 장부·지급 전에 검사하는 상품은 단일 규칙 검사 1건뿐. LLM 추출의 계산 오류·환각을 결정적으로 잡는 검수 단계(추출 상품 뒤에 붙는 반복 호출형). 사용량 우선 0.01",
+    description: "Use after OCR/LLM extraction, before you book or pay. Send up to 200 extracted receipts/invoices as JSON (any field names, EN/KR/JP aliases) -> PASS/REVIEW/FAIL per document with reasons: quantity x unit price, lines = subtotal, subtotal - discount + tax + fees = total, implied tax rate, dates (future, range, due), currency and decimals, duplicates (incl. your history), tax-ID checksum (KR, AU, JP T-number; EU VAT/GSTIN/EIN format) and values not found in the source text (extractor hallucinations). Review queue + CSV. Deterministic, no LLM, sha256. Data QA, not accounting advice.",
+    requirements: { type: "object", properties: { documents: { type: "array", description: "Extracted receipts/invoices: [{vendor, date, currency, lineItems[{description, quantity, unitPrice, amount}], subtotal, tax, total, invoiceNumber?, vendorTaxId?, sourceText?}]. Any field names (merchant_name, grand_total, vat, 공급가액, 합계...)." }, rules: { type: "object", description: "Optional: {currency:'USD', taxRates:[0.1], requiredFields:[...], maxTotal, dateFrom, dateTo, dateOrder:'dmy'|'mdy', tolerance, asOf}" }, history: { type: "array", description: "Optional: previously booked documents [{vendor, invoiceNumber, date, total}] for duplicate detection" } }, required: ["documents"] },
+    deliverable: "JSON: {summary{documents, pass, review, fail, passRate, duplicates, totalsByCurrency}, reviewQueue[{id, verdict, reasons}], results[{id, verdict, score, computed{lineSum, expectedTotal, impliedTaxRate, taxMode}, issues[{check, severity, message, expected, actual}], passed[], grounding, taxId}], output{csv}, notes, qa, sha256}",
+  },
+  {
     service: "listen-ready",
     name: "Listen-Ready Script",
     status: "ready",

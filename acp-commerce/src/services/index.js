@@ -12,6 +12,7 @@ import { runListingAudit, prevalidateListing } from "./listing.js";
 import { runTradeLog } from "./tradelog.js";
 import { runCryptoRecords, CRYPTO_SERVICES } from "./receipt.js";
 import { runListen } from "./listen.js";
+import { runReceiptQa } from "./receiptqa.js";
 import { runKdart, prevalidateKdart, DART_SERVICES } from "./kdart.js";
 import { OL_SERVICES, runImageService, prevalidateImage } from "./originallock.js";
 import { qaCheck, buildDeliverable } from "./qa.js";
@@ -33,6 +34,7 @@ export const SERVICES = {
   "listing-audit": runListingAudit,
   "trade-log-normalize": runTradeLog,
   "listen-ready": runListen,
+  "receipt-qa": runReceiptQa,
 };
 // Crypto Records Desk (같은 엔진, 3개 상품)
 for (const [name, kind] of Object.entries(CRYPTO_SERVICES)) SERVICES[name] = (req, limits) => runCryptoRecords(kind, req, limits);
@@ -81,6 +83,7 @@ export function resolveService(requirement, offeringName, offerings) {
     }
     if (requirement.image_url !== undefined && requirement.target_color !== undefined) return "selective-edit";
     if (requirement.deliverable !== undefined) return "deliverable-verifier";
+    if (Array.isArray(requirement.documents) || requirement.receipt !== undefined || requirement.invoice !== undefined || Array.isArray(requirement.receipts) || Array.isArray(requirement.invoices)) return "receipt-qa";
     if (requirement.ledger !== undefined) return "crypto-trade-receipt";
     if (requirement.snapshot !== undefined || requirement.options?.snapshot !== undefined) return "deemed-cost-snapshot";
     if (requirement.data !== undefined && (requirement.taxYears === true || requirement.options?.taxYearTimezone !== undefined || requirement.options?.longTermDays !== undefined)) return "crypto-gains-schedule";
