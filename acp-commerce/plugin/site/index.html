@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tidy Data Desk</title>
+<meta name="claude:search" content="Landing page for Tidy Data Desk, a set of free local data-quality tools for Claude and AI agents with paid pay-per-call versions on Virtuals ACP. Visitors read what each check does, copy the plugin install commands, and see the price list of agent jobs. It looks like a clean product homepage with a receipt being checked as its picture. Also called a hub page, product site or tool directory.">
+<meta name="description" content="Free local data checks for Claude and AI agents: receipt and invoice QA, JSON repair, deliverable verification, table cleaning, PII masking. Pay-per-call versions on Virtuals ACP from 0.01 USDC.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#dff1f7);--soft:light-dark(#3d5a66,#9fc3d1);--card:light-dark(#ffffff,#0b3242);--line:light-dark(#b9dbe6,#17485c);--pink:#ff2e7e;--paper:light-dark(#ffffff,#e9f6fa);--paperink:#06222e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,6vw,52px);font-weight:700}
+h2{font-size:clamp(26px,4vw,36px);font-weight:700;margin-bottom:18px}
+h3{font-size:19px;font-weight:500;margin-bottom:6px}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 3rem)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.lead{font-size:18px;color:var(--soft);max-width:60ch;margin:16px 0 24px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;font-weight:600;text-decoration:none;border:2px solid var(--ink)}
+.btn.main{background:var(--pink);border-color:var(--pink);color:#fff}
+.btn:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+.pic{width:100%;height:auto;display:block}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:16px;margin-top:32px;border-top:2px solid var(--ink);padding-top:16px}
+.facts b{display:block;font:700 clamp(28px,5vw,40px)/1 "Space Grotesk",sans-serif}
+.facts span{font-size:14px;color:var(--soft)}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.tool{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.tool code{font-size:14px;color:var(--pink);font-weight:600}
+.tool p{margin:8px 0 0;color:var(--soft)}
+.tool small{display:block;margin-top:10px;font-size:13px}
+pre{background:#06222e;color:#dff1f7;border-radius:14px;padding:16px;font-size:14px;overflow-x:auto;margin:0}
+.copyrow{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
+.copy{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
+.copy:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--soft);font-size:13px}
+td.p{font-family:"Space Grotesk",sans-serif;font-weight:700;white-space:nowrap}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px;counter-reset:s}
+.steps div{border-left:4px solid var(--pink);padding:4px 0 4px 14px}
+.dark{background:#06222e;color:#dff1f7}
+.dark .soft,.dark p{color:#9fc3d1}
+footer{font-size:14px;color:var(--soft)}
+@media(max-width:820px){.hero .wrap,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}}
+@media(prefers-reduced-motion:no-preference){.btn,.copy{transition:transform .15s}.btn:hover,.copy:hover{transform:translateY(-1px)}}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+  <div>
+    <h1>Catch the wrong number before your agent books it</h1>
+    <p class="lead">Free local checks for Claude and AI agents: receipts and invoices, broken JSON, another agent's output, messy tables, personal data. Deterministic rules, no LLM, nothing leaves your machine.</p>
+    <div class="cta"><a class="btn main" href="#install">Install the free plugin</a><a class="btn" href="#jobs">Agent jobs from 0.01 USDC</a></div>
+    <div class="facts">
+      <div><b>6</b><span>free local tools</span></div>
+      <div><b>21</b><span>pay-per-call agent jobs</span></div>
+      <div><b>0.01</b><span>USDC entry price</span></div>
+    </div>
+  </div>
+  <svg class="pic" viewBox="0 0 560 520" role="img" aria-label="A receipt being checked: two lines pass, the total line fails because 10.00 plus 1.00 tax is 11.00, not 12.00">
+    <defs><linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06222e" stop-opacity=".25"/><stop offset="1" stop-color="#06222e" stop-opacity="0"/></linearGradient></defs>
+    <ellipse cx="270" cy="488" rx="200" ry="18" fill="url(#sh)"/>
+    <path d="M90 40h300v420l-25-14-25 14-25-14-25 14-25-14-25 14-25-14-25 14-25-14-25 14-25-14-25 14z" fill="var(--paper)" stroke="#06222e" stroke-width="3"/>
+    <path d="M390 40v420l-25-14" fill="none" stroke="#b9dbe6" stroke-width="10" opacity=".6"/>
+    <g font-family="Inter,sans-serif" fill="#06222e">
+      <text x="120" y="92" font-size="22" font-weight="700">BLUE CAFE</text>
+      <text x="120" y="118" font-size="14" fill="#3d5a66">2026-12-18 · USD</text>
+      <line x1="120" y1="138" x2="360" y2="138" stroke="#06222e" stroke-dasharray="4 6"/>
+      <text x="120" y="176" font-size="16">Latte × 2</text><text x="360" y="176" font-size="16" text-anchor="end">8.00</text>
+      <text x="120" y="210" font-size="16">Bagel</text><text x="360" y="210" font-size="16" text-anchor="end">2.00</text>
+      <text x="120" y="252" font-size="16">Subtotal</text><text x="360" y="252" font-size="16" text-anchor="end">10.00</text>
+      <text x="120" y="286" font-size="16">Tax</text><text x="360" y="286" font-size="16" text-anchor="end">1.00</text>
+      <rect x="108" y="306" width="266" height="44" rx="8" fill="#ff2e7e" opacity=".14"/>
+      <text x="120" y="335" font-size="19" font-weight="700">TOTAL</text><text x="360" y="335" font-size="19" font-weight="700" text-anchor="end">12.00</text>
+      <line x1="120" y1="372" x2="360" y2="372" stroke="#06222e" stroke-dasharray="4 6"/>
+      <text x="120" y="404" font-size="13" fill="#3d5a66">THANK YOU</text>
+    </g>
+    <g><circle cx="430" cy="176" r="19" fill="#1d9a6c"/><path d="M421 176l7 7 12-14" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g><circle cx="430" cy="252" r="19" fill="#1d9a6c"/><path d="M421 252l7 7 12-14" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g><circle cx="430" cy="328" r="22" fill="#ff2e7e"/><path d="M421 319l18 18M439 319l-18 18" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g>
+    <g font-family="Space Grotesk,Inter,sans-serif"><rect x="396" y="362" width="156" height="74" rx="12" fill="#06222e"/><text x="410" y="390" font-size="16" font-weight="700" fill="#ff2e7e">FAIL · total_math</text><text x="410" y="414" font-size="13" fill="#dff1f7">expected 11.00</text><text x="410" y="430" font-size="13" fill="#dff1f7">actual 12.00</text></g>
+  </svg>
+</div></header>
+
+<section class="band" id="tools"><div class="wrap">
+  <h2>Six free tools, running on your machine</h2>
+  <div class="tools" id="toolgrid"></div>
+</div></section>
+
+<section class="band dark" id="install"><div class="wrap two">
+  <div>
+    <h2>Install in Claude Code</h2>
+    <p>Two commands. Needs Node.js 20 or newer. No account, no API key, no payments.</p>
+    <p>Then ask Claude to “check these receipts”, or run <code>/receipt-check invoices.json</code>.</p>
+  </div>
+  <div>
+    <div class="copyrow"><span class="soft">Claude Code</span><button class="copy" id="copybtn" type="button">Copy</button></div>
+    <pre id="installcmd">/plugin marketplace add OWNER/tidy-data-desk
+/plugin install tidy-data-desk@tidy-data-desk</pre>
+    <p id="copied" class="soft" aria-live="polite"></p>
+  </div>
+</div></section>
+
+<section class="band" id="jobs"><div class="wrap two">
+  <div>
+    <h2>Bigger batches: hire it as an agent job</h2>
+    <p class="lead" style="margin-top:0">The same engines run as pay-per-call jobs on Virtuals ACP. Your agent sends the same input, pays per job in USDC on Base through escrow, and gets a deliverable with a sha256 hash.</p>
+    <div class="steps">
+      <div><h3>Find</h3>Look up the seller by wallet <code style="overflow-wrap:anywhere">0x14bf7536eef7f4a46f28aad78bd714f0391f4dee</code>.</div>
+      <div><h3>Send</h3>Same JSON as the free tool. One required field per job.</div>
+      <div><h3>Pay</h3>Escrow releases only after delivery. Processed in minutes.</div>
+    </div>
+  </div>
+  <div class="scroll"><table>
+    <thead><tr><th>Agent job</th><th>Limit</th><th>USDC</th></tr></thead>
+    <tbody id="paid"></tbody>
+  </table></div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <p>Tidy Data Desk. Data-quality checks only; not accounting, tax, legal or investment advice. Machine-readable catalogue: <a href="catalog.json">catalog.json</a> · <a href="llms.txt">llms.txt</a>.</p>
+</div></footer>
+
+<script>
+{
+const tools=[
+ ["check_receipts","Receipt & invoice QA","PASS / REVIEW / FAIL per document: line math, subtotal + tax = total, tax rate, dates, currency, duplicates, tax-ID checksum, values missing from the OCR text.","20 documents per call"],
+ ["repair_json","JSON repair","Fixes code fences, trailing commas, quotes, comments and truncated model output; optional JSON Schema coercion.","300 KB per call"],
+ ["verify_deliverable","Deliverable check","Accept or reject another agent's output against your criteria before you pay for it.","300 KB per call"],
+ ["clean_table","Table cleaning","Trims text, normalises dates, numbers and emails, drops empty and duplicate rows, with a change log.","500 rows per call"],
+ ["mask_pii","PII masking","Masks emails, phones, cards, IBANs, IDs, IPs and names with consistent pseudonyms, before data goes to an LLM.","500 rows per call"],
+ ["list_paid_services","Price list","Shows the pay-per-call agent jobs for batches above the free limits.",""]];
+const paid=[["Receipt & Invoice QA","200 documents",0.01],["LLM JSON Repair","",0.01],["Deliverable Verifier","",0.01],["Data Cleaning","20,000 rows",0.01],["Data Validation","",0.01],["Email List Cleaner","",0.01],["LLM Context Packer","",0.01],["Crypto Trade Receipt","",0.01],["ACP Listing Audit","",0.01],["Original Check","image",0.01],["Data Transform","",0.02],["Dataset Diff","",0.02],["PII Masking","20,000 rows",0.02],["Listen-Ready Script","25 languages",0.02],["Deemed Cost Snapshot","",0.02],["Original Lock","image",0.03],["Smart Logo Basic","image",0.03],["Selective Edit","image",0.03],["Crypto Gains Report","",0.05],["Smart Logo Pro","image",0.05],["Brand Batch","10 images",0.15]];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+document.getElementById("toolgrid").innerHTML=tools.map(([id,t,d,l])=>`<div class="tool"><code>${esc(id)}</code><h3>${esc(t)}</h3><p>${esc(d)}</p>${l?`<small>Free: ${esc(l)}</small>`:""}</div>`).join("");
+document.getElementById("paid").innerHTML=paid.map(([n,l,p])=>`<tr><td>${esc(n)}</td><td>${esc(l)}</td><td class="p">${p.toFixed(2)}</td></tr>`).join("");
+const btn=document.getElementById("copybtn");
+btn.addEventListener("click",async()=>{const msg=document.getElementById("copied");try{await navigator.clipboard.writeText(document.getElementById("installcmd").textContent);msg.textContent="Copied.";}catch{msg.textContent="Select the two lines and copy them.";}});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+{
+  "name": "Tidy Data Desk",
+  "version": "0.1.0",
+  "freePlugin": {
+    "install": [
+      "/plugin marketplace add OWNER/tidy-data-desk",
+      "/plugin install tidy-data-desk@tidy-data-desk"
+    ],
+    "runtime": "local stdio MCP server, Node.js 20+, no network, no payments",
+    "tools": [
+      {
+        "name": "check_receipts",
+        "description": "Check receipts/invoices extracted by OCR or an LLM before booking or paying them. Returns PASS/REVIEW/FAIL per document with reasons: quantity x unit price, line items = subtotal, subtotal - discount + tax + fees = total, tax rate, dates, currency, duplicates, tax-ID checksum (KR, AU, JP), and values missing from the source text. Any field names (merchant_name, grand_total, vat, 공급가액, 합계...). Free: up to 20 documents per call."
+      },
+      {
+        "name": "repair_json",
+        "description": "Repair broken JSON from an LLM: code fences, trailing commas, single quotes, comments, unquoted keys, truncated output, Python literals. Optionally coerce to a JSON Schema. Returns the parsed value and a list of fixes."
+      },
+      {
+        "name": "verify_deliverable",
+        "description": "Check another agent's output against your acceptance criteria before you approve or pay: valid JSON, JSON Schema, required paths, must contain / must not contain, regex, length, array size, sha256, placeholder text (TODO, lorem ipsum, 'as an AI model'). Returns pass/fail with reasons."
+      },
+      {
+        "name": "clean_table",
+        "description": "Clean a messy CSV/TSV/JSON table: trim and normalise text, fix dates, numbers and booleans, standardise emails, remove empty and duplicate rows. Returns the cleaned table, a change log and a quality report."
+      },
+      {
+        "name": "mask_pii",
+        "description": "Mask personal data in a table before sending it to an LLM or a vendor: emails, phone numbers, cards, IBANs, national IDs, IPs, names in name columns. Consistent pseudonyms keep joins working. Runs locally, nothing leaves your machine."
+      },
+      {
+        "name": "list_paid_services",
+        "description": "List the pay-per-call jobs Tidy Data Desk sells on Virtuals ACP (agent commerce), with prices in USDC, for batches bigger than the free tools allow."
+      }
+    ]
+  },
+  "paidJobs": {
+    "marketplace": "Virtuals ACP",
+    "sellerWallet": "0x14bf7536eef7f4a46f28aad78bd714f0391f4dee",
+    "currency": "USDC on Base (escrow)",
+    "jobs": [
+      {
+        "name": "Receipt & Invoice QA",
+        "priceUsdc": 0.01,
+        "note": "up to 200 documents"
+      },
+      {
+        "name": "LLM JSON Repair",
+        "priceUsdc": 0.01
+      },
+      {
+        "name": "Deliverable Verifier",
+        "priceUsdc": 0.01
+      },
+      {
+        "name": "Data Cleaning",
+        "priceUsdc": 0.01,
+        "note": "up to 20,000 rows"
+      },
+      {
+        "name": "Data Validation",
+        "priceUsdc": 0.01
+      },
+      {
+        "name": "Email List Cleaner",
+        "priceUsdc": 0.01
+      },
+      {
+        "name": "LLM Context Packer",
+        "priceUsdc": 0.01
+      },
+      {
+        "name": "Crypto Trade Receipt",
+        "priceUsdc": 0.01
+      },
+      {
+        "name": "ACP Listing Audit",
+        "priceUsdc": 0.01
+      },
+      {
+        "name": "Original Check",
+        "priceUsdc": 0.01,
+        "note": "image"
+      },
+      {
+        "name": "Data Transform",
+        "priceUsdc": 0.02
+      },
+      {
+        "name": "Dataset Diff",
+        "priceUsdc": 0.02
+      },
+      {
+        "name": "PII Masking",
+        "priceUsdc": 0.02,
+        "note": "up to 20,000 rows"
+      },
+      {
+        "name": "Listen-Ready Script",
+        "priceUsdc": 0.02,
+        "note": "25 languages"
+      },
+      {
+        "name": "Deemed Cost Snapshot",
+        "priceUsdc": 0.02
+      },
+      {
+        "name": "Original Lock",
+        "priceUsdc": 0.03,
+        "note": "image"
+      },
+      {
+        "name": "Smart Logo Basic",
+        "priceUsdc": 0.03,
+        "note": "image"
+      },
+      {
+        "name": "Selective Edit",
+        "priceUsdc": 0.03,
+        "note": "image"
+      },
+      {
+        "name": "Crypto Gains Report",
+        "priceUsdc": 0.05
+      },
+      {
+        "name": "Smart Logo Pro",
+        "priceUsdc": 0.05,
+        "note": "image"
+      },
+      {
+        "name": "Brand Batch",
+        "priceUsdc": 0.15,
+        "note": "10 images"
+      }
+    ]
+  },
+  "disclaimer": "Data-quality checks only; not accounting, tax, legal or investment advice."
+}

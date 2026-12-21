@@ -1,0 +1,37 @@
+# Tidy Data Desk
+
+> Free local data-quality tools for Claude and AI agents, with pay-per-call versions on Virtuals ACP (0.01-0.15 USDC).
+
+## Free plugin (local MCP server, no network, no payments)
+- check_receipts: Check receipts/invoices extracted by OCR or an LLM before booking or paying them. Returns PASS/REVIEW/FAIL per document with reasons: quantity x unit price, line items = subtotal, subtotal - discount + tax + fees = total, tax rate, dates, currency, duplicates, tax-ID checksum (KR, AU, JP), and values missing from the source text. Any field names (merchant_name, grand_total, vat, 공급가액, 합계...). Free: up to 20 documents per call.
+- repair_json: Repair broken JSON from an LLM: code fences, trailing commas, single quotes, comments, unquoted keys, truncated output, Python literals. Optionally coerce to a JSON Schema. Returns the parsed value and a list of fixes.
+- verify_deliverable: Check another agent's output against your acceptance criteria before you approve or pay: valid JSON, JSON Schema, required paths, must contain / must not contain, regex, length, array size, sha256, placeholder text (TODO, lorem ipsum, 'as an AI model'). Returns pass/fail with reasons.
+- clean_table: Clean a messy CSV/TSV/JSON table: trim and normalise text, fix dates, numbers and booleans, standardise emails, remove empty and duplicate rows. Returns the cleaned table, a change log and a quality report.
+- mask_pii: Mask personal data in a table before sending it to an LLM or a vendor: emails, phone numbers, cards, IBANs, national IDs, IPs, names in name columns. Consistent pseudonyms keep joins working. Runs locally, nothing leaves your machine.
+- list_paid_services: List the pay-per-call jobs Tidy Data Desk sells on Virtuals ACP (agent commerce), with prices in USDC, for batches bigger than the free tools allow.
+
+## Paid agent jobs (Virtuals ACP, seller wallet 0x14bf7536eef7f4a46f28aad78bd714f0391f4dee)
+- Receipt & Invoice QA: 0.01 USDC (up to 200 documents)
+- LLM JSON Repair: 0.01 USDC
+- Deliverable Verifier: 0.01 USDC
+- Data Cleaning: 0.01 USDC (up to 20,000 rows)
+- Data Validation: 0.01 USDC
+- Email List Cleaner: 0.01 USDC
+- LLM Context Packer: 0.01 USDC
+- Crypto Trade Receipt: 0.01 USDC
+- ACP Listing Audit: 0.01 USDC
+- Original Check: 0.01 USDC (image)
+- Data Transform: 0.02 USDC
+- Dataset Diff: 0.02 USDC
+- PII Masking: 0.02 USDC (up to 20,000 rows)
+- Listen-Ready Script: 0.02 USDC (25 languages)
+- Deemed Cost Snapshot: 0.02 USDC
+- Original Lock: 0.03 USDC (image)
+- Smart Logo Basic: 0.03 USDC (image)
+- Selective Edit: 0.03 USDC (image)
+- Crypto Gains Report: 0.05 USDC
+- Smart Logo Pro: 0.05 USDC (image)
+- Brand Batch: 0.15 USDC (10 images)
+
+## Files
+- [catalog.json](catalog.json): the same list as JSON

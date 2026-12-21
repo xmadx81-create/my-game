@@ -1,0 +1,14 @@
+{
+  "name": "tidy-data-desk",
+  "description": "Tidy Data Desk: free local data-quality checks for Claude (receipt/invoice QA, JSON repair, deliverable verification, table cleaning, PII masking).",
+  "owner": {
+    "name": "Tidy Data Desk"
+  },
+  "plugins": [
+    {
+      "name": "tidy-data-desk",
+      "source": "./tidy-data-desk",
+      "description": "Free local data checks: receipt/invoice QA, JSON repair, deliverable verification, table cleaning, PII masking."
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "tidy-data-desk",
+  "version": "0.1.0",
+  "description": "Free local data checks for agents and analysts: receipt/invoice QA, JSON repair, deliverable verification, table cleaning and PII masking. Deterministic, no LLM, no network, no account.",
+  "author": {
+    "name": "Tidy Data Desk"
+  },
+  "keywords": [
+    "receipts",
+    "invoices",
+    "ocr",
+    "qa",
+    "json",
+    "pii",
+    "data-cleaning",
+    "agents",
+    "acp"
+  ],
+  "license": "MIT",
+  "icon": ".claude-plugin/icon.png"
+}
