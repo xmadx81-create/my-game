@@ -1,10 +1,10 @@
 {
-  "at": "2026-12-21T00:54:01.015Z",
+  "at": "2026-12-21T22:33:03.842Z",
   "agents": 867,
   "sellers": 518,
   "walletsChecked": 518,
   "paidSellers": 4,
-  "payers": 4,
+  "payers": 5,
   "customers": [
     {
       "payer": "0x238e541b",
@@ -14,6 +14,15 @@
       "sellers": [
         "RoysClaw",
         "Friday"
+      ]
+    },
+    {
+      "payer": "0xc9c7b38c",
+      "who": null,
+      "sellersPaid": 1,
+      "tx30": 1,
+      "sellers": [
+        "SafeRoute"
       ]
     },
     {
@@ -49,7 +58,7 @@
       "id": "onchain-data",
       "ko": "온체인 데이터 정리",
       "score": 74,
-      "tx30": 21,
+      "tx30": 22,
       "usdc30": 0.34,
       "paid30": 4,
       "sellers": 283,
@@ -59,7 +68,7 @@
       "id": "verification",
       "ko": "납품 검수·평가",
       "score": 72,
-      "tx30": 20,
+      "tx30": 21,
       "usdc30": 0.09,
       "paid30": 3,
       "sellers": 185,
@@ -69,7 +78,7 @@
       "id": "tax-advice",
       "ko": "세액 계산·세무",
       "score": 70,
-      "tx30": 11,
+      "tx30": 12,
       "usdc30": 0.09,
       "paid30": 2,
       "sellers": 48,
@@ -89,7 +98,7 @@
       "id": "market-data",
       "ko": "시세·시장 데이터 검증",
       "score": 67,
-      "tx30": 20,
+      "tx30": 21,
       "usdc30": 0.09,
       "paid30": 3,
       "sellers": 118,
@@ -297,8 +306,8 @@
     "top": [
       {
         "name": "SafeRoute",
-        "payers": 2,
-        "tx30": 2,
+        "payers": 3,
+        "tx30": 3,
         "usdc30": 0.01,
         "offers": 8,
         "entry": 0.01,
