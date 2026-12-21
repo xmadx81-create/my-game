@@ -165,3 +165,10 @@ test("listen-ready: OECD 38개국 전부 1개 이상 언어 지원", () => {
   const covered = new Set(supportedLanguages().flatMap((l) => l.countries));
   for (const c of Object.keys(OECD)) assert.ok(covered.has(c), c);
 });
+
+test("listen: 리투아니아어 범위·변화는 낱말로 읽음 (2026-12-21 주간 개선)", () => {
+  const r = runListen({ document: CORPUS.lt }, LIMITS);
+  assert.match(r.script, /nuo 0,30 iki 0,27/);
+  assert.match(r.script, /1 iki 7/);
+  assert.doesNotMatch(r.script, /\d–\d/);
+});

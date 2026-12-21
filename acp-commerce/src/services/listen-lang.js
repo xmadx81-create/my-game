@@ -200,6 +200,9 @@ const COMMA_DECIMAL = M("de,fr,es,it,pt,nl,sv,da,nb,fi,is,pl,cs,sk,sl,hu,et,lv,l
 for (const c of COMMA_DECIMAL) LANGS[c].dec = ",";
 const RANGE_WORD = { pl: "do", cs: "až", sk: "až", sl: "do", el: "έως", is: "til", et: "kuni", lv: "līdz" };
 for (const [c, w] of Object.entries(RANGE_WORD)) LANGS[c].range = (a) => `${a} ${w} `;
+// 주간 개선(2026-12-21): 리투아니아어 범위·변화 "1–7" → "1 iki 7", "0,30 – 0,27" → "nuo 0,30 iki 0,27" (원어민 검수 필요)
+LANGS.lt.range = (a) => `${a} iki `;
+LANGS.lt.arrow = (a, b) => `nuo ${a} iki ${b}`;
 
 /** OECD 회원국(38) → 지원 언어 (※ 회원국 현황은 최신 기준 확인 필요) */
 export const OECD = {

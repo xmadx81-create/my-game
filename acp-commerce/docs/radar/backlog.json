@@ -26,9 +26,13 @@
       {
         "at": "2026-12-20",
         "score": 52
+      },
+      {
+        "at": "2026-12-21",
+        "score": 52
       }
     ],
-    "lastSeen": "2026-12-20",
+    "lastSeen": "2026-12-21",
     "priceUsdc": 0.21,
     "pitch": "SEC filing index → typed events with source links",
     "approval": null
@@ -43,9 +47,13 @@
       {
         "at": "2026-12-20",
         "score": 68
+      },
+      {
+        "at": "2026-12-21",
+        "score": 67
       }
     ],
-    "lastSeen": "2026-12-20",
+    "lastSeen": "2026-12-21",
     "priceUsdc": 0.05,
     "pitch": "buyer-supplied OHLC → gaps, stale bars, outliers",
     "approval": null,
