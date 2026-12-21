@@ -28,10 +28,10 @@ export function buildPlugin({ check = false } = {}) {
 /** 허브 페이지용 기계 판독 파일(에이전트가 읽는 catalog.json·llms.txt) 생성 */
 export async function buildSite({ check = false } = {}) {
   const { TOOLS, PAID, VERSION } = await import("../plugin/tidy-data-desk/server/index.mjs");
-  const SITE = join(ROOT, "plugin/site");
+  const SITE = join(ROOT, "plugin/docs");
   const catalog = {
     name: "Tidy Data Desk", version: VERSION,
-    freePlugin: { install: ["/plugin marketplace add OWNER/tidy-data-desk", "/plugin install tidy-data-desk@tidy-data-desk"], runtime: "local stdio MCP server, Node.js 20+, no network, no payments", tools: TOOLS.map(({ name, description }) => ({ name, description })) },
+    freePlugin: { install: ["/plugin marketplace add xmadx81-create/tidy-data-desk", "/plugin install tidy-data-desk@tidy-data-desk"], runtime: "local stdio MCP server, Node.js 20+, no network, no payments", tools: TOOLS.map(({ name, description }) => ({ name, description })) },
     paidJobs: { marketplace: "Virtuals ACP", sellerWallet: "0x14bf7536eef7f4a46f28aad78bd714f0391f4dee", currency: "USDC on Base (escrow)", jobs: PAID },
     disclaimer: "Data-quality checks only; not accounting, tax, legal or investment advice.",
   };

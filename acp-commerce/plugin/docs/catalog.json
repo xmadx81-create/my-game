@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "freePlugin": {
     "install": [
-      "/plugin marketplace add OWNER/tidy-data-desk",
+      "/plugin marketplace add xmadx81-create/tidy-data-desk",
       "/plugin install tidy-data-desk@tidy-data-desk"
     ],
     "runtime": "local stdio MCP server, Node.js 20+, no network, no payments",

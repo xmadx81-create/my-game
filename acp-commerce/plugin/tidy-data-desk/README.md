@@ -6,7 +6,7 @@ Everything runs on your machine with Node.js 20+. No account, no API key, no net
 ## Install (Claude Code)
 
 ```
-/plugin marketplace add <owner>/<repo>
+/plugin marketplace add xmadx81-create/tidy-data-desk
 /plugin install tidy-data-desk@tidy-data-desk
 ```
 
