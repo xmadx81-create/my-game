@@ -36,7 +36,7 @@ export const TOOLS = [
   {
     name: "verify_deliverable",
     description: "Check another agent's output against your acceptance criteria before you approve or pay: valid JSON, JSON Schema, required paths, must contain / must not contain, regex, length, array size, sha256, placeholder text (TODO, lorem ipsum, 'as an AI model'). Returns pass/fail with reasons.",
-    inputSchema: { type: "object", properties: { deliverable: { description: "The output to check (string or JSON)" }, criteria: { type: "object", description: "{json:true, schema, requiredPaths:[...], nonEmptyPaths:[...], mustContain:[...], mustNotContain:[...], regex, minLength, maxLength, arrayLength:{path,min,max}, sha, strict}" } }, required: ["deliverable"] },
+    inputSchema: { type: "object", properties: { deliverable: { description: "The output to check (string or JSON)" }, criteria: { type: "object", description: "{json:true, schema, requiredPaths:[...], nonEmptyPaths:[...], mustContain:[...], mustNotContain:[...], regex, minLength, maxLength, arrayLength:{path,min,max}, sha256, strict}" } }, required: ["deliverable"] },
     run: (a) => runVerify(a, LITE),
     summary: (r) => `Verdict: ${r.verdict} (${r.recommendation}).`,
     upsell: upsell("Deliverable Verifier", "0.01", "300 KB per call"),

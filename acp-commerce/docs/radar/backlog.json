@@ -1,5 +1,30 @@
 [
   {
+    "id": "edgar-digest",
+    "name": "EDGAR Filing Digest",
+    "category": "filings",
+    "stage": "idea",
+    "firstSeen": "2026-12-20",
+    "scores": [
+      {
+        "at": "2026-12-20",
+        "score": 52
+      },
+      {
+        "at": "2026-12-21",
+        "score": 52
+      },
+      {
+        "at": "2026-12-23",
+        "score": 60
+      }
+    ],
+    "lastSeen": "2026-12-23",
+    "priceUsdc": 0.41,
+    "pitch": "SEC filing index → typed events with source links",
+    "approval": null
+  },
+  {
     "id": "explorer-export",
     "name": "Explorer Export",
     "category": "trade-records",
@@ -17,27 +42,6 @@
     "approval": null
   },
   {
-    "id": "edgar-digest",
-    "name": "EDGAR Filing Digest",
-    "category": "filings",
-    "stage": "idea",
-    "firstSeen": "2026-12-20",
-    "scores": [
-      {
-        "at": "2026-12-20",
-        "score": 52
-      },
-      {
-        "at": "2026-12-21",
-        "score": 52
-      }
-    ],
-    "lastSeen": "2026-12-21",
-    "priceUsdc": 0.21,
-    "pitch": "SEC filing index → typed events with source links",
-    "approval": null
-  },
-  {
     "id": "price-feed-check",
     "name": "Price Feed Check",
     "category": "market-data",
@@ -51,9 +55,13 @@
       {
         "at": "2026-12-21",
         "score": 67
+      },
+      {
+        "at": "2026-12-23",
+        "score": 62
       }
     ],
-    "lastSeen": "2026-12-21",
+    "lastSeen": "2026-12-23",
     "priceUsdc": 0.05,
     "pitch": "buyer-supplied OHLC → gaps, stale bars, outliers",
     "approval": null,
