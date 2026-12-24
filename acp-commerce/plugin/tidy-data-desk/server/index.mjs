@@ -8,8 +8,9 @@ import { runVerify } from "./lib/verify.js";
 import { runReceiptQa } from "./lib/receiptqa.js";
 import { runClean } from "./lib/clean.js";
 import { runPiiMask } from "./lib/pii.js";
+import { runPriceFeedCheck } from "./lib/pricefeed.js";
 
-export const VERSION = "0.1.0";
+export const VERSION = "0.2.0";
 const SELLER = "Tidy Data Desk on Virtuals ACP (seller wallet 0x14bf7536eef7f4a46f28aad78bd714f0391f4dee)";
 const LITE = { maxInputBytes: 300_000, maxRows: 500, maxDeliverableBytes: 2_000_000 };
 
@@ -58,6 +59,14 @@ export const TOOLS = [
     upsell: upsell("PII Masking", "0.02", "500 rows per call"),
   },
   {
+    name: "check_price_feed",
+    description: "Check prices before your agent acts on them: quotes from several APIs/oracles/exchanges (symbol, source, price, time) or OHLC bars. Returns PASS/REVIEW/FAIL per symbol with reasons: outliers vs the median of other sources, decimal/unit errors (10x, 100x), stale or future timestamps, conflicting duplicates; for bars: high/low consistency, negative volume, missing bars, jumps, frozen feed. Fetches nothing; not a trading signal. Free: up to 500 rows per call.",
+    inputSchema: { type: "object", properties: { prices: { description: "Quotes [{symbol, source, price, time}] or bars [{time, open, high, low, close, volume}] as an array, CSV or JSON text" }, asOf: { type: "string", description: "Optional current time (ISO) to catch a feed that stopped updating" }, options: { type: "object", description: "Optional {maxAgeMinutes:15, maxDeviationPct:2, maxJumpPct:20, frozenBars:5, gapFactor:1.5}" } }, required: ["prices"] },
+    run: (a) => runPriceFeedCheck(a, LITE),
+    summary: (r) => `${r.summary.symbols} symbol(s): ${r.summary.pass} PASS, ${r.summary.review} REVIEW, ${r.summary.fail} FAIL (${r.summary.errors} errors, ${r.summary.warnings} warnings).`,
+    upsell: upsell("Price Feed Check", "0.01", "500 rows per call"),
+  },
+  {
     name: "list_paid_services",
     description: "List the pay-per-call jobs Tidy Data Desk sells on Virtuals ACP (agent commerce), with prices in USDC, for batches bigger than the free tools allow.",
     inputSchema: { type: "object", properties: {} },
@@ -68,7 +77,7 @@ export const TOOLS = [
 ];
 
 export const PAID = [
-  ["Receipt & Invoice QA", 0.01, "up to 200 documents"], ["LLM JSON Repair", 0.01, ""], ["Deliverable Verifier", 0.01, ""], ["Data Cleaning", 0.01, "up to 20,000 rows"],
+  ["Receipt & Invoice QA", 0.01, "up to 200 documents"], ["Price Feed Check", 0.01, "up to 20,000 rows"], ["LLM JSON Repair", 0.01, ""], ["Deliverable Verifier", 0.01, ""], ["Data Cleaning", 0.01, "up to 20,000 rows"],
   ["Data Validation", 0.01, ""], ["Email List Cleaner", 0.01, ""], ["LLM Context Packer", 0.01, ""], ["Crypto Trade Receipt", 0.01, ""], ["ACP Listing Audit", 0.01, ""], ["Original Check", 0.01, "image"],
   ["Data Transform", 0.02, ""], ["Dataset Diff", 0.02, ""], ["PII Masking", 0.02, "up to 20,000 rows"], ["Listen-Ready Script", 0.02, "25 languages"], ["Deemed Cost Snapshot", 0.02, ""],
   ["Original Lock", 0.03, "image"], ["Smart Logo Basic", 0.03, "image"], ["Selective Edit", 0.03, "image"], ["Crypto Gains Report", 0.05, ""], ["Smart Logo Pro", 0.05, "image"], ["Brand Batch", 0.15, "10 images"],
@@ -100,7 +109,7 @@ export function handle(msg) {
         protocolVersion: params?.protocolVersion || "2025-06-18",
         capabilities: { tools: {} },
         serverInfo: { name: "tidy-data-desk", version: VERSION },
-        instructions: "Free deterministic data checks that run locally: receipts/invoices QA, JSON repair, deliverable verification, table cleaning, PII masking. No LLM, no network, no payments.",
+        instructions: "Free deterministic data checks that run locally: receipts/invoices QA, price feed checks, JSON repair, deliverable verification, table cleaning, PII masking. No LLM, no network, no payments.",
       });
     case "ping": return reply({});
     case "tools/list": return reply({ tools: TOOLS.map(({ name, description, inputSchema }) => ({ name, description, inputSchema })) });

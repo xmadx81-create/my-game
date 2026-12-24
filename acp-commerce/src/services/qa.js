@@ -101,6 +101,13 @@ export function qaCheck(service, result, { maxDeliverableBytes }) {
     push("review_queue_complete", result.reviewQueue.length === sm.review + sm.fail);
     push("csv_rows", result.output.data.split("\n").length === rs.length + 1);
   }
+  if (service === "price-feed-check") {
+    const sm = result.summary, ss = result.symbols;
+    push("symbols_accounted", ss.length === sm.symbols && sm.pass + sm.review + sm.fail === sm.symbols);
+    push("verdict_consistent", ss.every((s) => { const m = result.issues.filter((i) => i.symbol === s.symbol); return s.verdict === (m.some((i) => i.severity === "error") ? "FAIL" : m.some((i) => i.severity === "warn") ? "REVIEW" : "PASS"); }));
+    push("issue_counts", sm.errors + sm.warnings + sm.info === result.issues.length);
+    push("csv_rows", result.output.data.trimEnd().split("\n").length === result.issues.length + 1);
+  }
   if (service === "context-pack") {
     const o = result.output;
     try {

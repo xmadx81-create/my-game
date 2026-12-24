@@ -53,7 +53,12 @@ function checkMask(spec, field) {
   if (spec.units !== undefined && !["px", "ratio"].includes(spec.units)) throw new ServiceError("BAD_MASK", `${field}.units: px or ratio`);
 }
 
+/** 위치 미지정 시 기본값: 오른쪽 아래, 이미지 너비의 16% (비율 단위, 2026-12-24 필수 입력 축소) */
+export const DEFAULT_PLACEMENT = Object.freeze({ units: "ratio", cx: 0.88, cy: 0.84, width: 0.16 });
+const placementOf = (p) => (p === undefined || p === null ? { ...DEFAULT_PLACEMENT } : p);
+
 function checkPlacement(p, basic) {
+  p = placementOf(p);
   if (!p || typeof p !== "object") throw new ServiceError("BAD_PLACEMENT", "placement required: {x,y,width} or {cx,cy,width}" + (basic ? "" : " or {corners}"));
   if (p.corners !== undefined) {
     if (basic) throw new ServiceError("BAD_PLACEMENT", "corners (perspective) is a Smart Logo Pro feature");
@@ -172,12 +177,13 @@ export async function runImageService(service, req, limits = {}) {
       if (req[k] !== undefined) payload[k] = await maskToEngine(work, k, req[k], opts);
     }
     for (const p of def.params) if (req[p] !== undefined && p !== "output_format") payload[p] = req[p];
+    if (def.op === "logo") payload.placement = placementOf(req.placement);
     if (def.basic) payload.blend = "normal";
     if (def.batch) {
       payload.max_items = 10;
       payload.items = [];
       for (const [i, it] of req.items.entries()) {
-        payload.items.push({ op: "logo", target: await download(work, `target${i + 1}`, it.target_url, opts), placement: it.placement });
+        payload.items.push({ op: "logo", target: await download(work, `target${i + 1}`, it.target_url, opts), placement: placementOf(it.placement) });
       }
     }
     const res = await runEngine(payload, { python: limits.python });

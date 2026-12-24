@@ -50,7 +50,7 @@
     "_comment": "주간 성장 사이클. 신상품은 카탈로그 ready 상품만, 주 1개 한도, 'auto-launch' 승인 필요",
     "intervalDays": 7,
     "minLaunchScore": 50,
-    "launchQueue": ["listing-audit", "original-check", "original-lock", "smart-logo-basic", "smart-logo-pro", "selective-edit", "brand-batch", "listen-ready", "crypto-trade-receipt", "crypto-gains-schedule", "deemed-cost-snapshot", "receipt-qa", "trade-log-normalize"],
+    "launchQueue": ["listing-audit", "original-check", "original-lock", "smart-logo-basic", "smart-logo-pro", "selective-edit", "brand-batch", "listen-ready", "crypto-trade-receipt", "crypto-gains-schedule", "deemed-cost-snapshot", "receipt-qa", "trade-log-normalize", "price-feed-check"],
     "maxLaunchesPerWeek": 1,
     "syncAgentDescription": true,
     "syncOfferingDescriptions": true,
@@ -67,7 +67,7 @@
     "syncRequirements": true,
     "_tiers": "진입 0.01: 가벼운 텍스트·데이터 도구 / 기본 0.02: 처리량이 큰 데이터 도구 / 이미지 0.03 / 고급 0.05 / 묶음(이미지 10장) 0.15",
     "prices": {
-      "json-repair": 0.01, "receipt-qa": 0.01, "context-pack": 0.01, "deliverable-verifier": 0.01, "data-validate": 0.01, "data-clean": 0.01, "email-list-clean": 0.01, "crypto-trade-receipt": 0.01, "listing-audit": 0.01, "original-check": 0.01,
+      "json-repair": 0.01, "receipt-qa": 0.01, "price-feed-check": 0.01, "context-pack": 0.01, "deliverable-verifier": 0.01, "data-validate": 0.01, "data-clean": 0.01, "email-list-clean": 0.01, "crypto-trade-receipt": 0.01, "listing-audit": 0.01, "original-check": 0.01,
       "data-transform": 0.02, "data-diff": 0.02, "pii-mask": 0.02, "listen-ready": 0.02, "deemed-cost-snapshot": 0.02, "csv-to-json": 0.02, "json-flatten": 0.02, "schema-infer": 0.02, "trade-log-normalize": 0.02,
       "original-lock": 0.03, "smart-logo-basic": 0.03, "selective-edit": 0.03,
       "crypto-gains-schedule": 0.05, "smart-logo-pro": 0.05,

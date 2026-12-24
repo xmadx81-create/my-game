@@ -6,7 +6,7 @@ const MASK = {
   description: "Region: rects [[x,y,w,h]], polygons [[[x,y],...]], ellipses [[cx,cy,rx,ry]], template_url (auto-find your logo, instances 1-10), mask_url (white=selected); units px|ratio; dilate px",
 };
 const FORMAT = { type: "string", enum: ["png", "webp"], description: "lossless output (default png)" };
-const PLACEMENT = { type: "object", description: "{x,y,width} top-left or {cx,cy,width} center, rotation deg; height follows the logo's own aspect ratio; units px|ratio" };
+const PLACEMENT = { type: "object", description: "{x,y,width} top-left or {cx,cy,width} center, rotation deg; height follows the logo's own aspect ratio; units px|ratio. Optional: default bottom-right, 16% of image width" };
 
 export const OL_CATALOG = [
   {
@@ -38,8 +38,8 @@ export const OL_CATALOG = [
     priceUsdc: 0.1,
     slaMinutes: 5,
     keywords: ["logo compositing", "add logo to image", "logo placement", "brand asset protection", "watermark logo"],
-    description: "Use instead of asking an image model to draw your logo. Send image + official logo file + placement (position/width, rotation) -> returns a lossless image with the real file placed, aspect ratio locked, letters never redrawn, transparent or white-background logos supported; pixels outside the logo verified identical. Avoid misspelled AI logos. SLA 5 min.",
-    requirements: { type: "object", properties: { target_url: URL, logo_url: URL, placement: PLACEMENT, opacity: { type: "number" }, remove_bg: { type: "string", enum: ["white", "auto"] }, output_format: FORMAT }, required: ["target_url", "logo_url", "placement"] },
+    description: "Use instead of asking an image model to draw your logo. Send image + official logo file (placement optional, default bottom-right) -> returns a lossless image with the real file placed, aspect ratio locked, letters never redrawn, transparent or white-background logos supported; pixels outside the logo verified identical. Avoid misspelled AI logos. SLA 5 min.",
+    requirements: { type: "object", properties: { target_url: URL, logo_url: URL, placement: PLACEMENT, opacity: { type: "number" }, remove_bg: { type: "string", enum: ["white", "auto"] }, output_format: FORMAT }, required: ["target_url", "logo_url"] },
     deliverable: "JSON: {summary, result{verification{outside_pixels_unchanged_ratio, shape_ssim, color_mean_delta_e, placed_aspect_ratio}}, images[image], qa, sha256}",
   },
   {
@@ -72,7 +72,7 @@ export const OL_CATALOG = [
     slaMinutes: 10,
     keywords: ["batch logo", "bulk branding", "logo on many images", "brand consistency", "catalog branding"],
     description: "Use to brand a whole set at once: the same official logo on up to 10 images per job (Pro options: perspective, curve, lighting, texture). Send one logo file + items -> returns each branded image with checks: pixels outside the logo unchanged, logo shape/color scores. Save per-image jobs and keep the brand consistent. SLA 10 min. No AI redraw.",
-    requirements: { type: "object", properties: { logo_url: URL, items: { type: "array", maxItems: 10, description: "[{target_url, placement}]" }, curve: { type: "number" }, shade: { type: "number" }, texture: { type: "number" }, remove_bg: { type: "string", enum: ["white", "auto"] }, output_format: FORMAT }, required: ["logo_url", "items"] },
+    requirements: { type: "object", properties: { logo_url: URL, items: { type: "array", maxItems: 10, description: "[{target_url, placement?}] (placement optional: default bottom-right, 16% width)" }, curve: { type: "number" }, shade: { type: "number" }, texture: { type: "number" }, remove_bg: { type: "string", enum: ["white", "auto"] }, output_format: FORMAT }, required: ["logo_url", "items"] },
     deliverable: "JSON: {summary{passed,total}, result{items[verification]}, images[item1_image...], qa, sha256}",
   },
 ];

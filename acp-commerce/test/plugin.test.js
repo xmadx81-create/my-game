@@ -18,7 +18,7 @@ test("무료 플러그인: MCP 초기화·도구 목록·호출·알 수 없는 
   assert.equal(init.result.protocolVersion, "2025-06-18");
   assert.equal(handle({ jsonrpc: "2.0", method: "notifications/initialized" }), null);
   const list = handle({ jsonrpc: "2.0", id: 2, method: "tools/list" }).result.tools;
-  assert.deepEqual(list.map((t) => t.name), ["check_receipts", "repair_json", "verify_deliverable", "clean_table", "mask_pii", "list_paid_services"]);
+  assert.deepEqual(list.map((t) => t.name), ["check_receipts", "repair_json", "verify_deliverable", "clean_table", "mask_pii", "check_price_feed", "list_paid_services"]);
   for (const t of list) assert.equal(t.inputSchema.type, "object");
   assert.equal(handle({ jsonrpc: "2.0", id: 3, method: "nope" }).error.code, -32601);
   const bad = callTool("nope");

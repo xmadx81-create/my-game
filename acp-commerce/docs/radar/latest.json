@@ -1,18 +1,17 @@
 {
-  "at": "2026-12-23T04:40:14.641Z",
+  "at": "2026-12-24T05:24:14.781Z",
   "agents": 867,
   "sellers": 518,
   "walletsChecked": 518,
-  "paidSellers": 8,
+  "paidSellers": 7,
   "payers": 3,
   "customers": [
     {
       "payer": "0x7e261731",
       "who": null,
-      "sellersPaid": 5,
-      "tx30": 5,
+      "sellersPaid": 4,
+      "tx30": 4,
       "sellers": [
-        "Orion CINT Revenue Safety",
         "TaXerClaw",
         "Charles🟢",
         "Argonaut AI",
@@ -44,9 +43,9 @@
       "id": "onchain-data",
       "ko": "온체인 데이터 정리",
       "score": 74,
-      "tx30": 23,
-      "usdc30": 1.94,
-      "paid30": 7,
+      "tx30": 22,
+      "usdc30": 1.69,
+      "paid30": 6,
       "sellers": 283,
       "ours": 1
     },
@@ -81,16 +80,6 @@
       "ours": 1
     },
     {
-      "id": "llm-io",
-      "ko": "LLM 입출력·구조화",
-      "score": 67,
-      "tx30": 19,
-      "usdc30": 0.33,
-      "paid30": 3,
-      "sellers": 159,
-      "ours": 1
-    },
-    {
       "id": "audio",
       "ko": "낭독·음성 원고",
       "score": 64,
@@ -99,6 +88,16 @@
       "paid30": 2,
       "sellers": 74,
       "ours": 1
+    },
+    {
+      "id": "trade-records",
+      "ko": "거래기록·원가",
+      "score": 63,
+      "tx30": 10,
+      "usdc30": 1.23,
+      "paid30": 2,
+      "sellers": 70,
+      "ours": 3
     }
   ],
   "actions": [
@@ -108,12 +107,12 @@
       "score": 74,
       "suggest": {
         "keywords": [
-          "market",
-          "pulse",
-          "rhc",
           "smart",
           "virtuals",
-          "alert"
+          "alert",
+          "analyzer",
+          "bot",
+          "deliverable"
         ],
         "priceUsdc": 0.1
       },
@@ -170,23 +169,6 @@
       "approval": null
     },
     {
-      "category": "llm-io",
-      "kind": "reposition",
-      "score": 67,
-      "suggest": {
-        "keywords": [
-          "acp",
-          "market",
-          "pulse",
-          "rhc",
-          "audit",
-          "batch"
-        ],
-        "priceUsdc": 0.04
-      },
-      "approval": null
-    },
-    {
       "category": "audio",
       "kind": "reposition",
       "score": 64,
@@ -204,20 +186,6 @@
       "approval": null
     },
     {
-      "category": "data-cleaning",
-      "kind": "reposition",
-      "score": 63,
-      "suggest": {
-        "keywords": [
-          "hidden",
-          "order",
-          "pretrade"
-        ],
-        "priceUsdc": 1.37
-      },
-      "approval": null
-    },
-    {
       "category": "trade-records",
       "kind": "reposition",
       "score": 63,
@@ -230,6 +198,20 @@
           "smart"
         ],
         "priceUsdc": 0.7
+      },
+      "approval": null
+    },
+    {
+      "category": "data-cleaning",
+      "kind": "reposition",
+      "score": 62,
+      "suggest": {
+        "keywords": [
+          "hidden",
+          "order",
+          "pretrade"
+        ],
+        "priceUsdc": 1.37
       },
       "approval": null
     },
@@ -278,24 +260,24 @@
   ],
   "benchmark": {
     "paid": {
-      "n": 8,
-      "offers": 4.5,
-      "entryPrice": 0.115,
-      "leaderShare": 75,
+      "n": 7,
+      "offers": 5,
+      "entryPrice": 0.2,
+      "leaderShare": 71.43,
       "sla": 5,
       "reqFields": 3,
-      "descLen": 403,
-      "ratedShare": 75
+      "descLen": 390,
+      "ratedShare": 71.43
     },
     "others": {
-      "n": 510,
+      "n": 511,
       "offers": 3,
       "entryPrice": 0.05,
-      "leaderShare": 34.12,
+      "leaderShare": 34.25,
       "sla": 12.5,
       "reqFields": 2,
       "descLen": 202,
-      "ratedShare": 6.47
+      "ratedShare": 6.65
     },
     "top": [
       {
@@ -326,15 +308,6 @@
         "leader": true
       },
       {
-        "name": "Orion CINT Revenue Safety",
-        "payers": 1,
-        "tx30": 1,
-        "usdc30": 0.25,
-        "offers": 2,
-        "entry": 0.03,
-        "leader": true
-      },
-      {
         "name": "TaXerClaw",
         "payers": 1,
         "tx30": 1,
@@ -342,12 +315,21 @@
         "offers": 3,
         "entry": 1,
         "leader": false
+      },
+      {
+        "name": "NexusAI Evaluator",
+        "payers": 1,
+        "tx30": 1,
+        "usdc30": 0.22,
+        "offers": 1,
+        "entry": 0.2,
+        "leader": false
       }
     ],
     "acts": [
       {
         "kind": "loss-leader",
-        "why": "수익 판매자의 75%가 중앙값의 40% 이하 가격의 '입문 상품'을 둠",
+        "why": "수익 판매자의 71.43%가 중앙값의 40% 이하 가격의 '입문 상품'을 둠",
         "how": "입문 상품 결과에 상위 상품 안내(next step) 1줄 포함"
       },
       {
@@ -357,17 +339,17 @@
       },
       {
         "kind": "focus",
-        "why": "수익 판매자 상품 수 중앙값 4.5개, 우리 17개",
+        "why": "수익 판매자 상품 수 중앙값 5개, 우리 17개",
         "how": "입금 신호가 있는 분야 상품을 앞세우고 나머지는 설명에서 묶어 소개"
       },
       {
         "kind": "copy-pattern",
-        "why": "수익 판매자 설명에 더 자주 있는 특징: 긴 설명(≥500자) 34.09%(나머지 0.67%), 속도·SLA 약속 31.82%(나머지 11.98%)",
+        "why": "수익 판매자 설명에 더 자주 있는 특징: 긴 설명(≥500자) 35.71%(나머지 0.66%), 속도·SLA 약속 33.33%(나머지 11.97%)",
         "how": "우리 설명에 같은 '구조'를 적용(문장은 직접 작성, 경쟁사 문구 복사 금지)"
       },
       {
         "kind": "naming",
-        "why": "수익 상품명에 자주 쓰는 말: pulse, smart, virtuals, acp, alert, market, money, ping",
+        "why": "수익 상품명에 자주 쓰는 말: smart, virtuals, acp, alert, money, ping, trade, analyzer",
         "how": "우리 상품명·키워드에 같은 뜻의 일반어가 빠졌는지 점검"
       }
     ]
@@ -376,44 +358,44 @@
     {
       "id": "long",
       "ko": "긴 설명(≥500자)",
-      "paid": 34.09,
-      "other": 0.67,
-      "lift": 51.23
-    },
-    {
-      "id": "free_trial",
-      "ko": "무료·체험 언급",
-      "paid": 11.36,
-      "other": 2.66,
-      "lift": 4.27
+      "paid": 35.71,
+      "other": 0.66,
+      "lift": 53.71
     },
     {
       "id": "io_spec",
       "ko": "입력→출력 명시",
-      "paid": 18.18,
+      "paid": 19.05,
       "other": 5.07,
-      "lift": 3.59
+      "lift": 3.76
     },
     {
       "id": "trust",
       "ko": "검증·재현성(sha256·결정론)",
-      "paid": 15.91,
+      "paid": 16.67,
       "other": 5.29,
-      "lift": 3.01
+      "lift": 3.15
     },
     {
       "id": "benefit",
       "ko": "결과 이득(save·avoid·prevent)",
-      "paid": 13.64,
+      "paid": 14.29,
       "other": 4.72,
-      "lift": 2.89
+      "lift": 3.03
     },
     {
       "id": "speed",
       "ko": "속도·SLA 약속",
-      "paid": 31.82,
-      "other": 11.98,
-      "lift": 2.66
+      "paid": 33.33,
+      "other": 11.97,
+      "lift": 2.78
+    },
+    {
+      "id": "free_trial",
+      "ko": "무료·체험 언급",
+      "paid": 7.14,
+      "other": 2.72,
+      "lift": 2.62
     }
   ],
   "descScores": [
@@ -472,9 +454,13 @@
       {
         "at": "2026-12-23",
         "score": 60
+      },
+      {
+        "at": "2026-12-24",
+        "score": 60
       }
     ],
-    "lastSeen": "2026-12-23",
+    "lastSeen": "2026-12-24",
     "priceUsdc": 0.41,
     "pitch": "SEC filing index → typed events with source links",
     "approval": null

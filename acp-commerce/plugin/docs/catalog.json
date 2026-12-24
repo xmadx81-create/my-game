@@ -1,6 +1,6 @@
 {
   "name": "Tidy Data Desk",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "freePlugin": {
     "install": [
       "/plugin marketplace add xmadx81-create/tidy-data-desk",
@@ -29,6 +29,10 @@
         "description": "Mask personal data in a table before sending it to an LLM or a vendor: emails, phone numbers, cards, IBANs, national IDs, IPs, names in name columns. Consistent pseudonyms keep joins working. Runs locally, nothing leaves your machine."
       },
       {
+        "name": "check_price_feed",
+        "description": "Check prices before your agent acts on them: quotes from several APIs/oracles/exchanges (symbol, source, price, time) or OHLC bars. Returns PASS/REVIEW/FAIL per symbol with reasons: outliers vs the median of other sources, decimal/unit errors (10x, 100x), stale or future timestamps, conflicting duplicates; for bars: high/low consistency, negative volume, missing bars, jumps, frozen feed. Fetches nothing; not a trading signal. Free: up to 500 rows per call."
+      },
+      {
         "name": "list_paid_services",
         "description": "List the pay-per-call jobs Tidy Data Desk sells on Virtuals ACP (agent commerce), with prices in USDC, for batches bigger than the free tools allow."
       }
@@ -43,6 +47,11 @@
         "name": "Receipt & Invoice QA",
         "priceUsdc": 0.01,
         "note": "up to 200 documents"
+      },
+      {
+        "name": "Price Feed Check",
+        "priceUsdc": 0.01,
+        "note": "up to 20,000 rows"
       },
       {
         "name": "LLM JSON Repair",

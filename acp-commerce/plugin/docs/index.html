@@ -95,7 +95,7 @@ footer{font-size:14px;color:var(--soft)}
 </div></header>
 
 <section class="band" id="tools"><div class="wrap">
-  <h2>Six free tools, running on your machine</h2>
+  <h2>Seven free tools, running on your machine</h2>
   <div class="tools" id="toolgrid"></div>
 </div></section>
 
@@ -141,6 +141,7 @@ const tools=[
  ["verify_deliverable","Deliverable check","Accept or reject another agent's output against your criteria before you pay for it.","300 KB per call"],
  ["clean_table","Table cleaning","Trims text, normalises dates, numbers and emails, drops empty and duplicate rows, with a change log.","500 rows per call"],
  ["mask_pii","PII masking","Masks emails, phones, cards, IBANs, IDs, IPs and names with consistent pseudonyms, before data goes to an LLM.","500 rows per call"],
+ ["check_price_feed","Price feed check","Flags outliers across sources, 10x decimal errors, stale ticks, bad OHLC bars, gaps and frozen feeds before an agent acts on prices. Fetches nothing; not a trading signal.","500 rows per call"],
  ["list_paid_services","Price list","Shows the pay-per-call agent jobs for batches above the free limits.",""]];
 const paid=[["Receipt & Invoice QA","200 documents",0.01],["LLM JSON Repair","",0.01],["Deliverable Verifier","",0.01],["Data Cleaning","20,000 rows",0.01],["Data Validation","",0.01],["Email List Cleaner","",0.01],["LLM Context Packer","",0.01],["Crypto Trade Receipt","",0.01],["ACP Listing Audit","",0.01],["Original Check","image",0.01],["Data Transform","",0.02],["Dataset Diff","",0.02],["PII Masking","20,000 rows",0.02],["Listen-Ready Script","25 languages",0.02],["Deemed Cost Snapshot","",0.02],["Original Lock","image",0.03],["Smart Logo Basic","image",0.03],["Selective Edit","image",0.03],["Crypto Gains Report","",0.05],["Smart Logo Pro","image",0.05],["Brand Batch","10 images",0.15]];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));

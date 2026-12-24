@@ -19,6 +19,7 @@ export const MATCHERS = {
   "pii-mask": /(pii|personal\s*data|redact|anonymi[sz]|pseudonymi[sz]|data\s*mask|mask(ing)?\s+(pii|personal|sensitive))/i,
   "json-repair": /(json\s*(repair|fix|recover|sanitiz)|(fix|repair)\s*(broken|malformed|invalid)\s*json|malformed\s*json|llm\s*output\s*(pars|fix|repair|clean))/i,
   "receipt-qa": /((receipt|invoice|expense)\s*(qa|check|verif|validat|audit|review)|(verif|check|validat|audit)\w*\s*(the\s*)?(extracted\s*)?(receipt|invoice)s?|ocr\s*(qa|check|verif))/i,
+  "price-feed-check": /((price|quote|oracle|ohlc|candle|market\s*data)\s*(feed\s*)?(check|verif|validat|qa|sanity|monitor|audit)|stale\s*price|price\s*outlier|feed\s*(health|check))/i,
   "deliverable-verifier": /(deliverable\s*(verif|check|evaluat|review)|evaluator\s*(agent|service)|verify\s*(the\s*)?(output|deliverable|result)|acceptance\s*(check|test|criteria))/i,
   "context-pack": /(token\s*(sav|reduc|optimi|compress)|context\s*(pack|compress|optimi)|compress\s*(data|json|csv|table)|prompt\s*compress)/i,
   "listing-audit": /(listing\s*(audit|optimi|conversion|review)|agent\s*seo|seo\s*reposition|cold\s*start|discoverab|visibility\s*(audit|check))/i,

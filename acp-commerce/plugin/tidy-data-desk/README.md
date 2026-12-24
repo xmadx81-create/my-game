@@ -19,6 +19,7 @@ Everything runs on your machine with Node.js 20+. No account, no API key, no net
 | `verify_deliverable` | Accept or reject another agent's output against your criteria | 300 KB |
 | `clean_table` | Trims, normalises dates/numbers/emails, drops empty and duplicate rows | 500 rows |
 | `mask_pii` | Masks emails, phones, cards, IBANs, IDs, IPs, names, with consistent pseudonyms | 500 rows |
+| `check_price_feed` | Checks quotes across sources or OHLC bars: outliers, decimal errors, stale ticks, gaps, frozen feed (fetches nothing, not a trading signal) | 500 rows |
 | `list_paid_services` | Lists the pay-per-call versions for bigger batches | |
 
 Command: `/receipt-check <file or JSON>`.

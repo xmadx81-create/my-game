@@ -32,6 +32,9 @@ test("prevalidate: rejects bad requests before funding", () => {
   assert.throws(() => prevalidateImage("smart-logo-basic", { target_url: u, logo_url: u, placement: { corners: [[0, 0], [1, 0], [1, 1], [0, 1]] } }), /Pro/);
   assert.throws(() => prevalidateImage("smart-logo-basic", { target_url: u, logo_url: u, placement: { x: 0, y: 0, width: 10 }, shade: 0.5 }), /Pro/);
   assert.throws(() => prevalidateImage("smart-logo-pro", { target_url: u, logo_url: u, placement: { x: 0, y: 0 } }), /width/);
+  // 2026-12-24 필수 입력 축소: 위치 미지정 시 오른쪽 아래 기본값
+  assert.doesNotThrow(() => prevalidateImage("smart-logo-basic", { target_url: u, logo_url: u }));
+  assert.doesNotThrow(() => prevalidateImage("brand-batch", { logo_url: u, items: [{ target_url: u }] }));
   assert.throws(() => prevalidateImage("selective-edit", { image_url: u, target_color: "red" }), /target_color/);
   assert.throws(() => prevalidateImage("original-lock", { original_url: u, edited_url: u, protect: { rects: [[0, 0, 1]] } }), /invalid shape/);
   assert.throws(() => prevalidateImage("brand-batch", { logo_url: u, items: [] }), /items/);
