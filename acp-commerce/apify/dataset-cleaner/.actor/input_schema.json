@@ -1,0 +1,142 @@
+{
+  "title": "Dataset Cleaner & Deduplicator",
+  "description": "Clean and deduplicate any dataset after scraping: trim text, fix dates, numbers, emails, phones and booleans, drop empty and duplicate rows, and get a quality report. Deterministic, no LLM, no data leaves Apify.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "datasetId": {
+      "title": "Dataset ID",
+      "type": "string",
+      "editor": "textfield",
+      "sectionCaption": "Input (pick one)",
+      "description": "ID of the dataset to process, for example the default dataset of a scraper run. In an Actor-to-Actor integration, set it to {{resource.defaultDatasetId}}."
+    },
+    "data": {
+      "title": "Or paste rows (JSON array)",
+      "type": "array",
+      "editor": "json",
+      "description": "Array of objects. Used when Dataset ID is empty.",
+      "prefill": [
+        {
+          "title": "  Blue Mug  ",
+          "price": "$12.50",
+          "date": "Dec 3, 2026",
+          "email": " Sales@Shop.COM ",
+          "url": "https://shop.example/mug"
+        },
+        {
+          "title": "Blue Mug",
+          "price": "12.5",
+          "date": "2026-12-03",
+          "email": "sales@shop.com",
+          "url": "https://shop.example/mug"
+        },
+        {
+          "title": "Red Cap",
+          "price": "N/A",
+          "date": "03/12/2026",
+          "email": "",
+          "url": "https://shop.example/cap"
+        },
+        {
+          "title": "",
+          "price": "",
+          "date": "",
+          "email": "",
+          "url": ""
+        }
+      ]
+    },
+    "csvText": {
+      "title": "Or paste CSV / JSONL text",
+      "type": "string",
+      "editor": "textarea",
+      "description": "CSV, TSV, JSON or JSONL text. Used when Dataset ID and rows are empty."
+    },
+    "dedupe": {
+      "title": "Remove duplicate rows",
+      "type": "boolean",
+      "default": true,
+      "sectionCaption": "Cleaning options",
+      "description": "Drop rows that are identical after cleaning (or identical on the key fields below)."
+    },
+    "dedupeKeys": {
+      "title": "Duplicate key fields",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Optional. Treat rows as duplicates when these fields match, e.g. url or email. Empty = all fields."
+    },
+    "dropEmptyRows": {
+      "title": "Drop empty rows",
+      "type": "boolean",
+      "default": true,
+      "description": "Drop rows where every field is empty or a null marker (N/A, null, -)."
+    },
+    "dropEmptyColumns": {
+      "title": "Drop empty fields",
+      "type": "boolean",
+      "default": false,
+      "description": "Remove fields that are empty in every row."
+    },
+    "normalizeHeaders": {
+      "title": "Field names",
+      "type": "string",
+      "editor": "select",
+      "enum": [
+        "keep",
+        "snake"
+      ],
+      "enumTitles": [
+        "Keep as is",
+        "Convert to snake_case"
+      ],
+      "default": "keep",
+      "description": "Keep field names, or convert them to snake_case."
+    },
+    "standardizeDates": {
+      "title": "Dates to YYYY-MM-DD",
+      "type": "boolean",
+      "default": true,
+      "description": "Dec 3, 2026 / 2026.12.03 / 20261203 become 2026-12-03."
+    },
+    "standardizeNumbers": {
+      "title": "Numbers",
+      "type": "boolean",
+      "default": true,
+      "description": "$1,200.50 / (15) / 12% become numbers."
+    },
+    "standardizeEmails": {
+      "title": "Emails",
+      "type": "boolean",
+      "default": true,
+      "description": "Trim and lowercase emails; invalid ones are reported."
+    },
+    "standardizePhones": {
+      "title": "Phone numbers",
+      "type": "boolean",
+      "default": true,
+      "description": "Normalise phone number formatting."
+    },
+    "standardizeBooleans": {
+      "title": "Booleans",
+      "type": "boolean",
+      "default": true,
+      "description": "yes/no, Y/N, 1/0, true/false become true/false."
+    },
+    "nullValues": {
+      "title": "Null markers",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Values treated as empty. Default: '', n/a, na, null, none, -, nan, #n/a, undefined."
+    },
+    "maxRows": {
+      "title": "Max rows",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 1,
+      "maximum": 200000,
+      "default": 100000,
+      "description": "Upper limit of rows read from the input. Your max cost per run can lower it further."
+    }
+  }
+}

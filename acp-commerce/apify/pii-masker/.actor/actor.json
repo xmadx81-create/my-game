@@ -1,0 +1,13 @@
+{
+  "actorSpecification": 1,
+  "name": "pii-masker",
+  "title": "PII Masker for Datasets",
+  "description": "Mask personal data in any dataset before it goes to an LLM, a vendor or a shared sheet: emails, phones, cards, IBANs, national IDs, IPs, names, addresses, including nested fields. Deterministic, no LLM.",
+  "version": "0.1",
+  "buildTag": "latest",
+  "input": "./input_schema.json",
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md",
+  "minMemoryMbytes": 256,
+  "maxMemoryMbytes": 4096
+}

@@ -16,8 +16,12 @@ const RE = {
   phone: /(?:\+?\d{1,3}[ .-]?)?(?:\(?\d{2,4}\)?[ .-]?)\d{3,4}[ .-]?\d{4}\b/g,
   ipv4: /\b(?:25[0-5]|2[0-4]\d|1?\d?\d)(?:\.(?:25[0-5]|2[0-4]\d|1?\d?\d)){3}\b/g,
 };
-const NAME_COL = /(^|_)(name|full_?name|first_?name|last_?name|surname)$|이름|성명|고객명|담당자/i;
-const ADDR_COL = /(^|_)(address|addr|street)$|주소/i;
+const NAME_COL = /(^|_)(name|full_?name|first_?name|last_?name|surname|customer|customer_?name|contact_?name|client_?name|author_?name|owner_?name|recipient|recipient_?name)$|이름|성명|고객명|담당자/i;
+const ADDR_COL = /(^|_)(address|addr|street|street_?address|address_?line_?\d?|address\d)$|주소/i;
+/** 열 이름 정규화: 중첩 경로("contact.fullName")의 마지막 부분 + camelCase → snake_case (2026-12-25, Apify 데이터셋 대응) */
+const colKey = (c) => String(c).split(".").pop().replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLowerCase();
+const NON_PERSON = /^(product|item|company|brand|business|store|shop|seller|merchant|place|venue|city|country|region|file|domain|category|title|page|app|event|street|org|organization|team|project|channel|host|model|plan|tag|group|display_?product)_name$/;
+const isCol = (re, c) => (re.test(c) || re.test(colKey(c))) && !(re === NAME_COL && NON_PERSON.test(colKey(c)));
 const PHONE_COL = /(phone|tel|mobile|cell|fax|전화|연락처|휴대폰)/i;
 const ID_COL = /(^|_)(id|no|num|number|code|amount|price|qty|count|total|sku|order)$|번호$/i;
 const ALL_TYPES = ["email", "kr_rrn", "cn_id", "us_ssn", "br_cpf", "iban", "card", "phone", "ipv4", "name", "address"];
@@ -102,8 +106,8 @@ export function runPiiMask(req, limits) {
       v = String(v);
       const forced = o.columns[col];
       if (forced) { n[col] = replace(forced === "name" || forced === "address" ? forced : "custom", v, col, row); continue; }
-      if (types.has("name") && NAME_COL.test(col)) { n[col] = replace("name", v, col, row); continue; }
-      if (types.has("address") && ADDR_COL.test(col)) { n[col] = replace("address", v, col, row); continue; }
+      if (types.has("name") && isCol(NAME_COL, col)) { n[col] = replace("name", v, col, row); continue; }
+      if (types.has("address") && isCol(ADDR_COL, col)) { n[col] = replace("address", v, col, row); continue; }
       // 원본 값에서 우선순위대로 탐지 → 겹치지 않는 구간만 한 번에 치환 (치환 결과의 재탐지 방지)
       const spans = [];
       const take = (type, re, ok = () => true) => {

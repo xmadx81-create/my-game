@@ -1,0 +1,137 @@
+{
+  "title": "PII Masker for Datasets",
+  "description": "Mask personal data in any dataset before it goes to an LLM, a vendor or a shared sheet: emails, phones, cards, IBANs, national IDs, IPs, names, addresses, including nested fields. Deterministic, no LLM.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "datasetId": {
+      "title": "Dataset ID",
+      "type": "string",
+      "editor": "textfield",
+      "sectionCaption": "Input (pick one)",
+      "description": "ID of the dataset to process, for example the default dataset of a scraper run. In an Actor-to-Actor integration, set it to {{resource.defaultDatasetId}}."
+    },
+    "data": {
+      "title": "Or paste rows (JSON array)",
+      "type": "array",
+      "editor": "json",
+      "description": "Array of objects. Used when Dataset ID is empty.",
+      "prefill": [
+        {
+          "customer": "Jane Doe",
+          "email": "jane.doe@example.com",
+          "phone": "+1 415 555 0134",
+          "note": "Card 4111 1111 1111 1111, call back +44 20 7946 0958",
+          "address": {
+            "street": "221B Baker Street",
+            "ip": "203.0.113.42"
+          }
+        },
+        {
+          "customer": "Kim Minsu",
+          "email": "minsu@example.kr",
+          "phone": "010-1234-5678",
+          "note": "no issues",
+          "address": {
+            "street": "Seoul",
+            "ip": "198.51.100.7"
+          }
+        }
+      ]
+    },
+    "csvText": {
+      "title": "Or paste CSV / JSONL text",
+      "type": "string",
+      "editor": "textarea",
+      "description": "CSV, TSV, JSON or JSONL text. Used when Dataset ID and rows are empty."
+    },
+    "mode": {
+      "title": "Mode",
+      "type": "string",
+      "editor": "select",
+      "enum": [
+        "mask",
+        "hash",
+        "redact"
+      ],
+      "enumTitles": [
+        "Mask (j***@example.com)",
+        "Hash (stable pseudonym token)",
+        "Redact ([REDACTED:EMAIL])"
+      ],
+      "default": "mask",
+      "sectionCaption": "Masking options",
+      "description": "Mask keeps a hint of the value; hash gives the same token for the same value so joins still work; redact removes it."
+    },
+    "types": {
+      "title": "PII types",
+      "type": "array",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": [
+          "email",
+          "kr_rrn",
+          "cn_id",
+          "us_ssn",
+          "br_cpf",
+          "iban",
+          "card",
+          "phone",
+          "ipv4",
+          "name",
+          "address"
+        ],
+        "enumTitles": [
+          "Email",
+          "Korean RRN",
+          "China resident ID",
+          "US SSN",
+          "Brazil CPF",
+          "IBAN",
+          "Payment card (Luhn)",
+          "Phone (international)",
+          "IPv4 address",
+          "Names (name fields)",
+          "Addresses (address fields)"
+        ]
+      },
+      "description": "Empty = all types."
+    },
+    "salt": {
+      "title": "Hash salt (secret)",
+      "type": "string",
+      "editor": "textfield",
+      "isSecret": true,
+      "description": "Private salt for hash mode so tokens cannot be reversed by guessing."
+    },
+    "maskChar": {
+      "title": "Mask character",
+      "type": "string",
+      "editor": "textfield",
+      "default": "*",
+      "description": "Single character used for masking."
+    },
+    "columns": {
+      "title": "Force field types",
+      "type": "object",
+      "editor": "json",
+      "description": "Optional, e.g. {\"contact.fullName\": \"name\"}. Nested fields use dot paths."
+    },
+    "scanNested": {
+      "title": "Scan nested fields",
+      "type": "boolean",
+      "default": true,
+      "description": "Also scan values inside nested objects and arrays (recommended)."
+    },
+    "maxRows": {
+      "title": "Max rows",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 1,
+      "maximum": 200000,
+      "default": 100000,
+      "description": "Upper limit of rows read from the input. Your max cost per run can lower it further."
+    }
+  }
+}

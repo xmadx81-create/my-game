@@ -1,6 +1,6 @@
 {
   "name": "tidy-data-desk",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Free local data checks for agents and analysts: receipt/invoice QA, JSON repair, deliverable verification, table cleaning and PII masking. Deterministic, no LLM, no network, no account.",
   "author": {
     "name": "Tidy Data Desk"

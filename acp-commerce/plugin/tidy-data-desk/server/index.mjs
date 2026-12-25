@@ -10,7 +10,7 @@ import { runClean } from "./lib/clean.js";
 import { runPiiMask } from "./lib/pii.js";
 import { runPriceFeedCheck } from "./lib/pricefeed.js";
 
-export const VERSION = "0.2.0";
+export const VERSION = "0.2.1";
 const SELLER = "Tidy Data Desk on Virtuals ACP (seller wallet 0x14bf7536eef7f4a46f28aad78bd714f0391f4dee)";
 const LITE = { maxInputBytes: 300_000, maxRows: 500, maxDeliverableBytes: 2_000_000 };
 

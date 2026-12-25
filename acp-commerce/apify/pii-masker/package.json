@@ -1,0 +1,11 @@
+{
+  "name": "pii-masker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Mask emails, phones, cards, IBANs, national IDs, IPs, names and addresses in any Apify dataset, including nested fields. Deterministic, no LLM.",
+  "engines": { "node": ">=22.15.0" },
+  "scripts": { "start": "node src/main.js" },
+  "dependencies": { "apify": "^4.0.0" },
+  "license": "MIT"
+}

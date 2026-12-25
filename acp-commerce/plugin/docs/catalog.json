@@ -1,6 +1,6 @@
 {
   "name": "Tidy Data Desk",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "freePlugin": {
     "install": [
       "/plugin marketplace add xmadx81-create/tidy-data-desk",
