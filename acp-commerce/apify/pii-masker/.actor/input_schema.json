@@ -9,7 +9,10 @@
       "type": "string",
       "sectionCaption": "Input (pick one)",
       "description": "ID of the dataset to process, for example the default dataset of a scraper run. In an Actor-to-Actor integration, set it to {{resource.defaultDatasetId}}.",
-      "resourceType": "dataset"
+      "resourceType": "dataset",
+      "resourcePermissions": [
+        "READ"
+      ]
     },
     "data": {
       "title": "Or paste rows (JSON array)",
