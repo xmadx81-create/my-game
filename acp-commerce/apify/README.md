@@ -49,9 +49,9 @@
 API 토큰을 채팅에 붙여 넣을 필요가 없는 방식입니다.
 
 1. https://console.apify.com 에 가입합니다. 법인 명의 정산을 원하면 정산 단계에서 법인 정보를 입력합니다.
-2. **Actors → Develop new → Link Git repository**를 고르고, 아래 주소를 입력합니다. 원본 저장소가 공개라 별도 키가 필요 없습니다.
-   - 병합·중복 제거: `https://github.com/xmadx81-create/my-game.git#ccr-704e5dcf-f8lanv:acp-commerce/apify/dataset-merge-dedup`
-   - 마스킹: `https://github.com/xmadx81-create/my-game.git#ccr-704e5dcf-f8lanv:acp-commerce/apify/pii-masker`
+2. **Actors → Develop new → Link Git repository**를 고르고, 아래 주소를 입력합니다. Apify 빌드는 전용 브랜치 `apify-release`를 사용합니다. 작업 브랜치에서 검증을 마친 뒤 이 브랜치로 반영하고 다시 빌드합니다. 원본 저장소가 공개라 별도 키가 필요 없습니다.
+   - 병합·중복 제거: `https://github.com/xmadx81-create/my-game.git#apify-release:acp-commerce/apify/dataset-merge-dedup`
+   - 마스킹: `https://github.com/xmadx81-create/my-game.git#apify-release:acp-commerce/apify/pii-masker`
 3. **Build**를 누르고 빌드 성공을 확인한 뒤, 기본 입력으로 **Start**해 결과(Dataset, OUTPUT)를 확인합니다.
 4. **Publication** 탭에서 아이콘, 카테고리(Developer tools 또는 Integrations), SEO 제목·설명을 입력합니다. README는 자동으로 표시됩니다.
 5. **Monetization**에서 Pay per event를 선택하고 이벤트를 등록합니다. 기본(Primary) 이벤트는 `row-output` 또는 `row-scanned`이고, 가격은 3장의 표를 참고합니다. 이어서 정산 정보(PayPal 권장, 최소 20달러), 본인 확인(KYC)을 마칩니다.
