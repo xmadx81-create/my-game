@@ -1,0 +1,13 @@
+{
+  "actorSpecification": 1,
+  "name": "dataset-merge-dedup-normalize",
+  "title": "Dataset Merge, Dedup & Normalize — Only New Items",
+  "description": "Merge one or more datasets, remove duplicates, keep only new items since your last run, and normalise dates, numbers, emails and phones. Pay only for rows in the result: duplicates are free. Deterministic, no LLM.",
+  "version": "0.1",
+  "buildTag": "latest",
+  "input": "./input_schema.json",
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md",
+  "minMemoryMbytes": 256,
+  "maxMemoryMbytes": 4096
+}

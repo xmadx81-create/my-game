@@ -1,15 +1,21 @@
 {
-  "title": "Dataset Cleaner & Deduplicator",
-  "description": "Clean and deduplicate any dataset after scraping: trim text, fix dates, numbers, emails, phones and booleans, drop empty and duplicate rows, and get a quality report. Deterministic, no LLM, no data leaves Apify.",
+  "title": "Dataset Merge, Dedup & Normalize — Only New Items",
+  "description": "Merge one or more datasets, remove duplicates, keep only new items since your last run, and normalise dates, numbers, emails and phones. Pay only for rows in the result: duplicates are free. Deterministic, no LLM.",
   "type": "object",
   "schemaVersion": 1,
   "properties": {
+    "datasetIds": {
+      "title": "Dataset IDs",
+      "type": "array",
+      "editor": "stringList",
+      "sectionCaption": "Input (pick one)",
+      "description": "One or more datasets to merge, in order (e.g. the default datasets of several scraper runs)."
+    },
     "datasetId": {
-      "title": "Dataset ID",
+      "title": "Or a single Dataset ID",
       "type": "string",
       "editor": "textfield",
-      "sectionCaption": "Input (pick one)",
-      "description": "ID of the dataset to process, for example the default dataset of a scraper run. In an Actor-to-Actor integration, set it to {{resource.defaultDatasetId}}."
+      "description": "Handy in an Actor-to-Actor integration: set it to {{resource.defaultDatasetId}}. Merged after Dataset IDs."
     },
     "data": {
       "title": "Or paste rows (JSON array)",
@@ -66,11 +72,32 @@
       "editor": "stringList",
       "description": "Optional. Treat rows as duplicates when these fields match, e.g. url or email. Empty = all fields."
     },
+    "onlyNewItems": {
+      "title": "Only new items",
+      "type": "boolean",
+      "default": false,
+      "sectionCaption": "Only new items",
+      "description": "Return only rows not delivered in earlier runs. Rows are matched on Duplicate key fields (or the whole row). Memory is kept in your account in the key-value store 'tidy-data-desk-memory'."
+    },
+    "memoryKey": {
+      "title": "Memory name",
+      "type": "string",
+      "editor": "textfield",
+      "default": "default",
+      "description": "Use a different name per data source or schedule, e.g. 'shopify-products'."
+    },
+    "resetMemory": {
+      "title": "Reset memory",
+      "type": "boolean",
+      "default": false,
+      "description": "Forget earlier runs for this memory name and treat every row as new."
+    },
     "dropEmptyRows": {
       "title": "Drop empty rows",
       "type": "boolean",
       "default": true,
-      "description": "Drop rows where every field is empty or a null marker (N/A, null, -)."
+      "description": "Drop rows where every field is empty or a null marker (N/A, null, -).",
+      "sectionCaption": "Normalisation"
     },
     "dropEmptyColumns": {
       "title": "Drop empty fields",
@@ -136,7 +163,7 @@
       "minimum": 1,
       "maximum": 200000,
       "default": 100000,
-      "description": "Upper limit of rows read from the input. Your max cost per run can lower it further."
+      "description": "Upper limit of rows read across all inputs. Your max cost per run can limit the rows delivered."
     }
   }
 }

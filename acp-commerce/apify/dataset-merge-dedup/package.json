@@ -1,0 +1,17 @@
+{
+  "name": "dataset-merge-dedup-normalize",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Merge one or more datasets, remove duplicates, keep only new items since your last run, and normalise dates, numbers, emails and phones. Pay only for rows in the result: duplicates are free. Deterministic, no LLM.",
+  "engines": {
+    "node": ">=22.15.0"
+  },
+  "scripts": {
+    "start": "node src/main.js"
+  },
+  "dependencies": {
+    "apify": "^4.0.0"
+  },
+  "license": "MIT"
+}

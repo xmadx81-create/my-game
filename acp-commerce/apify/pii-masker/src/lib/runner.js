@@ -5,33 +5,67 @@
 import { runClean } from "./clean.js";
 import { runPiiMask } from "./pii.js";
 import { loadTable, ServiceError } from "./common.js";
+import { createHash } from "node:crypto";
 
 export const LIMITS = { maxInputBytes: 200_000_000, maxRows: 200_000 };
-export const EVENTS = { clean: "row-cleaned", mask: "row-scanned" };
+// clean: charged per row in the result (duplicates and already-seen rows are free). mask: per row scanned.
+export const EVENTS = { clean: "row-output", mask: "row-scanned" };
+export const MEMORY_STORE = "tidy-data-desk-memory";
+const MEMORY_MAX = 2_000_000;
 const PAGE = 1000;
 
 const intIn = (v, lo, hi, def) => (Number.isInteger(v) && v >= lo && v <= hi ? v : def);
 
-/** Read input rows from a dataset ID, a JSON array, or CSV/JSON/JSONL text. */
+/** Dataset IDs from `datasetIds` (array) and/or `datasetId` (string), in order, without repeats. */
+export function datasetIdsOf(input) {
+  const ids = [...(Array.isArray(input.datasetIds) ? input.datasetIds : []), input.datasetId]
+    .filter((x) => typeof x === "string" && x.trim())
+    .map((x) => x.trim());
+  return [...new Set(ids)];
+}
+
+/** Read input rows from one or more datasets (merged in order), a JSON array, or CSV/JSON/JSONL text. */
 export async function readRows(input, { openDataset }) {
   const maxRows = intIn(input.maxRows, 1, LIMITS.maxRows, 100_000);
-  if (typeof input.datasetId === "string" && input.datasetId.trim()) {
-    const ds = await openDataset(input.datasetId.trim());
+  const ids = datasetIdsOf(input);
+  if (ids.length) {
     const rows = [];
-    let total = null;
-    for (let offset = 0; rows.length < maxRows; offset += PAGE) {
-      const page = await ds.getData({ offset, limit: Math.min(PAGE, maxRows - rows.length) });
-      total = page.total ?? total;
-      rows.push(...page.items);
-      if (page.items.length === 0 || (total !== null && offset + page.items.length >= total)) break;
+    const perDataset = [];
+    let total = 0;
+    for (const id of ids) {
+      const ds = await openDataset(id);
+      let read = 0, dsTotal = null;
+      for (let offset = 0; rows.length < maxRows; offset += PAGE) {
+        const page = await ds.getData({ offset, limit: Math.min(PAGE, maxRows - rows.length) });
+        dsTotal = page.total ?? dsTotal;
+        rows.push(...page.items);
+        read += page.items.length;
+        if (page.items.length === 0 || (dsTotal !== null && offset + page.items.length >= dsTotal)) break;
+      }
+      total += dsTotal ?? read;
+      perDataset.push({ datasetId: id, rowsRead: read, total: dsTotal ?? read });
     }
-    return { rows, source: "dataset", total: total ?? rows.length, truncated: total !== null && total > rows.length };
+    return { rows, source: ids.length > 1 ? "datasets" : "dataset", total, truncated: total > rows.length, perDataset };
   }
   let data = Array.isArray(input.data) && input.data.length ? input.data : typeof input.csvText === "string" && input.csvText.trim() ? input.csvText : null;
-  if (data === null) throw new ServiceError("MISSING_INPUT", "Provide datasetId (e.g. the default dataset of another Actor run), data (array of objects) or csvText.");
+  if (data === null) throw new ServiceError("MISSING_INPUT", "Provide datasetIds / datasetId (e.g. the default dataset of another Actor run), data (array of objects) or csvText.");
   const { records } = loadTable(data, "auto", { ...LIMITS, maxRows: Infinity });
   return { rows: records.slice(0, maxRows), source: Array.isArray(data) ? "data" : "csvText", total: records.length, truncated: records.length > maxRows };
 }
+
+/** Identity of a cleaned row for "only new items": the key fields if given and present, else the whole row. */
+export function rowKey(item, keys) {
+  const canon = (v) => (v && typeof v === "object" ? JSON.stringify(sortKeys(v)) : JSON.stringify(v ?? null));
+  const present = (keys || []).filter((k) => k in item);
+  const basis = present.length ? present.map((k) => `${k}=${canon(item[k])}`).join("\u0001") : canon(item);
+  return createHash("sha256").update(basis).digest("hex").slice(0, 20);
+}
+function sortKeys(v) {
+  if (Array.isArray(v)) return v.map(sortKeys);
+  if (v && typeof v === "object") return Object.fromEntries(Object.keys(v).sort().map((k) => [k, sortKeys(v[k])]));
+  return v;
+}
+export const memoryRecordKey = (name) => "seen-" + (String(name || "default").replace(/[^a-zA-Z0-9_.-]/g, "_").slice(0, 200) || "default");
 
 /** Flatten nested objects/arrays into dot paths so every leaf value can be scanned. */
 export function flatten(obj, prefix = "", out = {}) {
@@ -105,10 +139,12 @@ export async function runActor(kind, Actor) {
   const read = await readRows(input, { openDataset: (id) => Actor.openDataset(id) });
   let rows = read.rows;
   const notes = [];
-  if (read.truncated) notes.push(`Input had ${read.total} rows; processed the first ${rows.length} (maxRows).`);
+  if (read.truncated) notes.push(`Input had ${read.total} rows; read the first ${rows.length} (maxRows).`);
   const budget = Actor.getChargingManager?.().calculateMaxEventChargeCountWithinLimit(eventName) ?? Infinity;
-  if (rows.length > budget) {
-    notes.push(`Your max cost per run allows ${budget} rows; processed the first ${budget} of ${rows.length}. Raise the limit to process all rows.`);
+  const budgetNote = (n, of, what) => notes.push(`Your max cost per run allows ${n} ${what}; delivered the first ${n} of ${of}. Raise the limit to get all of them.`);
+
+  if (kind === "mask" && rows.length > budget) {
+    budgetNote(budget, rows.length, "rows");
     rows = rows.slice(0, budget);
   }
   if (!rows.length) {
@@ -116,10 +152,38 @@ export async function runActor(kind, Actor) {
     await Actor.setValue("OUTPUT", report);
     return report;
   }
-  const { items, report } = kind === "clean" ? cleanRows(rows, input) : maskRows(rows, input);
+
+  let { items, report } = kind === "clean" ? cleanRows(rows, input) : maskRows(rows, input);
+  let memory = null;
+  if (kind === "clean") {
+    const keys = Array.isArray(input.dedupeKeys) && input.dedupeKeys.length ? input.dedupeKeys : null;
+    let seenSkipped = 0;
+    if (input.onlyNewItems === true) {
+      const store = await Actor.openKeyValueStore(MEMORY_STORE);
+      const recordKey = memoryRecordKey(input.memoryKey);
+      const prev = input.resetMemory === true ? [] : (await store.getValue(recordKey)) || [];
+      const seen = new Set(prev);
+      const before = items.length;
+      items = items.filter((it) => !seen.has(rowKey(it, keys)));
+      seenSkipped = before - items.length;
+      memory = { store, recordKey, prev, keys, reset: input.resetMemory === true };
+    }
+    if (items.length > budget) {
+      budgetNote(budget, items.length, "result rows");
+      items = items.slice(0, budget);
+    }
+    report = { ...report, merge: { datasets: read.perDataset || [], rowsRead: rows.length }, onlyNewItems: input.onlyNewItems === true ? { skippedAlreadySeen: seenSkipped, newRows: items.length, memoryKey: memory.recordKey } : null };
+  }
+
   for (let i = 0; i < items.length; i += PAGE) await Actor.pushData(items.slice(i, i + PAGE));
-  const charge = await Actor.charge({ eventName, count: rows.length });
-  const full = { ...report, notes: [...notes, ...(report.notes || [])], source: read.source, charged: { eventName, count: charge?.chargedCount ?? rows.length } };
+  const count = kind === "clean" ? items.length : rows.length;
+  const charge = count ? await Actor.charge({ eventName, count }) : null;
+  if (memory) {
+    // Remember only what was delivered, so rows cut by the budget still count as new next time.
+    const merged = [...new Set([...memory.prev, ...items.map((it) => rowKey(it, memory.keys))])];
+    await memory.store.setValue(memory.recordKey, merged.slice(-MEMORY_MAX));
+  }
+  const full = { ...report, notes: [...notes, ...(report.notes || [])], source: read.source, charged: { eventName, count: charge?.chargedCount ?? count } };
   await Actor.setValue("OUTPUT", full);
   Actor.log?.info?.(`${kind}: ${rows.length} rows in, ${items.length} rows out`);
   return full;

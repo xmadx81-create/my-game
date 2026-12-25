@@ -1,13 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
-import { runActor, readRows, flatten, unflatten, cleanRows, maskRows, EVENTS } from "../apify/dataset-cleaner/src/lib/runner.js";
+import { runActor, readRows, flatten, unflatten, cleanRows, maskRows, EVENTS } from "../apify/dataset-merge-dedup/src/lib/runner.js";
 import { buildApify, ACTORS } from "../scripts/build-apify.mjs";
 
 const schema = (a) => JSON.parse(readFileSync(new URL(`../apify/${a}/.actor/input_schema.json`, import.meta.url)));
 
 /** Minimal stand-in for the Apify SDK Actor class. */
-function fakeActor(input, { datasets = {}, budget = Infinity } = {}) {
+function fakeActor(input, { datasets = {}, budget = Infinity, stores = {} } = {}) {
   const out = { pushed: [], kv: {}, charges: [] };
   const A = {
     out,
@@ -21,16 +21,21 @@ function fakeActor(input, { datasets = {}, budget = Infinity } = {}) {
     pushData: async (items) => { out.pushed.push(...items); },
     charge: async ({ eventName, count }) => { out.charges.push({ eventName, count }); return { chargedCount: count, eventChargeLimitReached: false }; },
     setValue: async (k, v) => { out.kv[k] = v; },
+    openKeyValueStore: async (name) => {
+      const m = (stores[name] ||= {});
+      return { getValue: async (k) => m[k] ?? null, setValue: async (k, v) => { m[k] = v; } };
+    },
   };
   return A;
 }
 
-test("cleaner: prefill sample cleans 4 rows into 2 and charges per input row", async () => {
-  const A = fakeActor({ data: schema("dataset-cleaner").properties.data.prefill });
+test("cleaner: prefill sample cleans 4 rows into 2 and charges only result rows", async () => {
+  const A = fakeActor({ data: schema("dataset-merge-dedup").properties.data.prefill });
   const r = await runActor("clean", A);
   assert.equal(A.out.pushed.length, 2);
   assert.deepEqual(A.out.pushed[0], { title: "Blue Mug", price: 12.5, date: "2026-12-03", email: "sales@shop.com", url: "https://shop.example/mug" });
-  assert.deepEqual(A.out.charges, [{ eventName: EVENTS.clean, count: 4 }]);
+  assert.deepEqual(A.out.charges, [{ eventName: "row-output", count: 2 }]);
+  assert.equal(EVENTS.clean, "row-output");
   assert.equal(r.summary.duplicatesDropped, 1);
   assert.equal(r.summary.emptyRowsDropped, 1);
   assert.ok(A.out.kv.OUTPUT && !("output" in A.out.kv.OUTPUT), "report saved without the data copy");
@@ -43,7 +48,7 @@ test("cleaner: reads a dataset across pages, keeps nested values, dedupes on key
   assert.equal(A.out.pushed.length, 1200);
   assert.equal(A.out.pushed[0].title, "T0");
   assert.deepEqual(A.out.pushed[0].meta, { rank: 0 });
-  assert.equal(A.out.charges[0].count, 2500);
+  assert.equal(A.out.charges[0].count, 1200, "1,300 duplicates are free");
 });
 
 test("max rows and max cost per run cap the work, with a note", async () => {
@@ -53,8 +58,13 @@ test("max rows and max cost per run cap the work, with a note", async () => {
   assert.equal(t.truncated, true);
   const A = fakeActor({ data: rows }, { budget: 7 });
   const r = await runActor("clean", A);
+  assert.equal(A.out.pushed.length, 7);
   assert.equal(A.out.charges[0].count, 7);
-  assert.ok(r.notes.some((n) => /max cost per run allows 7 rows/.test(n)));
+  assert.ok(r.notes.some((n) => /max cost per run allows 7 result rows/.test(n)));
+  const M = fakeActor({ data: rows }, { budget: 5 });
+  const rm = await runActor("mask", M);
+  assert.equal(M.out.charges[0].count, 5);
+  assert.ok(rm.notes.some((n) => /allows 5 rows/.test(n)));
 });
 
 test("csvText input and missing input", async () => {
@@ -116,4 +126,49 @@ test("actor packages are complete and engine copies are current", () => {
     for (const f of ["Dockerfile", "README.md", "src/main.js", "src/lib/runner.js"]) assert.ok(existsSync(new URL(f, dir)), `${a}/${f}`);
     assert.match(readFileSync(new URL("src/main.js", dir), "utf8"), a === "pii-masker" ? /runActor\("mask"/ : /runActor\("clean"/);
   }
+});
+
+test("merge: several datasets merged in order and deduplicated across them", async () => {
+  const a = [{ url: "u1", t: "A" }, { url: "u2", t: "B" }];
+  const b = [{ url: "u2", t: "B2" }, { url: "u3", t: "C" }];
+  const A = fakeActor({ datasetIds: ["a", "b"], datasetId: "a", dedupeKeys: ["url"] }, { datasets: { a, b } });
+  const r = await runActor("clean", A);
+  assert.deepEqual(A.out.pushed.map((x) => x.url), ["u1", "u2", "u3"]);
+  assert.equal(A.out.pushed[1].t, "B", "first occurrence wins");
+  assert.deepEqual(r.merge.datasets.map((d) => [d.datasetId, d.rowsRead]), [["a", 2], ["b", 2]]);
+  assert.equal(A.out.charges[0].count, 3);
+});
+
+test("only new items: second run returns and charges only unseen rows; memory names and reset", async () => {
+  const stores = {};
+  const day1 = [{ url: "u1", price: "1" }, { url: "u2", price: "2" }];
+  const day2 = [{ url: "u2", price: "2.5" }, { url: "u3", price: "3" }];
+  const run = async (data, extra = {}) => { const A = fakeActor({ data, dedupeKeys: ["url"], onlyNewItems: true, memoryKey: "shop", ...extra }, { stores }); const r = await runActor("clean", A); return { A, r }; };
+  const r1 = await run(day1);
+  assert.equal(r1.A.out.pushed.length, 2);
+  const r2 = await run(day2);
+  assert.deepEqual(r2.A.out.pushed.map((x) => x.url), ["u3"]);
+  assert.equal(r2.A.out.charges[0].count, 1);
+  assert.equal(r2.r.onlyNewItems.skippedAlreadySeen, 1);
+  assert.equal(stores["tidy-data-desk-memory"]["seen-shop"].length, 3);
+  const other = await run(day2, { memoryKey: "other source" });
+  assert.equal(other.A.out.pushed.length, 2, "separate memory per name");
+  assert.ok(stores["tidy-data-desk-memory"]["seen-other_source"]);
+  const reset = await run(day1, { resetMemory: true });
+  assert.equal(reset.A.out.pushed.length, 2);
+  assert.equal(stores["tidy-data-desk-memory"]["seen-shop"].length, 2, "reset forgets earlier rows");
+  const none = await run(day1);
+  assert.equal(none.A.out.pushed.length, 0);
+  assert.equal(none.A.out.charges.length, 0, "nothing new, nothing charged");
+});
+
+test("only new items: rows cut by the budget stay new for the next run", async () => {
+  const stores = {};
+  const data = [{ id: 1 }, { id: 2 }, { id: 3 }];
+  const A = fakeActor({ data, onlyNewItems: true }, { stores, budget: 2 });
+  await runActor("clean", A);
+  assert.equal(A.out.pushed.length, 2);
+  const B = fakeActor({ data, onlyNewItems: true }, { stores });
+  await runActor("clean", B);
+  assert.deepEqual(B.out.pushed, [{ id: 3 }]);
 });
