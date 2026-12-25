@@ -25,7 +25,7 @@ export function datasetIdsOf(input) {
 }
 
 /** Read input rows from one or more datasets (merged in order), a JSON array, or CSV/JSON/JSONL text. */
-export async function readRows(input, { openDataset }) {
+export async function readRows(input, { openDataset, demoRows = null }) {
   const maxRows = intIn(input.maxRows, 1, LIMITS.maxRows, 100_000);
   const ids = datasetIdsOf(input);
   if (ids.length) {
@@ -48,6 +48,7 @@ export async function readRows(input, { openDataset }) {
     return { rows, source: ids.length > 1 ? "datasets" : "dataset", total, truncated: total > rows.length, perDataset };
   }
   let data = Array.isArray(input.data) && input.data.length ? input.data : typeof input.csvText === "string" && input.csvText.trim() ? input.csvText : null;
+  if (data === null && demoRows) return { rows: demoRows, source: "demo", total: demoRows.length, truncated: false };
   if (data === null) throw new ServiceError("MISSING_INPUT", "Provide datasetIds / datasetId (e.g. the default dataset of another Actor run), data (array of objects) or csvText.");
   const { records } = loadTable(data, "auto", { ...LIMITS, maxRows: Infinity });
   return { rows: records.slice(0, maxRows), source: Array.isArray(data) ? "data" : "csvText", total: records.length, truncated: records.length > maxRows };
@@ -131,14 +132,28 @@ export function maskRows(rows, input = {}) {
   return { items, report: { ...report, scanNested } };
 }
 
+/** Example rows used when a run gets no input at all (e.g. a plain API call or an automated health check). */
+export const DEMO = {
+  clean: [
+    { title: " Blue Mug ", price: "$12.50", date: "Dec 3, 2026", email: "Sales@Shop.com ", url: "https://shop.example/mug" },
+    { title: "Blue Mug", price: "12.5", date: "2026-12-03", email: "sales@shop.com", url: "https://shop.example/mug" },
+    { title: "Green Plate", price: "N/A", date: "2026.12.04", email: "", url: "https://shop.example/plate" },
+  ],
+  mask: [
+    { customer: "Jane Doe", email: "jane.doe@example.com", phone: "+1 415 555 0134", note: "call back +44 20 7946 0958" },
+  ],
+};
+
 /** Full Actor run. `Actor` is the Apify SDK Actor class (or a compatible test double). */
 export async function runActor(kind, Actor) {
   const eventName = EVENTS[kind];
   if (!eventName) throw new Error(`Unknown kind: ${kind}`);
   const input = (await Actor.getInput()) || {};
-  const read = await readRows(input, { openDataset: (id) => Actor.openDataset(id) });
+  const read = await readRows(input, { openDataset: (id) => Actor.openDataset(id), demoRows: DEMO[kind] });
   let rows = read.rows;
   const notes = [];
+  const demo = read.source === "demo";
+  if (demo) notes.push("No input was given, so the built-in example rows were processed (not charged). Provide datasetIds / datasetId, data or csvText to process your own data.");
   if (read.truncated) notes.push(`Input had ${read.total} rows; read the first ${rows.length} (maxRows).`);
   const budget = Actor.getChargingManager?.().calculateMaxEventChargeCountWithinLimit(eventName) ?? Infinity;
   const budgetNote = (n, of, what) => notes.push(`Your max cost per run allows ${n} ${what}; delivered the first ${n} of ${of}. Raise the limit to get all of them.`);
@@ -176,7 +191,7 @@ export async function runActor(kind, Actor) {
   }
 
   for (let i = 0; i < items.length; i += PAGE) await Actor.pushData(items.slice(i, i + PAGE));
-  const count = kind === "clean" ? items.length : rows.length;
+  const count = demo ? 0 : kind === "clean" ? items.length : rows.length;
   const charge = count ? await Actor.charge({ eventName, count }) : null;
   if (memory) {
     // Remember only what was delivered, so rows cut by the budget still count as new next time.

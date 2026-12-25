@@ -7,15 +7,15 @@
     "datasetIds": {
       "title": "Dataset IDs",
       "type": "array",
-      "editor": "stringList",
       "sectionCaption": "Input (pick one)",
-      "description": "One or more datasets to merge, in order (e.g. the default datasets of several scraper runs)."
+      "description": "One or more datasets to merge, in order (e.g. the default datasets of several scraper runs).",
+      "resourceType": "dataset"
     },
     "datasetId": {
       "title": "Or a single Dataset ID",
       "type": "string",
-      "editor": "textfield",
-      "description": "Handy in an Actor-to-Actor integration: set it to {{resource.defaultDatasetId}}. Merged after Dataset IDs."
+      "description": "Handy in an Actor-to-Actor integration: set it to {{resource.defaultDatasetId}}. Merged after Dataset IDs.",
+      "resourceType": "dataset"
     },
     "data": {
       "title": "Or paste rows (JSON array)",

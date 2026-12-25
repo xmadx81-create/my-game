@@ -71,7 +71,7 @@ test("csvText input and missing input", async () => {
   const A = fakeActor({ csvText: "name,email\n Ann , ANN@X.COM \nAnn,ann@x.com\n" });
   await runActor("clean", A);
   assert.deepEqual(A.out.pushed, [{ name: "Ann", email: "ann@x.com" }]);
-  await assert.rejects(runActor("clean", fakeActor({})), /datasetId/);
+  await assert.rejects(readRows({}, { openDataset: async () => null }), /datasetId/);
 });
 
 test("flatten / unflatten round-trip keeps arrays and objects", () => {
@@ -171,4 +171,15 @@ test("only new items: rows cut by the budget stay new for the next run", async (
   const B = fakeActor({ data, onlyNewItems: true }, { stores });
   await runActor("clean", B);
   assert.deepEqual(B.out.pushed, [{ id: 3 }]);
+});
+
+test("no input at all: example rows are processed, nothing is charged", async () => {
+  for (const kind of ["clean", "mask"]) {
+    const A = fakeActor({});
+    const r = await runActor(kind, A);
+    assert.ok(A.out.pushed.length > 0, kind);
+    assert.equal(A.out.charges.length, 0, `${kind} demo not charged`);
+    assert.equal(r.source, "demo");
+    assert.ok(r.notes.some((n) => /built-in example rows/.test(n)));
+  }
 });

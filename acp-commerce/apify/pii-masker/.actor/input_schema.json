@@ -7,9 +7,9 @@
     "datasetId": {
       "title": "Dataset ID",
       "type": "string",
-      "editor": "textfield",
       "sectionCaption": "Input (pick one)",
-      "description": "ID of the dataset to process, for example the default dataset of a scraper run. In an Actor-to-Actor integration, set it to {{resource.defaultDatasetId}}."
+      "description": "ID of the dataset to process, for example the default dataset of a scraper run. In an Actor-to-Actor integration, set it to {{resource.defaultDatasetId}}.",
+      "resourceType": "dataset"
     },
     "data": {
       "title": "Or paste rows (JSON array)",
