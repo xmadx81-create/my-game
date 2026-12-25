@@ -34,15 +34,18 @@ export async function readRows(input, { openDataset, demoRows = null }) {
     for (const id of ids) {
       const ds = await openDataset(id);
       let read = 0, dsTotal = null;
+      // Read until a short page: the reported total can lag behind on a freshly written dataset.
       for (let offset = 0; rows.length < maxRows; offset += PAGE) {
-        const page = await ds.getData({ offset, limit: Math.min(PAGE, maxRows - rows.length) });
-        dsTotal = page.total ?? dsTotal;
+        const limit = Math.min(PAGE, maxRows - rows.length);
+        const page = await ds.getData({ offset, limit });
+        if (Number.isFinite(page.total)) dsTotal = Math.max(dsTotal ?? 0, page.total);
         rows.push(...page.items);
         read += page.items.length;
-        if (page.items.length === 0 || (dsTotal !== null && offset + page.items.length >= dsTotal)) break;
+        if (page.items.length < limit) break;
       }
-      total += dsTotal ?? read;
-      perDataset.push({ datasetId: id, rowsRead: read, total: dsTotal ?? read });
+      const dsCount = Math.max(dsTotal ?? 0, read);
+      total += dsCount;
+      perDataset.push({ datasetId: id, rowsRead: read, total: dsCount });
     }
     return { rows, source: ids.length > 1 ? "datasets" : "dataset", total, truncated: total > rows.length, perDataset };
   }

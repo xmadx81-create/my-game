@@ -183,3 +183,11 @@ test("no input at all: example rows are processed, nothing is charged", async ()
     assert.ok(r.notes.some((n) => /built-in example rows/.test(n)));
   }
 });
+
+test("dataset paging does not trust a stale total of 0", async () => {
+  const rows = Array.from({ length: 2300 }, (_, i) => ({ id: i }));
+  const ds = { getData: async ({ offset, limit }) => ({ items: rows.slice(offset, offset + limit), total: 0 }) };
+  const t = await readRows({ datasetId: "x" }, { openDataset: async () => ds });
+  assert.equal(t.rows.length, 2300);
+  assert.equal(t.truncated, false);
+});
