@@ -4,7 +4,9 @@
   "private": true,
   "description": "Virtuals ACP provider agent: data cleaning / transform / validation services with admin dashboard",
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "test": "node --test test/*.test.js",
     "simulate": "node src/bin/simulate.js",
@@ -15,6 +17,7 @@
     "acp": "acp"
   },
   "dependencies": {
-    "@virtuals-protocol/acp-cli": "1.0.40"
+    "@virtuals-protocol/acp-cli": "1.0.40",
+    "exceljs": "^4.4.0"
   }
 }
