@@ -1,5 +1,22 @@
 [
   {
+    "id": "explorer-export",
+    "name": "Explorer Export",
+    "category": "trade-records",
+    "stage": "idea",
+    "firstSeen": "2026-12-20",
+    "scores": [
+      {
+        "at": "2026-12-20",
+        "score": 57
+      }
+    ],
+    "lastSeen": "2026-12-20",
+    "priceUsdc": 0.7,
+    "pitch": "block explorer CSV → clean trade log (swaps, transfers, gas)",
+    "approval": null
+  },
+  {
     "id": "edgar-digest",
     "name": "EDGAR Filing Digest",
     "category": "filings",
@@ -24,29 +41,12 @@
       },
       {
         "at": "2026-12-28",
-        "score": 65
+        "score": 54
       }
     ],
     "lastSeen": "2026-12-28",
-    "priceUsdc": 0.71,
+    "priceUsdc": 0.21,
     "pitch": "SEC filing index → typed events with source links",
-    "approval": null
-  },
-  {
-    "id": "explorer-export",
-    "name": "Explorer Export",
-    "category": "trade-records",
-    "stage": "idea",
-    "firstSeen": "2026-12-20",
-    "scores": [
-      {
-        "at": "2026-12-20",
-        "score": 57
-      }
-    ],
-    "lastSeen": "2026-12-20",
-    "priceUsdc": 0.7,
-    "pitch": "block explorer CSV → clean trade log (swaps, transfers, gas)",
     "approval": null
   },
   {
