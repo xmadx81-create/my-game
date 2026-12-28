@@ -172,3 +172,18 @@ test("listen: 리투아니아어 범위·변화는 낱말로 읽음 (2026-12-21 
   assert.match(r.script, /1 iki 7/);
   assert.doesNotMatch(r.script, /\d–\d/);
 });
+
+test("listen: 핀란드어 범위·변화는 숫자 격어미로 읽음 (2026-12-28 주간 개선)", async () => {
+  const { fiCase } = await import("../src/services/listen-lang.js");
+  const r = runListen({ document: CORPUS.fi }, LIMITS);
+  assert.match(r.script, /0,30:stä 0,27:ään/);
+  assert.match(r.script, /1:stä 7:ään/);
+  assert.doesNotMatch(r.script, /\d–\d|\d: \p{Ll}/u);
+  // 마지막 수사 기준 어미: 2 kahdesta/kahteen, 4 neljästä/neljään, 8 kahdeksasta/kahdeksaan, 12 -toista, 20 -kymmentä, 100 sata, 1000 tuhat
+  assert.deepEqual(["2", "4", "8", "12", "20", "100", "1000", "0,05"].map((n) => [fiCase(n, "from"), fiCase(n, "to")]), [
+    ["2:sta", "2:een"], ["4:stä", "4:ään"], ["8:sta", "8:aan"], ["12:sta", "12:een"], ["20:stä", "20:een"], ["100:sta", "100:aan"], ["1000:sta", "1000:een"], ["0,05:stä", "0,05:een"],
+  ]);
+  assert.equal(fiCase("2000000", "to"), null);
+  // 다른 언어는 그대로: 독일어 소수 변화, 영어 시각의 쌍점
+  assert.match(runListen({ document: CORPUS.de }, LIMITS).script, /von 0,30 auf 0,27/);
+});

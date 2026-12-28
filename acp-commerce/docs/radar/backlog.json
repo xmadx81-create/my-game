@@ -21,10 +21,14 @@
       {
         "at": "2026-12-24",
         "score": 60
+      },
+      {
+        "at": "2026-12-28",
+        "score": 65
       }
     ],
-    "lastSeen": "2026-12-24",
-    "priceUsdc": 0.41,
+    "lastSeen": "2026-12-28",
+    "priceUsdc": 0.71,
     "pitch": "SEC filing index → typed events with source links",
     "approval": null
   },
@@ -49,7 +53,7 @@
     "id": "price-feed-check",
     "name": "Price Feed Check",
     "category": "market-data",
-    "stage": "spec",
+    "stage": "live",
     "firstSeen": "2026-12-20",
     "scores": [
       {
@@ -73,6 +77,6 @@
     "priceUsdc": 0.05,
     "pitch": "buyer-supplied OHLC → gaps, stale bars, outliers",
     "approval": null,
-    "stageAt": "2026-12-20"
+    "stageAt": "2026-12-28"
   }
 ]

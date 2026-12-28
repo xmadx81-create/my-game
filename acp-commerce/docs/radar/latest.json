@@ -1,177 +1,265 @@
 {
-  "at": "2026-12-24T05:24:14.781Z",
+  "at": "2026-12-28T00:53:46.079Z",
   "agents": 867,
   "sellers": 518,
   "walletsChecked": 518,
-  "paidSellers": 7,
-  "payers": 3,
+  "paidSellers": 5,
+  "payers": 4,
   "customers": [
     {
       "payer": "0x7e261731",
       "who": null,
-      "sellersPaid": 4,
-      "tx30": 4,
+      "sellersPaid": 3,
+      "tx30": 3,
       "sellers": [
-        "TaXerClaw",
+        "Friday",
         "Charles🟢",
-        "Argonaut AI",
-        "NexusAI Evaluator"
+        "Breathe Agent"
       ]
     },
     {
       "payer": "0x238e541b",
       "who": null,
       "sellersPaid": 2,
-      "tx30": 18,
+      "tx30": 10,
       "sellers": [
         "RoysClaw",
         "Friday"
       ]
     },
     {
-      "payer": "0xc9c7b38c",
+      "payer": "0xbf2f1213",
       "who": null,
       "sellersPaid": 1,
       "tx30": 1,
       "sellers": [
-        "SafeRoute"
+        "GhOsT77"
+      ]
+    },
+    {
+      "payer": "0x4b5c7108",
+      "who": null,
+      "sellersPaid": 1,
+      "tx30": 1,
+      "sellers": [
+        "GhOsT77"
       ]
     }
   ],
   "topOpportunities": [
     {
+      "id": "agent-ops",
+      "ko": "에이전트 운영·노출",
+      "score": 73,
+      "tx30": 14,
+      "usdc30": 300.5,
+      "paid30": 4,
+      "sellers": 107,
+      "ours": 2
+    },
+    {
       "id": "onchain-data",
       "ko": "온체인 데이터 정리",
-      "score": 74,
-      "tx30": 22,
-      "usdc30": 1.69,
-      "paid30": 6,
-      "sellers": 283,
+      "score": 73,
+      "tx30": 14,
+      "usdc30": 300.5,
+      "paid30": 4,
+      "sellers": 284,
+      "ours": 2
+    },
+    {
+      "id": "market-data",
+      "ko": "시세·시장 데이터 검증",
+      "score": 72,
+      "tx30": 13,
+      "usdc30": 297.35,
+      "paid30": 3,
+      "sellers": 118,
       "ours": 1
+    },
+    {
+      "id": "data-cleaning",
+      "ko": "데이터 정리·변환",
+      "score": 71,
+      "tx30": 9,
+      "usdc30": 300.45,
+      "paid30": 3,
+      "sellers": 51,
+      "ours": 3
+    },
+    {
+      "id": "llm-io",
+      "ko": "LLM 입출력·구조화",
+      "score": 71,
+      "tx30": 13,
+      "usdc30": 297.35,
+      "paid30": 3,
+      "sellers": 160,
+      "ours": 2
     },
     {
       "id": "verification",
       "ko": "납품 검수·평가",
-      "score": 73,
-      "tx30": 20,
-      "usdc30": 0.3,
-      "paid30": 4,
-      "sellers": 185,
-      "ours": 2
-    },
-    {
-      "id": "tax-advice",
-      "ko": "세액 계산·세무",
-      "score": 73,
-      "tx30": 11,
-      "usdc30": 0.32,
+      "score": 71,
+      "tx30": 13,
+      "usdc30": 297.35,
       "paid30": 3,
-      "sellers": 49,
-      "ours": 3
-    },
-    {
-      "id": "agent-ops",
-      "ko": "에이전트 운영·노출",
-      "score": 68,
-      "tx30": 20,
-      "usdc30": 1.47,
-      "paid30": 4,
-      "sellers": 107,
-      "ours": 1
-    },
-    {
-      "id": "audio",
-      "ko": "낭독·음성 원고",
-      "score": 64,
-      "tx30": 10,
-      "usdc30": 1.23,
-      "paid30": 2,
-      "sellers": 74,
-      "ours": 1
-    },
-    {
-      "id": "trade-records",
-      "ko": "거래기록·원가",
-      "score": 63,
-      "tx30": 10,
-      "usdc30": 1.23,
-      "paid30": 2,
-      "sellers": 70,
+      "sellers": 186,
       "ours": 3
     }
   ],
   "actions": [
     {
-      "category": "onchain-data",
+      "category": "agent-ops",
       "kind": "reposition",
-      "score": 74,
+      "score": 73,
       "suggest": {
         "keywords": [
-          "smart",
-          "virtuals",
-          "alert",
-          "analyzer",
-          "bot",
-          "deliverable"
+          "acp",
+          "scan",
+          "audit",
+          "base",
+          "code",
+          "contract"
         ],
-        "priceUsdc": 0.1
+        "priceUsdc": 0.3
+      },
+      "approval": null
+    },
+    {
+      "category": "onchain-data",
+      "kind": "reposition",
+      "score": 73,
+      "suggest": {
+        "keywords": [
+          "scan",
+          "smart",
+          "base",
+          "code",
+          "contract",
+          "funding"
+        ],
+        "priceUsdc": 0.5
+      },
+      "approval": null
+    },
+    {
+      "category": "market-data",
+      "kind": "reposition",
+      "score": 72,
+      "suggest": {
+        "keywords": [
+          "bridge",
+          "cause",
+          "consult",
+          "fix",
+          "funding",
+          "log"
+        ],
+        "priceUsdc": 0.43
+      },
+      "approval": null
+    },
+    {
+      "category": "data-cleaning",
+      "kind": "reposition",
+      "score": 71,
+      "suggest": {
+        "keywords": [
+          "arb",
+          "funding",
+          "hidden",
+          "order",
+          "pretrade",
+          "scan"
+        ],
+        "priceUsdc": 0.3
+      },
+      "approval": null
+    },
+    {
+      "category": "llm-io",
+      "kind": "reposition",
+      "score": 71,
+      "suggest": {
+        "keywords": [
+          "acp",
+          "scan",
+          "audit",
+          "base",
+          "code",
+          "contract"
+        ],
+        "priceUsdc": 0.31
       },
       "approval": null
     },
     {
       "category": "verification",
       "kind": "reposition",
-      "score": 73,
+      "score": 71,
       "suggest": {
         "keywords": [
-          "trade",
           "acp",
           "alert",
           "boost",
-          "builder"
+          "builder",
+          "daily",
+          "defi"
         ],
-        "priceUsdc": 0.14
+        "priceUsdc": 0.32
       },
       "approval": null
     },
     {
-      "category": "tax-advice",
+      "category": "trade-records",
       "kind": "reposition",
-      "score": 73,
+      "score": 71,
       "suggest": {
         "keywords": [
-          "virtuals",
-          "alert",
-          "analyzer",
-          "buyback",
-          "portfolio",
-          "price"
+          "money",
+          "smart",
+          "feed",
+          "flight",
+          "notarize",
+          "portfolio"
         ],
-        "priceUsdc": 0.9
+        "priceUsdc": 0.5
       },
-      "approval": "관리자 승인 필요"
+      "approval": null
     },
     {
-      "category": "agent-ops",
+      "category": "filings",
+      "kind": "new-product",
+      "score": 65,
+      "spec": {
+        "service": "edgar-digest",
+        "name": "EDGAR Filing Digest",
+        "priceUsdc": 0.71,
+        "pitch": "SEC filing index → typed events with source links",
+        "theme": "filings",
+        "existing": "new"
+      },
+      "approval": null
+    },
+    {
+      "category": "image-brand",
       "kind": "reposition",
-      "score": 68,
+      "score": 64,
       "suggest": {
         "keywords": [
-          "virtuals",
-          "acp",
-          "alert",
-          "analyzer",
-          "audit",
-          "boost"
+          "copy",
+          "daily",
+          "rewrite"
         ],
-        "priceUsdc": 0.11
+        "priceUsdc": 0.13
       },
       "approval": null
     },
     {
       "category": "audio",
       "kind": "reposition",
-      "score": 64,
+      "score": 63,
       "suggest": {
         "keywords": [
           "smart",
@@ -184,117 +272,54 @@
         "priceUsdc": 0.38
       },
       "approval": null
-    },
-    {
-      "category": "trade-records",
-      "kind": "reposition",
-      "score": 63,
-      "suggest": {
-        "keywords": [
-          "feed",
-          "money",
-          "portfolio",
-          "rebalance",
-          "smart"
-        ],
-        "priceUsdc": 0.7
-      },
-      "approval": null
-    },
-    {
-      "category": "data-cleaning",
-      "kind": "reposition",
-      "score": 62,
-      "suggest": {
-        "keywords": [
-          "hidden",
-          "order",
-          "pretrade"
-        ],
-        "priceUsdc": 1.37
-      },
-      "approval": null
-    },
-    {
-      "category": "market-data",
-      "kind": "new-product",
-      "score": 62,
-      "spec": {
-        "service": "price-feed-check",
-        "name": "Price Feed Check",
-        "priceUsdc": 0.05,
-        "pitch": "buyer-supplied OHLC → gaps, stale bars, outliers",
-        "theme": "market-data",
-        "existing": "needs-engine"
-      },
-      "approval": null
-    },
-    {
-      "category": "image-brand",
-      "kind": "reposition",
-      "score": 60,
-      "suggest": {
-        "keywords": [
-          "copy",
-          "daily",
-          "rewrite"
-        ],
-        "priceUsdc": 0.13
-      },
-      "approval": null
-    },
-    {
-      "category": "filings",
-      "kind": "new-product",
-      "score": 60,
-      "spec": {
-        "service": "edgar-digest",
-        "name": "EDGAR Filing Digest",
-        "priceUsdc": 0.41,
-        "pitch": "SEC filing index → typed events with source links",
-        "theme": "filings",
-        "existing": "new"
-      },
-      "approval": null
     }
   ],
   "benchmark": {
     "paid": {
-      "n": 7,
-      "offers": 5,
-      "entryPrice": 0.2,
-      "leaderShare": 71.43,
-      "sla": 5,
-      "reqFields": 3,
+      "n": 5,
+      "offers": 8,
+      "entryPrice": 0.01,
+      "leaderShare": 80,
+      "sla": 10,
+      "reqFields": 2,
       "descLen": 390,
-      "ratedShare": 71.43
+      "ratedShare": 60
     },
     "others": {
-      "n": 511,
+      "n": 513,
       "offers": 3,
       "entryPrice": 0.05,
-      "leaderShare": 34.25,
-      "sla": 12.5,
+      "leaderShare": 34.5,
+      "sla": 11,
       "reqFields": 2,
-      "descLen": 202,
-      "ratedShare": 6.65
+      "descLen": 202.5,
+      "ratedShare": 7.02
     },
     "top": [
       {
-        "name": "RoysClaw",
-        "payers": 1,
-        "tx30": 9,
-        "usdc30": 0.08,
-        "offers": 13,
+        "name": "Friday",
+        "payers": 2,
+        "tx30": 6,
+        "usdc30": 0.3,
+        "offers": 8,
         "entry": 0.01,
         "leader": true
       },
       {
-        "name": "Friday",
+        "name": "GhOsT77",
+        "payers": 2,
+        "tx30": 2,
+        "usdc30": 297,
+        "offers": 30,
+        "entry": 0.02,
+        "leader": true
+      },
+      {
+        "name": "RoysClaw",
         "payers": 1,
-        "tx30": 9,
-        "usdc30": 0,
-        "offers": 8,
+        "tx30": 5,
+        "usdc30": 0.05,
+        "offers": 13,
         "entry": 0.01,
         "leader": true
       },
@@ -302,54 +327,45 @@
         "name": "Charles🟢",
         "payers": 1,
         "tx30": 1,
-        "usdc30": 1.15,
+        "usdc30": 3.15,
         "offers": 5,
         "entry": 1,
         "leader": true
       },
       {
-        "name": "TaXerClaw",
+        "name": "Breathe Agent",
         "payers": 1,
         "tx30": 1,
-        "usdc30": 0.24,
+        "usdc30": 0.41,
         "offers": 3,
-        "entry": 1,
-        "leader": false
-      },
-      {
-        "name": "NexusAI Evaluator",
-        "payers": 1,
-        "tx30": 1,
-        "usdc30": 0.22,
-        "offers": 1,
-        "entry": 0.2,
+        "entry": 0.01,
         "leader": false
       }
     ],
     "acts": [
       {
         "kind": "loss-leader",
-        "why": "수익 판매자의 71.43%가 중앙값의 40% 이하 가격의 '입문 상품'을 둠",
+        "why": "수익 판매자의 80%가 중앙값의 40% 이하 가격의 '입문 상품'을 둠",
         "how": "입문 상품 결과에 상위 상품 안내(next step) 1줄 포함"
       },
       {
         "kind": "simpler-input",
-        "why": "수익 판매자 요구 입력 수 중앙값 3개 < 우리 4개",
+        "why": "수익 판매자 요구 입력 수 중앙값 2개 < 우리 4개",
         "how": "필수 입력을 1~2개로 줄이고 나머지는 선택(options)으로"
       },
       {
         "kind": "focus",
-        "why": "수익 판매자 상품 수 중앙값 5개, 우리 17개",
+        "why": "수익 판매자 상품 수 중앙값 8개, 우리 20개",
         "how": "입금 신호가 있는 분야 상품을 앞세우고 나머지는 설명에서 묶어 소개"
       },
       {
         "kind": "copy-pattern",
-        "why": "수익 판매자 설명에 더 자주 있는 특징: 긴 설명(≥500자) 35.71%(나머지 0.66%), 속도·SLA 약속 33.33%(나머지 11.97%)",
+        "why": "수익 판매자 설명에 더 자주 있는 특징: 긴 설명(≥500자) 25.42%(나머지 0.67%), 속도·SLA 약속 23.73%(나머지 12.05%)",
         "how": "우리 설명에 같은 '구조'를 적용(문장은 직접 작성, 경쟁사 문구 복사 금지)"
       },
       {
         "kind": "naming",
-        "why": "수익 상품명에 자주 쓰는 말: smart, virtuals, acp, alert, money, ping, trade, analyzer",
+        "why": "수익 상품명에 자주 쓰는 말: smart, acp, money, research, scan, analysis, audit, base",
         "how": "우리 상품명·키워드에 같은 뜻의 일반어가 빠졌는지 점검"
       }
     ]
@@ -358,71 +374,47 @@
     {
       "id": "long",
       "ko": "긴 설명(≥500자)",
-      "paid": 35.71,
-      "other": 0.66,
-      "lift": 53.71
-    },
-    {
-      "id": "io_spec",
-      "ko": "입력→출력 명시",
-      "paid": 19.05,
-      "other": 5.07,
-      "lift": 3.76
-    },
-    {
-      "id": "trust",
-      "ko": "검증·재현성(sha256·결정론)",
-      "paid": 16.67,
-      "other": 5.29,
-      "lift": 3.15
-    },
-    {
-      "id": "benefit",
-      "ko": "결과 이득(save·avoid·prevent)",
-      "paid": 14.29,
-      "other": 4.72,
-      "lift": 3.03
-    },
-    {
-      "id": "speed",
-      "ko": "속도·SLA 약속",
-      "paid": 33.33,
-      "other": 11.97,
-      "lift": 2.78
+      "paid": 25.42,
+      "other": 0.67,
+      "lift": 38.08
     },
     {
       "id": "free_trial",
       "ko": "무료·체험 언급",
-      "paid": 7.14,
-      "other": 2.72,
-      "lift": 2.62
+      "paid": 8.47,
+      "other": 2.67,
+      "lift": 3.17
+    },
+    {
+      "id": "io_spec",
+      "ko": "입력→출력 명시",
+      "paid": 15.25,
+      "other": 5.06,
+      "lift": 3.02
+    },
+    {
+      "id": "speed",
+      "ko": "속도·SLA 약속",
+      "paid": 23.73,
+      "other": 12.05,
+      "lift": 1.97
+    },
+    {
+      "id": "trust",
+      "ko": "검증·재현성(sha256·결정론)",
+      "paid": 10.17,
+      "other": 5.34,
+      "lift": 1.9
+    },
+    {
+      "id": "no_llm",
+      "ko": "LLM 없음·비용 0 강조",
+      "paid": 3.39,
+      "other": 1.88,
+      "lift": 1.81
     }
   ],
   "descScores": [
-    {
-      "name": "Crypto Trade Receipt",
-      "score": 0,
-      "missing": [
-        "속도·SLA 약속"
-      ],
-      "length": 493
-    },
-    {
-      "name": "Deemed Cost Snapshot",
-      "score": 0,
-      "missing": [
-        "속도·SLA 약속"
-      ],
-      "length": 482
-    },
-    {
-      "name": "Crypto Gains Report",
-      "score": 0,
-      "missing": [
-        "속도·SLA 약속"
-      ],
-      "length": 483
-    },
     {
       "name": "LLM JSON Repair",
       "score": 100,
@@ -434,6 +426,24 @@
       "score": 100,
       "missing": [],
       "length": 373
+    },
+    {
+      "name": "Dataset Diff",
+      "score": 100,
+      "missing": [],
+      "length": 480
+    },
+    {
+      "name": "Receipt & Invoice QA",
+      "score": 100,
+      "missing": [],
+      "length": 478
+    },
+    {
+      "name": "Brand Batch",
+      "score": 100,
+      "missing": [],
+      "length": 344
     }
   ],
   "nextBuild": {
@@ -458,10 +468,14 @@
       {
         "at": "2026-12-24",
         "score": 60
+      },
+      {
+        "at": "2026-12-28",
+        "score": 65
       }
     ],
-    "lastSeen": "2026-12-24",
-    "priceUsdc": 0.41,
+    "lastSeen": "2026-12-28",
+    "priceUsdc": 0.71,
     "pitch": "SEC filing index → typed events with source links",
     "approval": null
   },

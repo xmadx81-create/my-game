@@ -204,6 +204,30 @@ for (const [c, w] of Object.entries(RANGE_WORD)) LANGS[c].range = (a) => `${a} $
 LANGS.lt.range = (a) => `${a} iki `;
 LANGS.lt.arrow = (a, b) => `nuo ${a} iki ${b}`;
 
+// 주간 개선(2026-12-28): 핀란드어 범위·변화는 숫자 격어미로 "1–7" → "1:stä 7:ään", "0,30 – 0,27" → "0,30:stä 0,27:ään"
+// (출격 -sta/-stä, 입격 -Vn: 말로 읽을 때 마지막 수사에 맞춤. 원어민 검수 필요)
+const FI_LAST = [["sta", "aan"], ["stä", "een"], ["sta", "een"], ["sta", "een"], ["stä", "ään"], ["stä", "een"], ["sta", "een"], ["stä", "ään"], ["sta", "aan"], ["stä", "ään"]];
+export function fiCase(num, which) {
+  const m = /^(\d{1,6})(?:,(\d+))?$/.exec(String(num));
+  if (!m) return null;
+  // 소수는 "a pilkku b"로 읽으므로 소수부(앞의 0 제외)가 마지막 낱말
+  const spoken = m[2] !== undefined ? (m[2].replace(/^0+/, "") ? Number(m[2]) : 0) : Number(m[1]);
+  let pair;
+  if (spoken === 0) pair = FI_LAST[0];
+  else if (spoken % 10) pair = spoken % 100 > 10 && spoken % 100 < 20 ? ["sta", "een"] /* -toista */ : FI_LAST[spoken % 10];
+  else if (spoken % 100) pair = ["stä", "een"]; // kymmenen / -kymmentä
+  else if (spoken % 1000) pair = ["sta", "aan"]; // sata(a)
+  else if (spoken % 1e6) pair = ["sta", "een"]; // tuhat
+  else return null;
+  return `${num}:${which === "from" ? pair[0] : pair[1]}`;
+}
+LANGS.fi.range2 = (a, b) => { const x = fiCase(a, "from"), y = fiCase(b, "to"); return x && y ? `${x} ${y}` : null; };
+LANGS.fi.arrow = (a, b) => {
+  const [, num, tail = ""] = /^(.*?)([.]?)$/.exec(b);
+  const x = fiCase(a, "from"), y = fiCase(num, "to");
+  return x && y ? `${x} ${y}${tail}` : `${a} – ${b}`;
+};
+
 /** OECD 회원국(38) → 지원 언어 (※ 회원국 현황은 최신 기준 확인 필요) */
 export const OECD = {
   Australia: ["en"], Austria: ["de"], Belgium: ["nl", "fr", "de"], Canada: ["en", "fr"], Chile: ["es"], Colombia: ["es"], "Costa Rica": ["es"],

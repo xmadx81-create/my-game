@@ -82,3 +82,17 @@ test("routing, precheck and self-QA", () => {
   const qa = qaCheck("price-feed-check", pre.result, { maxDeliverableBytes: 1_000_000 });
   assert.equal(qa.passed, true, JSON.stringify(qa));
 });
+
+test("quotes: per-symbol source names and a citation line with as-of time", async () => {
+  const { runPriceFeedCheck } = await import("../src/services/pricefeed.js");
+  const r = runPriceFeedCheck({ quotes: [
+    { symbol: "ETF1", source: "naver", price: 100.2, time: "2026-12-24T05:00:00Z" },
+    { symbol: "ETF1", source: "krx", price: 100, time: "2026-12-24T05:01:00Z" },
+    { symbol: "ETF2", price: 50, time: "2026-12-24T05:00:00Z" },
+  ] }, { maxInputBytes: 1e6, maxRows: 1e4 });
+  const [a, b] = r.symbols;
+  assert.deepEqual(a.sourceNames, ["krx", "naver"]);
+  assert.equal(a.citation, "ETF1 100.1 - median of 2 sources (krx, naver), as of 2026-12-24T05:01:00Z, PASS");
+  assert.deepEqual(b.sourceNames, []);
+  assert.match(b.citation, /^ETF2 50 - single source, as of 2026-12-24T05:00:00Z, (PASS|REVIEW)$/);
+});

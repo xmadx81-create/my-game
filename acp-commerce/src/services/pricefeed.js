@@ -60,6 +60,14 @@ function decimalShift(ratio) {
   return Math.abs(ratio / 10 ** k - 1) <= 0.02 ? k : 0;
 }
 
+/** 붙여 넣기용 한 줄: 기준값·출처·기준 시각·판정 (예: "KODEX200 35010 - median of 2 sources (krx, naver), as of 2026-12-28T00:54:45Z, PASS") */
+export function citationOf(info) {
+  const names = info.sourceNames?.length ? ` (${info.sourceNames.join(", ")})` : "";
+  const basis = info.sources > 1 ? `median of ${info.sources} sources${names}` : `single source${names}`;
+  const when = info.latest ? `, as of ${info.latest}` : ", time not given";
+  return `${info.symbol} ${info.reference} - ${basis}${when}, ${info.verdict}`;
+}
+
 export function runPriceFeedCheck(req = {}, limits = {}) {
   let data = req.prices ?? req.quotes ?? req.candles ?? req.ohlc ?? req.data;
   if (data === undefined || data === null || data === "") throw new ServiceError("MISSING_DATA", "Missing required field: prices (quotes or OHLC bars as JSON array, CSV or JSON string)");
@@ -133,6 +141,8 @@ export function runPriceFeedCheck(req = {}, limits = {}) {
       const uniq = valid.filter((r) => !r.dup);
       const sources = new Set(uniq.map((r) => r.source ?? `row${r.row}`));
       info.sources = sources.size;
+      // 출처 이름(표기용): 출처 열이 없는 행은 이름 없이 건수만
+      info.sourceNames = [...new Set(uniq.map((r) => r.source).filter((x) => x !== null && x !== undefined && String(x).trim() !== "").map(String))].sort();
       if (uniq.length) {
         const ref = median(uniq.map((r) => r.price));
         info.reference = r4(ref);
@@ -213,6 +223,7 @@ export function runPriceFeedCheck(req = {}, limits = {}) {
     info.verdict = errors ? "FAIL" : warns ? "REVIEW" : "PASS";
     info.score = Math.max(0, 100 - 25 * errors - 8 * warns);
     info.issues = mine.length;
+    if (mode === "quotes" && info.reference !== undefined) info.citation = citationOf(info);
     symbols.push(info);
   }
 

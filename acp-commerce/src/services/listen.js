@@ -118,11 +118,12 @@ export function speakInline(s, lang, opts = {}, stats = { urls: 0, images: 0, em
   // 화살표: 연쇄(A→B→C)는 "다음", 단일(값 변화)은 언어별 "A에서 B로 / from A to B"
   const ARROW = "(?:→|->|=>|⇒|⟶)";
   if ((t.match(new RegExp(ARROW, "g")) || []).length >= 2) t = t.replace(new RegExp(`\\s*${ARROW}\\s*`, "g"), L.then);
-  t = t.replace(new RegExp(`(\\S+)\\s*${ARROW}\\s*([^\\s,;:)]+)`, "g"), (m, a, b) => {
+  t = t.replace(new RegExp(`(\\S+)\\s*${ARROW}\\s*(\\d[\\d.,]*\\d|[^\\s,;:)]+)`, "g"), (m, a, b) => {
     if (lang === "ko") return /^([\d.,]+%?|[A-Za-z0-9_.\-]+)$/.test(b) ? `${a}에서 ${b}${roJosa(b)}` : `${a}${L.so}${b}`;
     return L.arrow(a, b);
   });
   t = t.replace(new RegExp(`\\s*${ARROW}\\s*`, "g"), L.so);
+  if (L.range2) t = t.replace(/(\d[\d.,]*\d|\d)\s*~\s*(\d[\d.,]*\d|\d)/g, (m, a, b) => L.range2(a, b) ?? m);
   t = t.replace(/(\d[\d.,]*)\s*~\s*(?=\d)/g, (m, a) => L.range(a)).replace(/(\S)\s*~\s*(?=\S)/g, (m, a) => L.range(a));
   t = t.replace(/(\d[\d.,]*)\s*%/g, (m, n) => L.pct(n)).replace(/%\s?(\d[\d.,]*)/g, (m, n) => L.pct(n)).replace(/±\s*/g, L.pm).replace(/\s*×\s*/g, L.times);
   t = t.replace(/\s+&\s+/g, L.and).replace(/#(\d+)/g, (m, n) => L.hash(n));
@@ -130,7 +131,7 @@ export function speakInline(s, lang, opts = {}, stats = { urls: 0, images: 0, em
   t = t.replace(/(\p{L})_(?=\p{L})/gu, "$1 "); // snake_case → 띄어 읽기
   t = t.replace(/(\p{L})\/(?=\p{L})/gu, "$1 ").replace(/\s+\/\s+/g, ", ");
   t = t.replace(/[|]/g, ", ").replace(/[•▪◦▶■□◆★☆]/g, " ").replace(/[*_`#]{2,}/g, " ");
-  t = t.replace(/\s+/g, " ").replace(/\s+([,.!?:;。、])/g, "$1").replace(/([,:;])(?=[^\s\d])/g, "$1 ").replace(/,\s*,/g, ",").replace(/\(\s*\)/g, "").replace(/(?<!\.)\.\.(?!\.)/g, ".").trim();
+  t = t.replace(/\s+/g, " ").replace(/\s+([,.!?:;。、])/g, "$1").replace(/([,;]|(?<!\d):)(?=[^\s\d])/g, "$1 ").replace(/,\s*,/g, ",").replace(/\(\s*\)/g, "").replace(/(?<!\.)\.\.(?!\.)/g, ".").trim();
   return t;
 }
 
