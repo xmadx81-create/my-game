@@ -1,6 +1,6 @@
 {
   "name": "Tidy Data Desk",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "freePlugin": {
     "install": [
       "/plugin marketplace add xmadx81-create/tidy-data-desk",
@@ -31,6 +31,10 @@
       {
         "name": "check_price_feed",
         "description": "Check prices before your agent acts on them: quotes from several APIs/oracles/exchanges (symbol, source, price, time) or OHLC bars. Returns PASS/REVIEW/FAIL per symbol with reasons: outliers vs the median of other sources, decimal/unit errors (10x, 100x), stale or future timestamps, conflicting duplicates; for bars: high/low consistency, negative volume, missing bars, jumps, frozen feed. Fetches nothing; not a trading signal. Free: up to 500 rows per call."
+      },
+      {
+        "name": "clean_explorer_export",
+        "description": "Turn an Etherscan/Basescan/Solscan CSV export (normal transactions and/or token transfers) into one clean wallet ledger: in/out/self, failed transactions, one gas-fee row per transaction, duplicates removed, swaps grouped per transaction, per-asset in/out/net, and swap rows ready for a trade log. Runs locally, no chain data fetched. Not tax advice."
       },
       {
         "name": "list_paid_services",
@@ -94,6 +98,11 @@
       {
         "name": "Data Transform",
         "priceUsdc": 0.02
+      },
+      {
+        "name": "Explorer Export",
+        "priceUsdc": 0.02,
+        "note": "up to 20,000 rows"
       },
       {
         "name": "Dataset Diff",

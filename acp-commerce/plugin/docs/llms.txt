@@ -9,6 +9,7 @@
 - clean_table: Clean a messy CSV/TSV/JSON table: trim and normalise text, fix dates, numbers and booleans, standardise emails, remove empty and duplicate rows. Returns the cleaned table, a change log and a quality report.
 - mask_pii: Mask personal data in a table before sending it to an LLM or a vendor: emails, phone numbers, cards, IBANs, national IDs, IPs, names in name columns. Consistent pseudonyms keep joins working. Runs locally, nothing leaves your machine.
 - check_price_feed: Check prices before your agent acts on them: quotes from several APIs/oracles/exchanges (symbol, source, price, time) or OHLC bars. Returns PASS/REVIEW/FAIL per symbol with reasons: outliers vs the median of other sources, decimal/unit errors (10x, 100x), stale or future timestamps, conflicting duplicates; for bars: high/low consistency, negative volume, missing bars, jumps, frozen feed. Fetches nothing; not a trading signal. Free: up to 500 rows per call.
+- clean_explorer_export: Turn an Etherscan/Basescan/Solscan CSV export (normal transactions and/or token transfers) into one clean wallet ledger: in/out/self, failed transactions, one gas-fee row per transaction, duplicates removed, swaps grouped per transaction, per-asset in/out/net, and swap rows ready for a trade log. Runs locally, no chain data fetched. Not tax advice.
 - list_paid_services: List the pay-per-call jobs Tidy Data Desk sells on Virtuals ACP (agent commerce), with prices in USDC, for batches bigger than the free tools allow.
 
 ## Paid agent jobs (Virtuals ACP, seller wallet 0x14bf7536eef7f4a46f28aad78bd714f0391f4dee)
@@ -24,6 +25,7 @@
 - ACP Listing Audit: 0.01 USDC
 - Original Check: 0.01 USDC (image)
 - Data Transform: 0.02 USDC
+- Explorer Export: 0.02 USDC (up to 20,000 rows)
 - Dataset Diff: 0.02 USDC
 - PII Masking: 0.02 USDC (up to 20,000 rows)
 - Listen-Ready Script: 0.02 USDC (25 languages)

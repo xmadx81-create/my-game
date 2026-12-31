@@ -50,7 +50,8 @@
         "crypto-trade-receipt",
         "crypto-gains-schedule",
         "deemed-cost-snapshot",
-        "receipt-qa"
+        "receipt-qa",
+        "explorer-export"
       ],
       "candidates": [
         "Korea Crypto Tax Estimate 2029(공포 조문 확인 후, 2단계)",

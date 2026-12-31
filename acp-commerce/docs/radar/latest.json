@@ -1,11 +1,22 @@
 {
-  "at": "2026-12-30T04:40:52.899Z",
+  "at": "2026-12-31T05:24:14.396Z",
   "agents": 867,
   "sellers": 518,
   "walletsChecked": 518,
-  "paidSellers": 3,
+  "paidSellers": 5,
   "payers": 4,
   "customers": [
+    {
+      "payer": "0x7e261731",
+      "who": null,
+      "sellersPaid": 3,
+      "tx30": 3,
+      "sellers": [
+        "Charles🟢",
+        "CLAW CRUSTACEAN",
+        "DOLT"
+      ]
+    },
     {
       "payer": "0xf70da978",
       "who": null,
@@ -32,27 +43,28 @@
       "sellers": [
         "SafeRoute"
       ]
-    },
-    {
-      "payer": "0x7e261731",
-      "who": null,
-      "sellersPaid": 1,
-      "tx30": 1,
-      "sellers": [
-        "Charles🟢"
-      ]
     }
   ],
   "topOpportunities": [
     {
       "id": "onchain-data",
       "ko": "온체인 데이터 정리",
-      "score": 70,
-      "tx30": 5,
-      "usdc30": 189.92,
-      "paid30": 3,
+      "score": 71,
+      "tx30": 6,
+      "usdc30": 190.23,
+      "paid30": 4,
       "sellers": 283,
       "ours": 2
+    },
+    {
+      "id": "verification",
+      "ko": "납품 검수·평가",
+      "score": 70,
+      "tx30": 5,
+      "usdc30": 189.28,
+      "paid30": 3,
+      "sellers": 186,
+      "ours": 3
     },
     {
       "id": "trade-records",
@@ -85,23 +97,13 @@
       "ours": 3
     },
     {
-      "id": "verification",
-      "ko": "납품 검수·평가",
+      "id": "llm-io",
+      "ko": "LLM 입출력·구조화",
       "score": 66,
       "tx30": 4,
-      "usdc30": 188.97,
+      "usdc30": 189.28,
       "paid30": 2,
-      "sellers": 186,
-      "ours": 3
-    },
-    {
-      "id": "agent-ops",
-      "ko": "에이전트 운영·노출",
-      "score": 66,
-      "tx30": 4,
-      "usdc30": 189.92,
-      "paid30": 2,
-      "sellers": 106,
+      "sellers": 159,
       "ours": 2
     }
   ],
@@ -109,7 +111,7 @@
     {
       "category": "onchain-data",
       "kind": "reposition",
-      "score": 70,
+      "score": 71,
       "suggest": {
         "keywords": [
           "scan",
@@ -119,7 +121,24 @@
           "funding",
           "guard"
         ],
-        "priceUsdc": 0.47
+        "priceUsdc": 0.46
+      },
+      "approval": null
+    },
+    {
+      "category": "verification",
+      "kind": "reposition",
+      "score": 70,
+      "suggest": {
+        "keywords": [
+          "coral",
+          "flight",
+          "guard",
+          "notarize",
+          "payment",
+          "post"
+        ],
+        "priceUsdc": 0.05
       },
       "approval": null
     },
@@ -173,24 +192,7 @@
       "approval": null
     },
     {
-      "category": "verification",
-      "kind": "reposition",
-      "score": 66,
-      "suggest": {
-        "keywords": [
-          "flight",
-          "guard",
-          "notarize",
-          "payment",
-          "post",
-          "preflight"
-        ],
-        "priceUsdc": 0.05
-      },
-      "approval": null
-    },
-    {
-      "category": "agent-ops",
+      "category": "llm-io",
       "kind": "reposition",
       "score": 66,
       "suggest": {
@@ -207,9 +209,9 @@
       "approval": null
     },
     {
-      "category": "llm-io",
+      "category": "agent-ops",
       "kind": "reposition",
-      "score": 57,
+      "score": 66,
       "suggest": {
         "keywords": [
           "scan",
@@ -240,6 +242,21 @@
       "approval": null
     },
     {
+      "category": "image-brand",
+      "kind": "reposition",
+      "score": 52,
+      "suggest": {
+        "keywords": [
+          "brandidentitypackage",
+          "dexscreenerbanner",
+          "tokenlogodesign",
+          "twitterbanner"
+        ],
+        "priceUsdc": 0.45
+      },
+      "approval": null
+    },
+    {
       "category": "tax-advice",
       "kind": "reposition",
       "score": 52,
@@ -266,24 +283,24 @@
   ],
   "benchmark": {
     "paid": {
-      "n": 3,
+      "n": 5,
       "offers": 8,
-      "entryPrice": 0.02,
+      "entryPrice": 0.01,
       "leaderShare": 100,
       "sla": 5,
       "reqFields": 2,
-      "descLen": 311.5,
-      "ratedShare": 33.33
+      "descLen": 216,
+      "ratedShare": 20
     },
     "others": {
-      "n": 515,
+      "n": 513,
       "offers": 3,
       "entryPrice": 0.05,
-      "leaderShare": 34.37,
+      "leaderShare": 34.11,
       "sla": 11,
       "reqFields": 2,
       "descLen": 202.5,
-      "ratedShare": 7.38
+      "ratedShare": 7.41
     },
     "top": [
       {
@@ -302,6 +319,24 @@
         "usdc30": 0.95,
         "offers": 5,
         "entry": 1,
+        "leader": true
+      },
+      {
+        "name": "DOLT",
+        "payers": 1,
+        "tx30": 1,
+        "usdc30": 0.31,
+        "offers": 4,
+        "entry": 0.01,
+        "leader": true
+      },
+      {
+        "name": "CLAW CRUSTACEAN",
+        "payers": 1,
+        "tx30": 1,
+        "usdc30": 0.31,
+        "offers": 20,
+        "entry": 0.01,
         "leader": true
       },
       {
@@ -332,7 +367,7 @@
       },
       {
         "kind": "naming",
-        "why": "수익 상품명에 자주 쓰는 말: scan, smart, base, code, contract, funding, guard, health",
+        "why": "수익 상품명에 자주 쓰는 말: scan, ping, smart, base, bias, code, contract, easy",
         "how": "우리 상품명·키워드에 같은 뜻의 일반어가 빠졌는지 점검"
       }
     ]
@@ -341,44 +376,44 @@
     {
       "id": "long",
       "ko": "긴 설명(≥500자)",
-      "paid": 11.63,
-      "other": 0.99,
-      "lift": 11.73
+      "paid": 7.46,
+      "other": 1,
+      "lift": 7.47
     },
     {
       "id": "benefit",
       "ko": "결과 이득(save·avoid·prevent)",
-      "paid": 11.63,
-      "other": 4.77,
-      "lift": 2.44
+      "paid": 7.46,
+      "other": 4.8,
+      "lift": 1.55
     },
     {
       "id": "io_spec",
       "ko": "입력→출력 명시",
-      "paid": 11.63,
-      "other": 5.21,
-      "lift": 2.23
+      "paid": 7.46,
+      "other": 5.25,
+      "lift": 1.42
     },
     {
       "id": "trust",
       "ko": "검증·재현성(sha256·결정론)",
-      "paid": 9.3,
-      "other": 5.44,
-      "lift": 1.71
+      "paid": 5.97,
+      "other": 5.48,
+      "lift": 1.09
     },
     {
       "id": "free_trial",
       "ko": "무료·체험 언급",
-      "paid": 4.65,
-      "other": 2.72,
-      "lift": 1.71
+      "paid": 2.99,
+      "other": 2.74,
+      "lift": 1.09
     },
     {
-      "id": "no_llm",
-      "ko": "LLM 없음·비용 0 강조",
-      "paid": 2.33,
-      "other": 1.92,
-      "lift": 1.21
+      "id": "short",
+      "ko": "짧은 설명(≤200자)",
+      "paid": 53.73,
+      "other": 52.29,
+      "lift": 1.03
     }
   ],
   "descScores": [

@@ -238,6 +238,18 @@ export const CATALOG = [
     requirements: { type: "object", properties: { prices: { description: "Quotes [{symbol, source, price, time}] or OHLC bars [{time, open, high, low, close, volume, symbol?}] as JSON array, CSV or JSON string. Aliases: ticker/pair, exchange/provider, last/rate, timestamp/ts, o/h/l/c." }, asOf: { type: "string", description: "Optional current time (ISO) for freshness; default = latest timestamp in data" }, options: { type: "object", description: "Optional {maxAgeMinutes:15, maxDeviationPct:2, maxJumpPct:20, frozenBars:5, gapFactor:1.5}" } }, required: ["prices"] },
     deliverable: "JSON: {summary{mode, rows, symbols, pass, review, fail, errors, warnings, asOf, thresholds}, symbols[{symbol, verdict, score, sources|bars, reference, spreadPct, latest}], issues[{row, symbol, source, severity, check, message}], output{csv}, notes, qa, sha256}",
   },
+  {
+    service: "explorer-export",
+    name: "Explorer Export",
+    status: "ready",
+    priceUsdc: 0.02,
+    slaMinutes: 5,
+    keywords: ["etherscan csv", "basescan export", "solscan export", "block explorer", "wallet history", "transaction export", "token transfers", "gas fees", "swap detection", "crypto ledger", "on-chain records", "trade log"],
+    rationale: "2026-12-31 스프린트: 레이더 1순위 온체인 데이터 정리(70)·거래기록(67), backlog nextBuild. 탐색기 CSV는 거래소 내보내기와 열이 달라 Trade Log 앞 단계 정리가 반복 수요. 체인 조회·세금 계산 없음(승인 불필요). 사용량 우선 0.02",
+    description: "Use before a PnL, bookkeeping or tax-prep step on a wallet. Send an Etherscan/Basescan/Solscan CSV (normal txs and/or token transfers) -> returns one clean ledger: in/out/self, failed txs, one gas-fee row per tx, duplicates removed, swaps grouped per tx, per-asset in/out/net, plus swap rows ready for Trade Log & PnL. JSON + CSV. Deterministic, no chain data fetched, sha256.",
+    requirements: { type: "object", properties: { explorer: { description: "Block explorer export as CSV text or JSON array (Txhash/Transaction Hash, From, To, Value or Value_IN/Value_OUT, TokenSymbol, TxnFee, Status...)" }, address: { type: "string", description: "Optional wallet address; default = the address in most rows" }, options: { type: "object", description: "Optional {nativeSymbol:'ETH'}" } }, required: ["explorer"] },
+    deliverable: "JSON: {summary{rows, ledgerRows, transactions, swaps, failed, feeTransactions, duplicatesRemoved, address, addressSource, nativeSymbol}, perAsset[{asset, in, out, fees, net}], swaps[], tradeLog[], ledger[{time, hash, kind, asset, amount, counterparty}], issues[], output{csv}, notes, qa, sha256}",
+  },
   { service: "xlsx-convert", name: "Excel Converter", status: "needs-engine", keywords: ["xlsx", "excel", "spreadsheet"], priceUsdc: 0.25 },
   // ---- 2026-12-09 OriginalLock (AI 이미지 원본 보존) — 호스팅·출시 승인 전 자동 출시 금지 ----
   ...OL_CATALOG,

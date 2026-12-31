@@ -46,9 +46,13 @@
       {
         "at": "2026-12-30",
         "score": 50
+      },
+      {
+        "at": "2026-12-31",
+        "score": 50
       }
     ],
-    "lastSeen": "2026-12-30",
+    "lastSeen": "2026-12-31",
     "priceUsdc": 1.98,
     "pitch": "SEC filing index → typed events with source links",
     "approval": null

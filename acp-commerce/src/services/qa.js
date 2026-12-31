@@ -101,6 +101,15 @@ export function qaCheck(service, result, { maxDeliverableBytes }) {
     push("review_queue_complete", result.reviewQueue.length === sm.review + sm.fail);
     push("csv_rows", result.output.data.split("\n").length === rs.length + 1);
   }
+  if (service === "explorer-export") {
+    const sm = result.summary, L = result.ledger;
+    push("ledger_rows", L.length === sm.ledgerRows && result.output.rows === L.length);
+    push("csv_rows", result.output.data.trimEnd().split("\n").length === L.length + 1);
+    push("fee_rows", L.filter((l) => l.kind === "fee").length === sm.feeTransactions);
+    push("per_asset_net", result.perAsset.every((a) => Math.abs(L.filter((l) => l.asset === a.asset).reduce((s, l) => s + l.amount, 0) - a.net) < 1e-9));
+    push("swaps_marked", result.swaps.every((s) => L.some((l) => l.hash === s.txHash && l.kind === "swap_in") && L.some((l) => l.hash === s.txHash && l.kind === "swap_out")));
+    push("issue_counts", sm.errors + sm.warnings + sm.info === result.issues.length);
+  }
   if (service === "price-feed-check") {
     const sm = result.summary, ss = result.symbols;
     push("symbols_accounted", ss.length === sm.symbols && sm.pass + sm.review + sm.fail === sm.symbols);

@@ -9,8 +9,9 @@ import { runReceiptQa } from "./lib/receiptqa.js";
 import { runClean } from "./lib/clean.js";
 import { runPiiMask } from "./lib/pii.js";
 import { runPriceFeedCheck } from "./lib/pricefeed.js";
+import { runExplorerExport } from "./lib/explorer.js";
 
-export const VERSION = "0.2.1";
+export const VERSION = "0.3.0";
 const SELLER = "Tidy Data Desk on Virtuals ACP (seller wallet 0x14bf7536eef7f4a46f28aad78bd714f0391f4dee)";
 const LITE = { maxInputBytes: 300_000, maxRows: 500, maxDeliverableBytes: 2_000_000 };
 
@@ -67,6 +68,14 @@ export const TOOLS = [
     upsell: upsell("Price Feed Check", "0.01", "500 rows per call"),
   },
   {
+    name: "clean_explorer_export",
+    description: "Turn an Etherscan/Basescan/Solscan CSV export (normal transactions and/or token transfers) into one clean wallet ledger: in/out/self, failed transactions, one gas-fee row per transaction, duplicates removed, swaps grouped per transaction, per-asset in/out/net, and swap rows ready for a trade log. Runs locally, no chain data fetched. Not tax advice.",
+    inputSchema: { type: "object", properties: { explorer: { description: "Explorer export as CSV text or an array of objects" }, address: { type: "string", description: "Optional wallet address (default: the address in most rows)" }, options: { type: "object", description: "Optional {nativeSymbol:'ETH'}" } }, required: ["explorer"] },
+    run: (a) => runExplorerExport(a, LITE),
+    summary: (r) => `${r.summary.rows} row(s) -> ${r.summary.ledgerRows} ledger row(s): ${r.summary.swaps} swap(s), ${r.summary.failed} failed, ${r.summary.duplicatesRemoved} duplicate(s) removed.`,
+    upsell: upsell("Explorer Export", "0.02", "500 rows per call"),
+  },
+  {
     name: "list_paid_services",
     description: "List the pay-per-call jobs Tidy Data Desk sells on Virtuals ACP (agent commerce), with prices in USDC, for batches bigger than the free tools allow.",
     inputSchema: { type: "object", properties: {} },
@@ -79,7 +88,7 @@ export const TOOLS = [
 export const PAID = [
   ["Receipt & Invoice QA", 0.01, "up to 200 documents"], ["Price Feed Check", 0.01, "up to 20,000 rows"], ["LLM JSON Repair", 0.01, ""], ["Deliverable Verifier", 0.01, ""], ["Data Cleaning", 0.01, "up to 20,000 rows"],
   ["Data Validation", 0.01, ""], ["Email List Cleaner", 0.01, ""], ["LLM Context Packer", 0.01, ""], ["Crypto Trade Receipt", 0.01, ""], ["ACP Listing Audit", 0.01, ""], ["Original Check", 0.01, "image"],
-  ["Data Transform", 0.02, ""], ["Dataset Diff", 0.02, ""], ["PII Masking", 0.02, "up to 20,000 rows"], ["Listen-Ready Script", 0.02, "25 languages"], ["Deemed Cost Snapshot", 0.02, ""],
+  ["Data Transform", 0.02, ""], ["Explorer Export", 0.02, "up to 20,000 rows"], ["Dataset Diff", 0.02, ""], ["PII Masking", 0.02, "up to 20,000 rows"], ["Listen-Ready Script", 0.02, "25 languages"], ["Deemed Cost Snapshot", 0.02, ""],
   ["Original Lock", 0.03, "image"], ["Smart Logo Basic", 0.03, "image"], ["Selective Edit", 0.03, "image"], ["Crypto Gains Report", 0.05, ""], ["Smart Logo Pro", 0.05, "image"], ["Brand Batch", 0.15, "10 images"],
 ].map(([name, priceUsdc, note]) => ({ name, priceUsdc, ...(note ? { note } : {}) }));
 
