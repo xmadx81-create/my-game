@@ -17,6 +17,49 @@ import { loadTable, ServiceError } from "../services/common.js";
 const LIMITS = { maxInputBytes: 200_000_000, maxRows: 1_000_000 };
 const SOURCE_COL = "원본파일";
 
+// 크몽 패키지(2026-12-31 관리자 확정): 한도 점검과 납품 안내문 작성에 사용
+export const PACKAGES = {
+  basic: { ko: "기본", price: 15000, files: 1, rows: 3000, keys: false, mask: false, days: 1, revisions: 1 },
+  standard: { ko: "표준", price: 39000, files: 5, rows: 30000, keys: true, mask: true, days: 2, revisions: 2 },
+  premium: { ko: "정기", price: 79000, files: 5, rows: 30000, keys: true, mask: true, days: 1, revisions: 1 },
+};
+const PKG_ALIAS = { basic: "basic", 기본: "basic", standard: "standard", 표준: "standard", premium: "premium", 정기: "premium" };
+
+/** 패키지 한도 점검: 넘으면 경고 문장 목록(작업은 계속하고 관리자가 판단) */
+export function packageWarnings(pkgId, { files, rowsIn, keys, mask }) {
+  const p = PACKAGES[pkgId], w = [];
+  if (files > p.files) w.push(`파일 ${files}개: ${p.ko} 패키지는 ${p.files}개까지입니다.`);
+  if (rowsIn > p.rows) w.push(`행 ${rowsIn.toLocaleString("ko-KR")}개: ${p.ko} 패키지는 ${p.rows.toLocaleString("ko-KR")}행까지입니다.`);
+  if (keys && !p.keys) w.push(`기준 열 지정 중복 제거는 표준 패키지부터입니다.`);
+  if (mask && !p.mask) w.push(`개인정보 가림은 표준 패키지부터입니다.`);
+  return w;
+}
+
+/** 크몽 메시지로 보낼 납품 안내문(값은 넣지 않고 건수만) */
+export function deliveryNote(pkgId, { summary: s, masked, files, keys, warnings }) {
+  const p = PACKAGES[pkgId];
+  return [
+    `안녕하세요. 주문하신 [${p.ko}] 엑셀 데이터 정리 작업을 완료해 결과 파일을 보내 드립니다.`,
+    "",
+    "■ 작업 결과",
+    `- 받은 파일: ${files.length}개, 합계 ${s.rowsIn.toLocaleString("ko-KR")}행`,
+    `- 중복 제거: ${s.duplicatesDropped.toLocaleString("ko-KR")}행${keys ? ` (기준: ${keys.join(", ")})` : " (모든 칸이 같은 행)"}`,
+    `- 빈 행 제거: ${s.emptyRowsDropped.toLocaleString("ko-KR")}행`,
+    `- 형식 통일: 날짜 ${s.datesStandardized} · 숫자 ${s.numbersStandardized} · 전화 ${s.phonesStandardized} · 이메일 ${s.emailsLowercased}칸`,
+    masked !== null && masked !== undefined ? `- 개인정보 가림: ${masked}개` : null,
+    `- 최종: ${s.rowsOut.toLocaleString("ko-KR")}행`,
+    s.invalidEmails || s.invalidDates ? `- 확인 필요: 형식이 맞지 않는 이메일 ${s.invalidEmails}칸, 읽을 수 없는 날짜 ${s.invalidDates}칸 (검수보고서 시트에 위치 표시)` : null,
+    "",
+    "■ 보내 드린 파일",
+    "- 정리결과.xlsx: 정리결과 / 검수보고서 / 변경예시 시트",
+    "",
+    `수정은 ${p.revisions}회까지 가능합니다. 확인 후 고칠 부분을 말씀해 주세요.`,
+    "보내 주신 원본과 결과 파일은 납품 7일 후 삭제합니다.",
+    warnings.length ? `
+[관리자 확인용, 보내기 전에 지우세요] ${warnings.join(" ")}` : null,
+  ].filter((x) => x !== null).join("\n");
+}
+
 export function parseArgs(argv) {
   const opt = { files: [], keys: null, out: "정리결과", mask: false, maskMode: "mask", salt: undefined, sheet: null, sourceColumn: null, keepEmptyColumns: true };
   for (let i = 0; i < argv.length; i++) {
@@ -31,6 +74,7 @@ export function parseArgs(argv) {
     else if (a === "--source-column") opt.sourceColumn = true;
     else if (a === "--no-source-column") opt.sourceColumn = false;
     else if (a === "--drop-empty-columns") opt.keepEmptyColumns = false;
+    else if (a === "--order") { const v = next(); opt.order = PKG_ALIAS[v.toLowerCase?.() ?? v] || PKG_ALIAS[v]; if (!opt.order) throw new ServiceError("BAD_ARGS", "--order 는 기본|표준|정기 (basic|standard|premium) 중 하나입니다."); }
     else if (a === "-h" || a === "--help") opt.help = true;
     else if (a.startsWith("--")) throw new ServiceError("BAD_ARGS", `알 수 없는 옵션: ${a}`);
     else opt.files.push(a);
@@ -196,7 +240,15 @@ export async function runDesk(argv) {
   // 가림을 쓴 경우 변경예시에는 원문이 들어가지 않도록 가림 예시만 남긴다
   const samples = maskReport ? (maskReport.maskedSamples || []).map((x) => ({ row: x.row, column: x.column, rule: TYPE_KO[x.type] || x.type, before: "(원문 미기재)", after: x.masked })) : cleanReport.changeSamples || [];
   const out = await writeOutputs({ items, columns, report, samples, outDir: resolve(opt.out) });
-  return { ...out, summary: cleanReport.summary, masked: maskReport?.summary?.piiFound ?? null, files };
+  const masked = maskReport?.summary?.piiFound ?? null;
+  let order = null;
+  if (opt.order) {
+    const warnings = packageWarnings(opt.order, { files: files.length, rowsIn: cleanReport.summary.rowsIn, keys: opt.keys, mask: opt.mask });
+    const notePath = join(resolve(opt.out), "납품안내.txt");
+    await writeFile(notePath, deliveryNote(opt.order, { summary: cleanReport.summary, masked, files, keys: opt.keys, warnings }), "utf8");
+    order = { package: opt.order, warnings, notePath };
+  }
+  return { ...out, summary: cleanReport.summary, masked, files, order };
 }
 
 const HELP = `주문 처리 도구 (로컬 전용, 데이터는 이 PC 밖으로 나가지 않음)
@@ -210,7 +262,8 @@ const HELP = `주문 처리 도구 (로컬 전용, 데이터는 이 PC 밖으로
   --salt 값     hash 방식에서 쓰는 비밀값
   --sheet 이름  읽을 엑셀 시트 (기본: 첫 시트)
   --drop-empty-columns  값이 하나도 없는 열 삭제
-  --no-source-column    여러 파일을 합칠 때 '원본파일' 열을 넣지 않음`;
+  --no-source-column    여러 파일을 합칠 때 '원본파일' 열을 넣지 않음
+  --order 패키지 크몽 패키지(기본|표준|정기): 한도 점검 + 납품안내.txt 작성`;
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   runDesk(process.argv.slice(2)).then((r) => {
@@ -219,5 +272,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.log(`완료: ${s.rowsIn}행 → ${s.rowsOut}행 (중복 ${s.duplicatesDropped}, 빈 행 ${s.emptyRowsDropped} 제거)${r.masked !== null ? `, 개인정보 ${r.masked}개 가림` : ""}`);
     console.log(`결과: ${r.xlsx}`);
     console.log(`보고서: ${r.mdPath}`);
+    if (r.order) { console.log(`납품 안내문: ${r.order.notePath}`); for (const w of r.order.warnings) console.log(`주의: ${w}`); }
   }).catch((e) => { console.error(`오류: ${e.message}`); process.exit(1); });
 }

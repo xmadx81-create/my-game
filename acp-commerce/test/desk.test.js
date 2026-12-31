@@ -72,3 +72,24 @@ test("desk: header detection, duplicate header names, options and errors", async
   await assert.rejects(runDesk([join(dir, "old.xls")]), /xlsx로 다시 저장/);
   assert.deepEqual(await runDesk([]), { help: true });
 });
+
+test("desk: --order 크몽 패키지 한도 점검과 납품 안내문(값 미기재)", async () => {
+  const { packageWarnings, PACKAGES } = await import("../src/bin/desk.js");
+  assert.deepEqual([PACKAGES.basic.price, PACKAGES.standard.price, PACKAGES.premium.price], [15000, 39000, 79000]);
+  const dir = await mkdtemp(join(tmpdir(), "desk-order-"));
+  await writeFile(join(dir, "a.csv"), "이름,전화\n홍길동,010-1234-5678\n홍길동,010-1234-5678\n김영희,bad\n");
+  await writeFile(join(dir, "b.csv"), "이름,전화\n박철수,01099998888\n");
+  // 기본 패키지에 파일 2개 + 기준 열 + 가림 → 경고 3개, 작업은 완료
+  const r = await runDesk([join(dir, "a.csv"), join(dir, "b.csv"), "--keys", "전화", "--mask", "--order", "기본", "--out", join(dir, "out")]);
+  assert.equal(r.order.package, "basic");
+  assert.equal(r.order.warnings.length, 3);
+  const note = await readFile(r.order.notePath, "utf8");
+  assert.match(note, /\[기본\] 엑셀 데이터 정리/);
+  assert.match(note, /중복 제거: 1행 \(기준: 전화\)/);
+  assert.match(note, /수정은 1회까지/);
+  assert.match(note, /관리자 확인용/);
+  assert.doesNotMatch(note, /홍길동|010-1234|박철수/, "no customer values in the note");
+  // 표준 패키지 한도 안이면 경고 없음
+  assert.deepEqual(packageWarnings("standard", { files: 2, rowsIn: 4, keys: ["전화"], mask: true }), []);
+  assert.throws(() => parseArgs(["a.csv", "--order", "vip"]), /기본\|표준\|정기/);
+});
